@@ -1,12 +1,14 @@
 {
- "run_at": "2026-12-04T05:27:30+00:00",
+ "run_at": "2026-12-04T05:28:33+00:00",
  "sources": {
   "google_trends": {
    "trends": 216,
-   "new_terms_today": 103,
+   "new_terms_today": 0,
    "feed_errors": {}
   }
  },
- "errors": {},
+ "errors": {
+  "youtube": "YOUTUBE_API_KEY repository secret is not set"
+ },
  "pruned": []
 }
