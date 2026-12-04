@@ -1,0 +1,63 @@
+name: Pull trend signals
+
+# Every hour: YouTube trending (India) + Google Trends (India and states).
+# Results are committed to the `data` branch; see ingest/pull.py for the layout.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pull-signals
+  cancel-in-progress: false
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          ref: data
+          path: store
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pull signals
+        id: pull
+        continue-on-error: true
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: python -m ingest.pull --out store
+
+      - name: Save to data branch
+        working-directory: store
+        run: |
+          git config user.name "hookday-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          # Once a day, squash the branch to one commit so deleted data
+          # (YouTube data older than 30 days) does not linger in history.
+          if [ "$(date -u +%H)" = "00" ]; then
+            git checkout --orphan squashed
+            git add -A
+            git commit -q -m "Data as of $(date -u +%FT%TZ)"
+            git push -f origin HEAD:data
+          else
+            git commit -q -m "Pull $(date -u +%FT%TZ)" || exit 0
+            for i in 1 2 3; do git push origin HEAD:data && break; sleep $((i * 5)); git pull --rebase -q origin data; done
+          fi
+
+      - name: Fail if a source failed
+        if: steps.pull.outcome == 'failure'
+        run: |
+          cat store/status.json
+          exit 1
