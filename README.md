@@ -1,4 +1,4 @@
-# Pulse Calendar (working name)
+# Hookday
 
 AI content calendar for Indian brands. This repo starts with the signal crawlers.
 
@@ -24,3 +24,24 @@ python3 -m ingest.youtube_trending check   # prints top 10 trending in India
 python3 -m ingest.youtube_trending fetch   # full snapshot + trend diff
 python3 -m pytest -q                       # tests (no network needed)
 ```
+
+## Google Trends fetcher
+
+`ingest/google_trends.py` reads Google's public "Trending now" RSS feed for
+India and each state (no key needed): search term, approximate volume, when it
+started trending and the news stories behind it.
+
+```bash
+python3 -m ingest.google_trends check   # top searches in India now
+python3 -m ingest.google_trends fetch   # India + every state, saved snapshot
+```
+
+## Hourly history
+
+`.github/workflows/pull-signals.yml` runs `python3 -m ingest.pull` every hour
+and commits the results to the `data` branch (layout in `ingest/pull.py`).
+YouTube data is kept 30 days (YouTube API policy); Google Trends a year.
+
+Setup (one time): add the YouTube key as a repository secret named
+`YOUTUBE_API_KEY` (Settings → Secrets and variables → Actions). Without it the
+workflow still saves Google Trends and reports YouTube as failed.
