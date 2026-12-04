@@ -13,6 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script src="tear.js" defer></script>
 </head>
 <body>
   <div class="wrap">
@@ -21,45 +22,103 @@
       <nav><a href="#how">How it works</a><a href="#who">Who it's for</a><a class="nav-cta" href="#early-access">Get early access</a></nav>
     </header>
 
-    <section class="hero">
-      <div class="hero-text">
-        <h1>Every day has a hook. Never miss yours.</h1>
-        <p class="lead">Hookday watches Indian festivals, trending topics and news in your industry, and turns them into a content calendar for your brand. Ideas arrive ready to approve.</p>
-        <a class="btn" href="#early-access">Get early access</a>
-        <p class="note">Free for our first agencies and brands.</p>
-      </div>
+    </div>
 
-      <div class="mock" aria-label="Example of a Hookday content calendar">
-        <div class="mock-head">
-          <span class="mock-title">Your week</span>
-          <span class="mock-brand">Bengaluru skincare brand</span>
-        </div>
-        <div class="idea">
-          <div class="idea-date"><b>12</b><span>Jan</span></div>
-          <div class="idea-body">
-            <span class="tag">Occasion</span>
-            <p class="idea-hook">"What 25-year-olds wish they knew about sunscreen"</p>
-            <p class="idea-why">National Youth Day · Instagram Reel</p>
-          </div>
-        </div>
-        <div class="idea">
-          <div class="idea-date"><b>14</b><span>Jan</span></div>
-          <div class="idea-body">
-            <span class="tag">Festival</span>
-            <p class="idea-hook">"Festive glow kit for Pongal and Sankranti"</p>
-            <p class="idea-why">Regional · Tamil and Kannada captions</p>
-          </div>
-        </div>
-        <div class="idea hot">
-          <div class="idea-date"><b>Now</b><span>alert</span></div>
-          <div class="idea-body">
-            <span class="tag tag-hot">Trending</span>
-            <p class="idea-hook">"Winter skin myths, busted"</p>
-            <p class="idea-why">Searches for dry skin rising in North India</p>
-          </div>
-          <span class="approve">Approve</span>
-        </div>
+  <section class="tear" aria-label="Examples of hooks Hookday finds" style="--n:9">
+    <div class="tear-stage">
+      <div class="tear-word" aria-hidden="true"><span>EVERY<br>DAY</span></div>
+      <ul class="tear-legend">
+        <li data-kind="occasion">Occasions</li>
+        <li data-kind="trend">Trends</li>
+        <li data-kind="industry">Industry news</li>
+        <li data-kind="brand">Your brand</li>
+      </ul>
+      <div class="pad">
+        <article class="page page-cover" data-kind="cover" data-bg="#ff5a1f" data-ink="light" data-word="EVERY<br>DAY" style="--accent:#ff5a1f">
+          <div class="page-top"><span class="chip">Hookday</span><span class="src">Your content calendar</span></div>
+          <h1 class="page-title">Every day has a hook.</h1>
+          <p class="page-lead">Festivals, trends, industry news and your own big days, turned into posts your brand can approve.</p>
+          <p class="page-hint">Scroll to tear a page <span aria-hidden="true">↓</span></p>
+          <svg class="motif" viewBox="0 0 1024 1024" aria-hidden="true"><g transform="translate(-6,0)" fill="none" stroke="currentColor" stroke-width="96" stroke-linecap="round" stroke-linejoin="round"><path d="M300 220 V800"/><path d="M300 590 C300 500 360 450 440 450 C520 450 560 500 560 590 V720 C560 770 600 800 650 800 C700 800 736 770 736 720 V220"/><path d="M736 600 C736 520 690 470 640 470"/></g></svg>
+        </article>
+        <article class="page page-occasion" data-kind="occasion" data-bg="#ffb703" data-ink="dark" data-word="OCCASIONS" style="--accent:#b7791f">
+          <div class="page-top"><span class="chip">Festival</span><span class="src">Tamil Nadu · Karnataka · Andhra</span></div>
+          <div class="page-date"><b>14</b><span>Jan<br>Thu</span></div>
+          <p class="page-signal">Pongal and Makar Sankranti</p>
+          <p class="page-hook">“Festive glow kit, with captions in Tamil and Kannada”</p>
+          <div class="page-foot"><span>Skincare brand · Instagram Reel</span><span class="approve">Approve</span></div>
+          <svg class="motif" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M48 98 Q44 176 100 176 Q156 176 152 98"/><path d="M38 96 H162"/><path d="M70 96 Q66 70 84 64 Q92 44 112 52 Q134 46 136 70 Q140 86 130 96"/><path d="M170 186 L184 40"/><path d="M184 40 L196 30"/><path d="M178 110 L190 104"/></g></svg>
+        </article>
+        <article class="page page-trend" data-kind="trend" data-bg="#2f6bff" data-ink="light" data-word="TRENDS" style="--accent:#2f6bff">
+          <div class="page-top"><span class="chip">Trending</span><span class="src">Google Trends · North India</span></div>
+          <div class="page-date"><b>19</b><span>Jan<br>Tue</span></div>
+          <p class="page-signal">Searches for “dry skin” up 3× this week</p>
+          <p class="page-hook">“Winter skin myths, busted”</p>
+          <div class="page-foot"><span>Skincare brand · Carousel</span><span class="approve">Approve</span></div>
+          <svg class="motif" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 168 L68 122 L104 144 L178 56"/><path d="M138 54 H180 V96"/><path d="M18 190 H190"/></g></svg>
+        </article>
+        <article class="page page-industry" data-kind="industry" data-bg="#101a3a" data-ink="light" data-word="INDUSTRY<br>NEWS" style="--accent:#101a3a">
+          <div class="page-top"><span class="chip">Industry news</span><span class="src">Union Budget 2027</span></div>
+          <div class="page-date"><b>1</b><span>Feb<br>Mon</span></div>
+          <p class="page-signal">Budget day: new tax slabs and savings limits</p>
+          <p class="page-hook">“What the Budget means for your SIP, in 30 seconds”</p>
+          <div class="page-foot"><span>Investing app · Short video</span><span class="approve">Approve</span></div>
+          <svg class="motif" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><rect x="26" y="72" width="148" height="104" rx="14"/><path d="M74 72 V54 Q74 42 86 42 H114 Q126 42 126 54 V72"/><path d="M26 114 H174"/><path d="M92 114 V128 H108 V114"/></g></svg>
+        </article>
+        <article class="page page-trend" data-kind="trend" data-bg="#7c3aed" data-ink="light" data-word="TRENDS" style="--accent:#7c3aed">
+          <div class="page-top"><span class="chip">Trending</span><span class="src">YouTube Shorts · India</span></div>
+          <div class="page-date"><b>9</b><span>Feb<br>Tue</span></div>
+          <p class="page-signal">A new sound used in 2 lakh Shorts this week</p>
+          <p class="page-hook">“Our café menu, to the sound everyone is using”</p>
+          <div class="page-foot"><span>Café, Pune · YouTube Short</span><span class="approve">Approve</span></div>
+          <svg class="motif" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round"><path d="M24 90 V110"/><path d="M48 66 V134"/><path d="M72 40 V160"/><path d="M96 76 V124"/><path d="M120 28 V172"/><path d="M144 58 V142"/><path d="M168 84 V116"/></g></svg>
+        </article>
+        <article class="page page-industry" data-kind="industry" data-bg="#0f8a52" data-ink="light" data-word="INDUSTRY<br>NEWS" style="--accent:#0f8a52">
+          <div class="page-top"><span class="chip">Regulator update</span><span class="src">FSSAI · food labelling</span></div>
+          <div class="page-date"><b>16</b><span>Feb<br>Tue</span></div>
+          <p class="page-signal">Front-of-pack label rules in the news again</p>
+          <p class="page-hook">“How to read our label in 10 seconds”</p>
+          <div class="page-foot"><span>Snack brand · Reel</span><span class="approve">Approve</span></div>
+          <svg class="motif" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M30 30 H104 L178 104 L104 178 L30 104 Z"/><circle cx="66" cy="66" r="12"/><path d="M92 120 L120 92"/><path d="M106 140 L140 106"/></g></svg>
+        </article>
+        <article class="page page-occasion" data-kind="occasion" data-bg="#e8467c" data-ink="light" data-word="OCCASIONS" style="--accent:#d02f66">
+          <div class="page-top"><span class="chip">Awareness day</span><span class="src">International Women’s Day</span></div>
+          <div class="page-date"><b>8</b><span>Mar<br>Mon</span></div>
+          <p class="page-signal">Plan 3 weeks ahead: shoots need time</p>
+          <p class="page-hook">“Meet the women who make every piece we sell”</p>
+          <div class="page-foot"><span>Apparel brand · Instagram carousel</span><span class="approve">Approve</span></div>
+          <svg class="motif" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"><circle cx="100" cy="74" r="46"/><path d="M100 120 V188"/><path d="M70 158 H130"/></g></svg>
+        </article>
+        <article class="page page-brand" data-kind="brand" data-bg="#0b9aa0" data-ink="light" data-word="YOUR<br>BRAND" style="--accent:#0b8a90">
+          <div class="page-top"><span class="chip">Your brand</span><span class="src">From your brand calendar</span></div>
+          <div class="page-date"><b>20</b><span>Mar<br>Sat</span></div>
+          <p class="page-signal">Your store turns 3</p>
+          <p class="page-hook">“3 years, 3 lakh orders: a thank-you giveaway”</p>
+          <div class="page-foot"><span>Your brand · Post + Story</span><span class="approve">Approve</span></div>
+          <svg class="motif" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"><path d="M100 18 L116 84 L182 100 L116 116 L100 182 L84 116 L18 100 L84 84 Z"/><path d="M162 28 V52"/><path d="M150 40 H174"/></g></svg>
+        </article>
+        <article class="page page-end" data-kind="end" data-bg="#ff5a1f" data-ink="light" data-word="YOUR<br>HOOK" style="--accent:#ff5a1f">
+          <div class="page-top"><span class="chip">Today</span><span class="src">Ready for you</span></div>
+          <p class="page-title">Your next hook is ready.</p>
+          <p class="page-lead">Join the first agencies and brands using Hookday free.</p>
+          <a class="btn" href="#early-access">Get early access</a>
+          <svg class="motif" viewBox="0 0 1024 1024" aria-hidden="true"><g transform="translate(-6,0)" fill="none" stroke="currentColor" stroke-width="96" stroke-linecap="round" stroke-linejoin="round"><path d="M300 220 V800"/><path d="M300 590 C300 500 360 450 440 450 C520 450 560 500 560 590 V720 C560 770 600 800 650 800 C700 800 736 770 736 720 V220"/><path d="M736 600 C736 520 690 470 640 470"/></g></svg>
+        </article>
       </div>
+      <p class="tear-caption">Hookday turns what's happening in India into ideas for your brand.</p>
+      <div class="ticker" aria-label="Searches trending in India">
+        <span class="ticker-label">Trending in India</span>
+        <div class="ticker-track"><div class="ticker-run"><span>repo rate</span><span>राशिफल</span><span>navy day</span><span>मौसम</span><span>pay commission</span><span>बिजली बिल</span><span>rbi</span><span>weather tomorrow</span><span>కారు</span><span>முதலைகள்</span><span>punjab vs andhra</span><span>axis bank share price</span><span>repo rate</span><span>राशिफल</span><span>navy day</span><span>मौसम</span><span>pay commission</span><span>बिजली बिल</span><span>rbi</span><span>weather tomorrow</span><span>కారు</span><span>முதலைகள்</span><span>punjab vs andhra</span><span>axis bank share price</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="intro">
+      <h2>Never miss your hook.</h2>
+      <p class="lead">Hookday watches Indian festivals, rising searches and videos, and news in your industry, then matches them to your brand. Every week you get a calendar of ideas, each with a hook, format, caption draft and why it's timely.</p>
+      <a class="btn" href="#early-access">Get early access</a>
+      <p class="note">Free for our first agencies and brands. Calendar pages above are examples.</p>
     </section>
 
     <section class="features">
