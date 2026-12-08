@@ -121,6 +121,46 @@ h2{font-size:20px;letter-spacing:-.02em;margin:0 0 12px}
 .change{margin-top:40px;padding-top:24px;border-top:1px solid var(--line);max-width:900px}
 .change p{color:var(--muted);margin:0 0 14px}
 .confirm p{margin:0;color:var(--muted)}
+.studio{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:28px;align-items:start}
+.cs-list{display:flex;flex-direction:column;gap:8px;position:sticky;top:120px;max-height:calc(100vh - 140px);overflow:auto;padding:2px}
+.cs-item{display:flex;gap:12px;align-items:center;text-align:left;border:1.5px solid var(--line);background:var(--card);color:inherit;font:inherit;border-radius:12px;padding:10px 12px;cursor:pointer}
+.cs-item:hover{border-color:var(--muted)}
+.cs-item.on{border-color:var(--accent);background:var(--accent-soft)}
+.cs-d{display:flex;flex-direction:column;align-items:center;min-width:40px;font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted)}
+.cs-d b{font-size:24px;line-height:1;color:var(--ink);letter-spacing:-.04em}
+.cs-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cs-t b{font-size:14px;line-height:1.3;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cs-t small{font-size:12px;color:var(--muted)}
+.cs-sheet .sheet{padding:26px 26px 22px;gap:12px}
+.cs-sheet .hook{font-size:24px}
+.cs-sheet .blank{min-height:260px}
+.cs-sheet .blank p{max-width:30em}
+.cs-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cs-fmt{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600;color:var(--muted)}
+.cs-fmt select{width:auto;padding:6px 10px;font-size:14px}
+.cs-hook{background:var(--soft);border-left:4px solid var(--k);border-radius:8px;padding:10px 14px;font-weight:700;font-size:16px}
+.cs-hook small,.cs-cap small{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:2px}
+.shots,.slides{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.shots li,.slides li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px dashed var(--line)}
+.shots p,.slides p{margin:0}
+.tc{font-weight:800;color:var(--k);font-size:14px;font-variant-numeric:tabular-nums}
+.sn{width:30px;height:30px;border-radius:50%;background:var(--k);color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px}
+.vis{color:var(--muted);font-size:14px}
+.ost{display:inline-block;margin-top:6px!important;background:var(--ink);color:var(--paper);font-weight:700;font-size:13px;padding:3px 9px;border-radius:6px}
+.vo{margin-top:6px!important;font-style:italic}
+.sh{font-weight:700;font-size:16px}
+.cs-row{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.cs-row span{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding-top:2px}
+.cs-row p{margin:0;font-size:14px}
+.cs-cap{border-top:1px solid var(--line);padding-top:10px}
+.cs-cap p{margin:0;white-space:pre-wrap}
+.mock{aspect-ratio:4/3;max-width:420px;border-radius:12px;background:linear-gradient(135deg,color-mix(in srgb,var(--k) 85%,#fff),var(--k));color:#fff;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:22px}
+.mock b{font-size:clamp(22px,3vw,30px);line-height:1.05;letter-spacing:-.03em}
+.mock span{font-size:14px;opacity:.9}
+.li-post{white-space:pre-wrap;font-size:15px;line-height:1.6}
+.cs-change{display:flex;gap:8px;margin-top:4px}
+.cs-change input{flex:1}
+@media (max-width:900px){.studio{grid-template-columns:1fr}.cs-list{position:static;max-height:none;flex-direction:row;overflow-x:auto}.cs-item{flex:0 0 240px}.cs-row{grid-template-columns:1fr;gap:2px}}
 details.voice{border:1px solid var(--line);border-radius:14px;padding:0 16px;background:var(--soft)}
 details.voice summary{cursor:pointer;padding:14px 0;font-weight:700}
 details.voice summary small{font-weight:500;color:var(--muted);margin-left:6px}
@@ -215,7 +255,7 @@ dialog form{padding:22px;display:grid;gap:14px}
     <div class="status"><span id="ai-status"><span class="dot"></span>AI connecting…</span><span id="data-status">Loading signals…</span></div>
   </div>
   <nav class="tabs pad" id="tabs" hidden>
-    <button data-v="home">Home</button><button data-v="calendar">Calendar</button><button data-v="today">Today</button><button data-v="signals">Signals</button><button data-v="brand">Brand</button>
+    <button data-v="home">Home</button><button data-v="calendar">Calendar</button><button data-v="studio">Create</button><button data-v="today">Today</button><button data-v="signals">Signals</button><button data-v="brand">Brand</button>
   </nav>
 </header>
 
@@ -260,18 +300,22 @@ const uid = () => Math.random().toString(36).slice(2, 10);
 let DATA = null, AI = null, DL = null, COL = null;
 const FRESH = new Set();
 const gone = i => i.status === 'rejected' || i.status === 'alt';
-const st = {month: MONTHS[0], stale: false, brand: null, ideas: [], view: 'calendar', filter: 'all', showRejected: false, busy: null, error: '', sigTab: 'trends'};
+const st = {studioId: null, month: MONTHS[0], stale: false, brand: null, ideas: [], view: 'calendar', filter: 'all', showRejected: false, busy: null, error: '', sigTab: 'trends'};
 
 /* ---------- storage: this viewer's private db, with browser storage as backup ---------- */
-function loadLocal() { try { const s = JSON.parse(localStorage.getItem('hookday') || 'null'); if (s) { st.brand = s.brand || null; st.ideas = s.ideas || []; } } catch {} }
+function loadLocal() { try { const s = JSON.parse(localStorage.getItem('hookday') || 'null'); if (s) { st.brand = s.brand || null; st.ideas = (s.ideas || []).map(({making, swapping, translating, ...x}) => x); } } catch {} }
 let saveTimer = null;
+const DIRTY = new Set(); // ideas whose content changed since the last save
 function save() {
   try { localStorage.setItem('hookday', JSON.stringify({brand: st.brand, ideas: st.ideas})); } catch {}
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
     if (!COL) return;
-    try { await COL.doc('brand').set({brand: st.brand}); await COL.doc('ideas').set({items: st.ideas}); }
-    catch (e) { console.warn('db save failed', e); }
+    try {
+      await COL.doc('brand').set({brand: st.brand});
+      await COL.doc('ideas').set({items: st.ideas.map(({content, making, ...rest}) => rest)});
+      for (const id of [...DIRTY]) { const i = st.ideas.find(x => x.id === id); DIRTY.delete(id); if (i?.content) await COL.doc('c_' + id).set({type: 'content', id, content: i.content}); }
+    } catch (e) { console.warn('db save failed', e); }
   }, 700);
 }
 async function connect() {
@@ -288,7 +332,14 @@ async function connect() {
   if (!got) return;
   const [b, i] = got;
   if (b.exists && b.data().brand) st.brand = b.data().brand;
-  if (i.exists && Array.isArray(i.data().items)) st.ideas = i.data().items.map(x => ({...x}));
+  if (i.exists && Array.isArray(i.data().items)) {
+    const local = Object.fromEntries(st.ideas.filter(x => x.content).map(x => [x.id, x.content]));
+    st.ideas = i.data().items.map(x => ({...x, content: local[x.id]}));
+  }
+  try {
+    const cs = await Promise.race([col.where('type', '==', 'content').get(), new Promise(r => setTimeout(() => r(null), 10000))]);
+    cs?.docs.forEach(d => { const v = d.data(), it = st.ideas.find(x => x.id === v.id); if (it && v.content) it.content = JSON.parse(JSON.stringify(v.content)); });
+  } catch {}
   render();
 }
 function setAi(on, label) { $('#ai-status').innerHTML = '<span class="dot' + (on ? ' on' : '') + '"></span>' + esc(label); }
@@ -522,6 +573,129 @@ ${idea.caption}`, {modelTier: 'quick'});
   delete idea.translating; save(); render();
 }
 
+/* ---------- content studio: scripts, slides and post copy for approved ideas ---------- */
+const FORMATS = {reel: 'Reel or Short (video script)', carousel: 'Carousel (slides)', static: 'Static post (single image)', story: 'Story (frames)', linkedin: 'LinkedIn post (text)'};
+const fmtKey = f => /reel|short|video/i.test(f || '') ? 'reel' : /carousel/i.test(f || '') ? 'carousel' : /story/i.test(f || '') ? 'story' : /linkedin/i.test(f || '') ? 'linkedin' : 'static';
+const SHAPES = {
+  reel: '{"title":"working title","duration_seconds":20,"hook":"what is said or shown in the first 2 seconds","shots":[{"time":"0-2s","visual":"what the camera shows, shootable on a phone","on_screen_text":"under 8 words or empty","voiceover":"what is said, or empty"}],"audio":"style of music or sound (never claim a specific song is trending)","cta":"the call to action","cover_text":"text for the cover frame, under 6 words","caption":"final caption, 40 to 90 words","hashtags":["5 to 8 tags"],"props":["things needed for the shoot"],"tip":"one practical shooting tip"}',
+  carousel: '{"title":"working title","slides":[{"headline":"under 9 words","body":"under 30 words, or empty","visual":"what is on the slide"}],"cta":"the call to action on the last slide","design":"colours, fonts and layout in one or two sentences","caption":"final caption, 40 to 90 words","hashtags":["5 to 8 tags"]}',
+  static: '{"title":"working title","headline":"main text on the image, under 8 words","subtext":"smaller text, under 15 words, or empty","visual":"what the image shows and how it is laid out","design":"colours, fonts, mood in one or two sentences","image_prompt":"a detailed prompt for an AI image tool, no text in the image","alt_text":"alt text for accessibility","cta":"the call to action","caption":"final caption, 40 to 90 words","hashtags":["5 to 8 tags"]}',
+  story: '{"title":"working title","frames":[{"visual":"what the frame shows","text":"on-screen text, under 10 words","sticker":"poll, quiz, question, countdown, link or none, with its wording"}],"cta":"the call to action"}',
+  linkedin: '{"title":"working title","post":"the full LinkedIn post, 120 to 220 words, short paragraphs separated by blank lines","visual":"suggested image or document","hashtags":["3 to 5 tags"]}',
+};
+const TASKS = {
+  reel: 'Write a Reel/Short script of 15 to 30 seconds with 4 to 7 shots. Hook in the first 2 seconds. A small team must be able to shoot it on a phone in one go: no celebrities, no stunts, no licensed characters.',
+  carousel: 'Write a carousel of 5 to 8 slides. Slide 1 is the hook; the last slide carries the call to action. Each slide says one thing.',
+  static: 'Write a single static image post: the text on the image, the visual and design brief, and a prompt for an AI image tool.',
+  story: 'Write an Instagram Story of 3 to 5 frames that uses at least one interactive sticker.',
+  linkedin: 'Write a LinkedIn post for the brand\'s page: a strong first line, a short story or insight, a clear takeaway, and a soft call to action.',
+};
+function contentPrompt(i, key, change, prev) {
+  const occ = occOn(i.date).map(o => o.name).join(', ');
+  return `You are a senior content creator for Indian brands. Turn this approved post idea into content the team can make today.
+
+${brandBlock(st.brand)}
+
+THE POST
+Date: ${i.date} (${fmtDay(i.date, {weekday: 'long', day: 'numeric', month: 'long'})})${occ ? '\nOccasion that day: ' + occ : ''}
+Platform: ${i.platform || (st.brand.platforms || [])[0] || 'Instagram'}
+Format: ${FORMATS[key]}
+Hook: ${i.hook}
+Draft caption: ${i.caption}
+Built on: ${i.signal || 'the brand\'s own theme'}. ${i.why || ''}
+
+TASK
+${TASKS[key]}
+- Write everything in the brand voice above, in English (or Hinglish if their language style says so).
+- Keep the hook's promise; make it specific to this brand and product, never generic.
+- Respect the "Never" list; no medical, financial or price claims that aren't in the brand details.
+${change && prev ? `\nTHE CURRENT VERSION\n${JSON.stringify(prev)}\n\nCHANGE REQUESTED BY THE BRAND: ${change}\nRewrite it with this change and keep what already works.\n` : ''}
+Reply with only one JSON object of this shape:
+${SHAPES[key]}`;
+}
+const QUEUE = [];
+async function makeContent(id, change) {
+  const i = st.ideas.find(x => x.id === id); if (!i) return;
+  if (!AI) { toast('Content needs Claude. Open this page in Claude to create scripts.'); return; }
+  if (i.making) return;
+  const key = i.content?.key || fmtKey(i.format);
+  i.making = change ? 'Rewriting…' : 'Writing the ' + (key === 'reel' ? 'script' : key === 'carousel' ? 'slides' : key === 'story' ? 'story frames' : 'post') + '…'; render();
+  try {
+    const o = await AI.json(contentPrompt(i, key, change, change ? i.content?.data : null), {cache: false});
+    if (!o || typeof o !== 'object') throw {code: 'invalid_json'};
+    i.content = {key, data: o, at: new Date().toISOString(), ready: false, v: (i.content?.v || 0) + 1};
+    DIRTY.add(i.id); toast(change ? 'Rewritten' : 'Content ready');
+  } catch (e) { toast(errText(e)); }
+  delete i.making; save(); render();
+}
+async function makeAll(ids) {
+  QUEUE.push(...ids.filter(x => !QUEUE.includes(x))); if (makeAll.running) return; makeAll.running = true;
+  while (QUEUE.length) { const id = QUEUE.shift(); await makeContent(id); render(); }
+  makeAll.running = false; render();
+}
+const L = v => Array.isArray(v) ? v : [];
+const T = v => esc(String(v ?? ''));
+function contentText(i) {
+  const c = i.content; if (!c) return '';
+  const d = c.data, out = [`${fmtDay(i.date, {weekday: 'short', day: 'numeric', month: 'short'})} · ${FORMATS[c.key]} · ${i.platform || ''}`, d.title || i.hook, ''];
+  if (c.key === 'reel') { out.push('HOOK: ' + (d.hook || ''), `LENGTH: ${d.duration_seconds || ''}s`, '', 'SHOTS'); L(d.shots).forEach((x, n) => out.push(`${n + 1}. [${x.time || ''}] ${x.visual || ''}${x.on_screen_text ? '\n   On screen: ' + x.on_screen_text : ''}${x.voiceover ? '\n   Voiceover: ' + x.voiceover : ''}`)); out.push('', 'AUDIO: ' + (d.audio || ''), 'COVER: ' + (d.cover_text || ''), 'CTA: ' + (d.cta || ''), 'PROPS: ' + L(d.props).join(', '), 'TIP: ' + (d.tip || '')); }
+  if (c.key === 'carousel') { L(d.slides).forEach((x, n) => out.push(`Slide ${n + 1}: ${x.headline || ''}${x.body ? '\n   ' + x.body : ''}${x.visual ? '\n   Visual: ' + x.visual : ''}`)); out.push('', 'CTA: ' + (d.cta || ''), 'DESIGN: ' + (d.design || '')); }
+  if (c.key === 'static') out.push('ON THE IMAGE: ' + (d.headline || ''), d.subtext ? 'SMALL TEXT: ' + d.subtext : '', 'VISUAL: ' + (d.visual || ''), 'DESIGN: ' + (d.design || ''), 'AI IMAGE PROMPT: ' + (d.image_prompt || ''), 'ALT TEXT: ' + (d.alt_text || ''), 'CTA: ' + (d.cta || ''));
+  if (c.key === 'story') { L(d.frames).forEach((x, n) => out.push(`Frame ${n + 1}: ${x.visual || ''}${x.text ? '\n   Text: ' + x.text : ''}${x.sticker && !/^none/i.test(x.sticker) ? '\n   Sticker: ' + x.sticker : ''}`)); out.push('', 'CTA: ' + (d.cta || '')); }
+  if (c.key === 'linkedin') out.push(d.post || '', '', 'VISUAL: ' + (d.visual || ''));
+  if (d.caption) out.push('', 'CAPTION', d.caption);
+  if (L(d.hashtags).length) out.push(L(d.hashtags).join(' '));
+  return out.filter(x => x !== null).join('\n');
+}
+function contentBody(i) {
+  const c = i.content, d = c.data, k = c.key;
+  const row = (label, v) => v ? `<div class="cs-row"><span>${label}</span><p>${T(v)}</p></div>` : '';
+  let body = '';
+  if (k === 'reel') body = `<div class="cs-hook"><small>First 2 seconds</small>${T(d.hook)}</div>
+    <ol class="shots">${L(d.shots).map(x => `<li><span class="tc">${T(x.time)}</span><div><p class="vis">${T(x.visual)}</p>${x.on_screen_text ? `<p class="ost">${T(x.on_screen_text)}</p>` : ''}${x.voiceover ? `<p class="vo">“${T(x.voiceover)}”</p>` : ''}</div></li>`).join('')}</ol>
+    ${row('Length', d.duration_seconds ? d.duration_seconds + ' seconds' : '')}${row('Audio', d.audio)}${row('Cover text', d.cover_text)}${row('Call to action', d.cta)}${row('Props', L(d.props).join(', '))}${row('Shooting tip', d.tip)}`;
+  if (k === 'carousel') body = `<ol class="slides">${L(d.slides).map((x, n) => `<li><span class="sn">${n + 1}</span><div><p class="sh">${T(x.headline)}</p>${x.body ? `<p>${T(x.body)}</p>` : ''}${x.visual ? `<p class="vis">${T(x.visual)}</p>` : ''}</div></li>`).join('')}</ol>${row('Call to action', d.cta)}${row('Design', d.design)}`;
+  if (k === 'static') body = `<div class="mock"><b>${T(d.headline)}</b>${d.subtext ? `<span>${T(d.subtext)}</span>` : ''}</div>${row('Visual', d.visual)}${row('Design', d.design)}${row('AI image prompt', d.image_prompt)}${row('Alt text', d.alt_text)}${row('Call to action', d.cta)}`;
+  if (k === 'story') body = `<ol class="slides">${L(d.frames).map((x, n) => `<li><span class="sn">${n + 1}</span><div><p class="vis">${T(x.visual)}</p>${x.text ? `<p class="sh">${T(x.text)}</p>` : ''}${x.sticker && !/^none/i.test(x.sticker) ? `<p class="ost">${T(x.sticker)}</p>` : ''}</div></li>`).join('')}</ol>${row('Call to action', d.cta)}`;
+  if (k === 'linkedin') body = `<div class="li-post">${T(d.post)}</div>${row('Visual', d.visual)}`;
+  return body + (d.caption ? `<div class="cs-cap"><small>Caption</small><p>${T(d.caption)}</p></div>` : '') + (L(d.hashtags).length ? `<p class="tags">${T(L(d.hashtags).join(' '))}</p>` : '');
+}
+function viewStudio() {
+  if (!MONTHS.includes(st.month)) st.month = MONTHS[0];
+  const m = st.month, mon = monthName(m, {month: 'long'});
+  const list = st.ideas.filter(i => ym(i.date) === m && i.status === 'approved').sort((a, b) => a.date.localeCompare(b.date));
+  const done = list.filter(i => i.content).length, ready = list.filter(i => i.content?.ready).length;
+  if (!list.some(i => i.id === st.studioId)) st.studioId = list[0]?.id || null;
+  const cur = list.find(i => i.id === st.studioId);
+  const todo = list.filter(i => !i.content && !i.making).map(i => i.id);
+  const tabs = `<div class="months" role="tablist" aria-label="Months">${MONTHS.map(x => { const a = st.ideas.filter(i => ym(i.date) === x && i.status === 'approved'); return `<button role="tab" aria-selected="${x === m}" class="mtab${x === m ? ' on' : ''}" data-m="${x}"><b>${esc(monthName(x, {month: 'long'}))}</b><small>${a.length ? `${a.filter(i => i.content).length} of ${a.length} written` : 'Nothing approved yet'}</small></button>`; }).join('')}</div>`;
+  const acts = `<button class="btn primary" data-a="make-all" ${todo.length && AI ? '' : 'disabled'}>${todo.length ? `Create all ${todo.length} remaining` : 'All written'}</button><button class="btn" data-a="pack" ${done ? '' : 'disabled'}>Download ${esc(mon)} content</button>`;
+  const head = stage('#7c3aed', 'CREATE', `Create content for ${esc(mon)}`, list.length ? `${list.length} approved posts · ${done} written · ${ready} ready to post` : 'Approve ideas in the calendar, then turn them into scripts and posts here', list.length ? acts : '', makeAll.running ? `<div class="working"><span class="spin"></span>Writing ${QUEUE.length + 1} more…</div>` : '');
+  if (!list.length) return head + `<div class="wrap pad">${tabs}<div class="empty"><h2>No approved posts in ${esc(mon)} yet</h2><p>Approve the ideas you like on the calendar. Each one gets a script, slides or a ready post here.</p><button class="btn primary" data-v="calendar">Open the calendar</button></div></div>`;
+  const item = i => `<button class="cs-item${i.id === st.studioId ? ' on' : ''} k-${esc(i.kind)}" data-pick="${esc(i.id)}"><span class="cs-d"><b>${parseDay(i.date).getDate()}</b>${esc(fmtDay(i.date, {month: 'short'}))}</span><span class="cs-t"><b>${esc(i.hook)}</b><small>${esc(FORMATS[i.content?.key || fmtKey(i.format)].split(' (')[0])} · ${i.making ? 'Writing…' : i.content?.ready ? 'Ready to post ✓' : i.content ? 'Draft ready' : 'Not written yet'}</small></span></button>`;
+  let panel = '';
+  if (cur) {
+    const key = cur.content?.key || fmtKey(cur.format);
+    const fmtSel = `<label class="cs-fmt">Format <select data-a="fmt" ${cur.making ? 'disabled' : ''}>${Object.entries(FORMATS).map(([k, v]) => `<option value="${k}" ${k === key ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>`;
+    panel = `<div class="idea approved k-${esc(cur.kind)} cs-sheet" data-id="${esc(cur.id)}"><div class="sheet">
+      <div class="idea-top"><span class="kchip">${esc(KINDS[cur.kind] || 'Post')}</span><span class="fmt">${esc(cur.platform || '')}</span></div>
+      <div class="pdate"><b>${parseDay(cur.date).getDate()}</b><span>${esc(fmtDay(cur.date, {month: 'short'}))}<br>${esc(fmtDay(cur.date, {weekday: 'short'}))}</span></div>
+      <p class="hook">${esc(cur.content?.data?.title || cur.hook)}</p>
+      <div class="cs-tools">${fmtSel}</div>
+      ${cur.making ? `<div class="blank"><span class="spin"></span>${esc(cur.making)}</div>` : cur.content ? contentBody(cur) + `
+      <form class="cs-change" id="changeform"><input type="text" id="cs-change" placeholder="Ask for a change: shorter, funnier, add a Hindi line, use a customer review…" aria-label="Change request"><button class="btn small" type="submit">Rewrite</button></form>
+      <div class="row-actions"><button class="btn small primary" data-a="ready">${cur.content.ready ? 'Ready to post ✓' : 'Mark ready to post'}</button><button class="btn small" data-a="copy">Copy</button><button class="btn small" data-a="dl1">Download</button><button class="btn small" data-a="remake">Write a new version</button></div>`
+      : `<div class="blank"><p>${AI ? `Hookday will write the ${esc(FORMATS[key].toLowerCase())} in ${esc(st.brand.name)}'s voice.` : 'Open this page in Claude to write content.'}</p><button class="btn primary" data-a="make" ${AI ? '' : 'disabled'}>Create content</button></div>`}
+    </div></div>`;
+  }
+  return head + `<div class="wrap pad">${tabs}<div class="studio"><nav class="cs-list" aria-label="Approved posts">${list.map(item).join('')}</nav><section class="cs-panel">${panel}</section></div></div>`;
+}
+async function saveFile(name, text) {
+  if (DL) { try { await DL.save({filename: name, data: text}); toast('Saved ' + name); } catch (e) { if (e?.code !== 'cancelled' && e?.code !== 'declined') toast('Could not save the file'); } return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type: 'text/plain'})); a.download = name; a.click();
+}
+const slug = () => st.brand.name.replace(/\W+/g, '-').toLowerCase();
+
 /* ---------- template ideas when AI is unavailable ---------- */
 function templateFor(b, s, date, v) {
   const what = (b.product || '').split(/[,.]/)[0].toLowerCase();
@@ -606,7 +780,7 @@ function ideaCard(i) {
     ${tr}
     ${i.translating ? `<div class="working"><span class="spin"></span>Translating to ${esc(i.translating)}…</div>` : ''}
     <div class="row-actions">
-      ${i.status === 'approved' ? '<button class="btn small" data-a="unapprove">Undo</button>' : i.status === 'alt' ? '<button class="btn small primary" data-a="approve">Use this instead</button>' : `<button class="btn small primary" data-a="approve">${opt ? 'Pick this one' : 'Approve'}</button>`}
+      ${i.status === 'approved' ? `<button class="btn small primary" data-a="studio">${i.content ? 'Open content' : 'Create content'}</button><button class="btn small" data-a="unapprove">Undo</button>` : i.status === 'alt' ? '<button class="btn small primary" data-a="approve">Use this instead</button>' : `<button class="btn small primary" data-a="approve">${opt ? 'Pick this one' : 'Approve'}</button>`}
       <button class="btn small" data-a="edit">Edit</button>
       ${i.status !== 'approved' ? `<button class="btn small" data-a="swap">Swap</button>` : ''}
       ${AI && langs.length ? `<select class="btn small" data-a="tr" aria-label="Translate caption"><option value="">Translate…</option>${langs.map(l => `<option>${esc(l)}</option>`).join('')}</select>` : ''}
@@ -749,7 +923,7 @@ function render() {
   $('#tabs').hidden = !st.brand;
   const pill = $('#brandpill'); pill.hidden = !st.brand; if (st.brand) pill.innerHTML = `<b>${esc(st.brand.name)}</b>${st.brand.sample ? ' (sample)' : ''} · Edit`;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === st.view));
-  $('#main').innerHTML = !st.brand ? viewWelcome() : ({home: viewWelcome, calendar: viewCalendar, today: viewToday, signals: viewSignals, brand: viewBrand}[st.view] || viewCalendar)();
+  $('#main').innerHTML = !st.brand ? viewWelcome() : ({home: viewWelcome, calendar: viewCalendar, studio: viewStudio, today: viewToday, signals: viewSignals, brand: viewBrand}[st.view] || viewCalendar)();
   if (FRESH.size) setTimeout(() => FRESH.clear(), 900);
 }
 
@@ -788,6 +962,7 @@ function readForm(f) {
   return {name: v('name'), website: v('website'), industry: v('industry'), category: v('category'), product: v('product'), audience: v('audience'), states: many('states'), languages: many('languages'), tone: many('tone'), platforms: many('platforms'), themes: v('themes'), avoid: v('avoid'), voice: v('voice'), style: v('style'), emoji: v('emoji'), words: v('words'), example: v('example'), ppw: Math.max(3, Number(v('ppw')) || 4)};
 }
 document.addEventListener('submit', e => {
+  if (e.target.id === 'changeform') { e.preventDefault(); const v = $('#cs-change').value.trim(); if (v && st.studioId) makeContent(st.studioId, v); return; }
   if (e.target.id !== 'brandform') return;
   e.preventDefault();
   const first = !st.brand, b = readForm(e.target);
@@ -801,6 +976,7 @@ document.addEventListener('submit', e => {
   else { toast('Brand saved'); render(); }
 });
 document.addEventListener('change', e => {
+  if (e.target.matches('select[data-a=fmt]') && st.studioId) { const cur = st.ideas.find(i => i.id === st.studioId); if (cur) { cur.content = cur.content ? {...cur.content, key: e.target.value} : null; if (!cur.content) cur.format = {reel: 'Reel', carousel: 'Carousel', static: 'Static post', story: 'Story', linkedin: 'LinkedIn post'}[e.target.value]; else cur.format = {reel: 'Reel', carousel: 'Carousel', static: 'Static post', story: 'Story', linkedin: 'LinkedIn post'}[e.target.value]; save(); makeContent(cur.id); } return; }
   const sel = e.target.closest('select[data-a="tr"]'); if (!sel || !sel.value) return;
   translate(sel.closest('.idea').dataset.id, sel.value);
 });
@@ -809,6 +985,7 @@ document.addEventListener('click', e => {
   if (t.dataset.v) { st.view = t.dataset.v; render(); scrollTo(0, 0); return; }
   if (t.dataset.f) { st.filter = t.dataset.f; render(); return; }
   if (t.dataset.m) { st.month = t.dataset.m; st.filter = 'all'; render(); return; }
+  if (t.dataset.pick) { st.studioId = t.dataset.pick; render(); if (innerWidth < 900) $('.cs-panel')?.scrollIntoView({behavior: 'smooth'}); return; }
   if (t.dataset.day) { const el = document.querySelector(`.pages .idea[data-date="${t.dataset.day}"]`); if (el) { el.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center'}); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } return; }
   if (t.dataset.s) { st.sigTab = t.dataset.s; render(); return; }
   if (t.dataset.sig) {
@@ -820,6 +997,15 @@ document.addEventListener('click', e => {
   const a = t.dataset.a; if (!a) return;
   const card = t.closest('.idea'), idea = card && st.ideas.find(i => i.id === card.dataset.id);
   if (a === 'generate') generate();
+  else if (a === 'make-all') { const ids = st.ideas.filter(i => ym(i.date) === st.month && i.status === 'approved' && !i.content).sort((x, y) => x.date.localeCompare(y.date)).map(i => i.id); if (ids.length) { st.studioId = ids[0]; makeAll(ids); } }
+  else if (a === 'pack') { const items = st.ideas.filter(i => ym(i.date) === st.month && i.status === 'approved' && i.content).sort((x, y) => x.date.localeCompare(y.date)); saveFile(`hookday-${slug()}-${st.month}-content.txt`, items.map(contentText).join('\n\n' + '='.repeat(40) + '\n\n')); }
+  else if (['make', 'remake', 'ready', 'copy', 'dl1'].includes(a) && st.studioId) {
+    const cur = st.ideas.find(i => i.id === st.studioId); if (!cur) return;
+    if (a === 'make' || a === 'remake') makeContent(cur.id);
+    if (a === 'ready' && cur.content) { cur.content.ready = !cur.content.ready; DIRTY.add(cur.id); save(); render(); }
+    if (a === 'copy') navigator.clipboard?.writeText(contentText(cur)).then(() => toast('Copied'), () => toast('Copying is blocked here; use Download'));
+    if (a === 'dl1') saveFile(`hookday-${slug()}-${cur.date}.txt`, contentText(cur));
+  }
   else if (a === 'export') exportCsv();
   else if (a === 'rejected') { st.showRejected = !st.showRejected; render(); }
   else if (a === 'goto-cal') { st.view = 'calendar'; render(); }
@@ -844,6 +1030,7 @@ document.addEventListener('click', e => {
     if (a === 'restore') { idea.status = 'suggested'; FRESH.add(idea.id); }
     if (a === 'reject') { tearOff(idea.id); FRESH.add(idea.id); idea.status = 'rejected'; }
     if (a === 'edit') return openEdit(idea.id);
+    if (a === 'studio') { st.view = 'studio'; st.month = ym(idea.date); st.studioId = idea.id; render(); scrollTo(0, 0); if (!idea.content && AI) makeContent(idea.id); return; }
     if (a === 'swap') { if (st.busy) return; tearOff(idea.id); FRESH.add(idea.id); return swapIdea(idea.id); }
     save(); render();
   }
