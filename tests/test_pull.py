@@ -76,3 +76,11 @@ def test_prune_keeps_youtube_30_days(tmp_path):
     status = pull.run(tmp_path, [], NOW)
     assert status["pruned"] == ["youtube/2026-11-03"]
     assert (tmp_path / "google_trends/2026-11-03").exists()
+
+
+def test_news_saved(tmp_path):
+    snap = {"errors": {}, "items": [{"industry": "finance", "title": "RBI holds rate", "source": "Mint",
+                                     "url": "https://x", "published": None}]}
+    status = pull.run(tmp_path, ["news"], NOW, news_fetch=lambda: snap)
+    assert status["sources"]["news"]["headlines"] == 1
+    assert pull.read_jsonl_gz(tmp_path / "news/2026-12-04/0507.jsonl.gz")[0]["source"] == "Mint"

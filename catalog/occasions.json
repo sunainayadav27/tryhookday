@@ -1,0 +1,753 @@
+{
+ "source": "DoPT holiday list for 2027 (O.M. No. 12/2/2023-JCA, 16 July 2026) for festival dates; fixed-date days are standard. Moon-dependent dates can shift by a day.",
+ "occasions": [
+  {
+   "date": "2026-12-10",
+   "name": "Human Rights Day",
+   "type": "awareness",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2026-12-16",
+   "name": "Vijay Diwas",
+   "type": "national",
+   "regions": [
+    "IN"
+   ],
+   "note": "1971 war victory"
+  },
+  {
+   "date": "2026-12-22",
+   "name": "National Mathematics Day",
+   "type": "awareness",
+   "regions": [
+    "IN"
+   ],
+   "note": "Ramanujan's birthday"
+  },
+  {
+   "date": "2026-12-23",
+   "name": "National Farmers' Day",
+   "type": "awareness",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2026-12-24",
+   "name": "National Consumer Day",
+   "type": "awareness",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2026-12-25",
+   "name": "Christmas",
+   "type": "festival",
+   "regions": [
+    "IN"
+   ],
+   "note": "Peak gifting and year-end sales"
+  },
+  {
+   "date": "2026-12-31",
+   "name": "New Year's Eve",
+   "type": "commerce",
+   "regions": [
+    "IN"
+   ],
+   "note": "Parties, year-in-review posts"
+  },
+  {
+   "date": "2027-01-01",
+   "name": "New Year's Day",
+   "type": "festival",
+   "regions": [
+    "IN"
+   ],
+   "note": "Resolutions, fresh starts"
+  },
+  {
+   "date": "2027-01-03",
+   "name": "Savitribai Phule Jayanti",
+   "type": "awareness",
+   "regions": [
+    "IN-MH"
+   ],
+   "note": "Women's education"
+  },
+  {
+   "date": "2027-01-10",
+   "name": "World Hindi Day",
+   "type": "awareness",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-01-12",
+   "name": "National Youth Day",
+   "type": "awareness",
+   "regions": [
+    "IN"
+   ],
+   "note": "Swami Vivekananda's birthday"
+  },
+  {
+   "date": "2027-01-13",
+   "name": "Lohri",
+   "type": "festival",
+   "regions": [
+    "IN-PB",
+    "IN-HR",
+    "IN-DL",
+    "IN-HP"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-01-14",
+   "name": "Makar Sankranti / Magh Bihu",
+   "type": "festival",
+   "regions": [
+    "IN"
+   ],
+   "note": "Kites, til-gud; Bihu in Assam"
+  },
+  {
+   "date": "2027-01-15",
+   "name": "Pongal",
+   "type": "festival",
+   "regions": [
+    "IN-TN",
+    "IN-PY"
+   ],
+   "note": "Also Guru Gobind Singh's birthday"
+  },
+  {
+   "date": "2027-01-15",
+   "name": "Army Day",
+   "type": "national",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-01-24",
+   "name": "National Girl Child Day",
+   "type": "awareness",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-01-25",
+   "name": "National Voters' Day",
+   "type": "awareness",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-01-25",
+   "name": "National Tourism Day",
+   "type": "awareness",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-01-26",
+   "name": "Republic Day",
+   "type": "national",
+   "regions": [
+    "IN"
+   ],
+   "note": "Republic Day sales weekend"
+  },
+  {
+   "date": "2027-01-30",
+   "name": "Martyrs' Day",
+   "type": "national",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-02-01",
+   "name": "Union Budget",
+   "type": "finance",
+   "regions": [
+    "IN"
+   ],
+   "note": "Tax, savings, industry announcements"
+  },
+  {
+   "date": "2027-02-04",
+   "name": "World Cancer Day",
+   "type": "awareness",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-02-07",
+   "name": "Valentine's Week begins",
+   "type": "commerce",
+   "regions": [
+    "IN"
+   ],
+   "note": "Rose Day; gifting runs to 14 Feb"
+  },
+  {
+   "date": "2027-02-09",
+   "name": "Safer Internet Day",
+   "type": "awareness",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-02-11",
+   "name": "Basant Panchami",
+   "type": "festival",
+   "regions": [
+    "IN"
+   ],
+   "note": "Saraswati Puja; yellow outfits"
+  },
+  {
+   "date": "2027-02-14",
+   "name": "Valentine's Day",
+   "type": "commerce",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-02-19",
+   "name": "Shivaji Jayanti",
+   "type": "festival",
+   "regions": [
+    "IN-MH"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-02-21",
+   "name": "International Mother Language Day",
+   "type": "awareness",
+   "regions": [
+    "IN"
+   ],
+   "note": "Great for regional-language posts"
+  },
+  {
+   "date": "2027-02-28",
+   "name": "National Science Day",
+   "type": "awareness",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-03-06",
+   "name": "Maha Shivratri",
+   "type": "festival",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-03-08",
+   "name": "International Women's Day",
+   "type": "awareness",
+   "regions": [
+    "IN"
+   ],
+   "note": "Plan 3 weeks ahead"
+  },
+  {
+   "date": "2027-03-10",
+   "name": "Eid-ul-Fitr",
+   "type": "festival",
+   "regions": [
+    "IN"
+   ],
+   "note": "Date depends on the moon"
+  },
+  {
+   "date": "2027-03-15",
+   "name": "World Consumer Rights Day",
+   "type": "awareness",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-03-20",
+   "name": "World Sparrow Day",
+   "type": "awareness",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-03-22",
+   "name": "Holika Dahan",
+   "type": "festival",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-03-22",
+   "name": "World Water Day",
+   "type": "awareness",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-03-23",
+   "name": "Holi",
+   "type": "festival",
+   "regions": [
+    "IN"
+   ],
+   "note": "Colours, sweets, skincare after Holi"
+  },
+  {
+   "date": "2027-03-26",
+   "name": "Good Friday",
+   "type": "festival",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-03-28",
+   "name": "Easter",
+   "type": "festival",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-03-31",
+   "name": "Financial year end",
+   "type": "finance",
+   "regions": [
+    "IN"
+   ],
+   "note": "Tax-saving deadline, year-end offers"
+  },
+  {
+   "date": "2027-04-07",
+   "name": "Gudi Padwa / Ugadi",
+   "type": "festival",
+   "regions": [
+    "IN-MH",
+    "IN-KA",
+    "IN-AP",
+    "IN-TG"
+   ],
+   "note": "New year in Maharashtra, Karnataka, Andhra, Telangana"
+  },
+  {
+   "date": "2027-04-07",
+   "name": "World Health Day",
+   "type": "awareness",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-04-14",
+   "name": "Ambedkar Jayanti",
+   "type": "national",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-04-14",
+   "name": "Vaisakhi / Tamil New Year / Vishu",
+   "type": "festival",
+   "regions": [
+    "IN-PB",
+    "IN-TN",
+    "IN-KL",
+    "IN-HR"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-04-15",
+   "name": "Poila Baisakh / Bohag Bihu",
+   "type": "festival",
+   "regions": [
+    "IN-WB",
+    "IN-AS",
+    "IN-TR"
+   ],
+   "note": "Bengali and Assamese new year"
+  },
+  {
+   "date": "2027-04-15",
+   "name": "Ram Navami",
+   "type": "festival",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-04-19",
+   "name": "Mahavir Jayanti",
+   "type": "festival",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-04-22",
+   "name": "Earth Day",
+   "type": "awareness",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-05-01",
+   "name": "Labour Day / Maharashtra Day / Gujarat Day",
+   "type": "national",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-05-09",
+   "name": "Mother's Day",
+   "type": "commerce",
+   "regions": [
+    "IN"
+   ],
+   "note": "Second Sunday of May"
+  },
+  {
+   "date": "2027-05-09",
+   "name": "Rabindranath Tagore Jayanti",
+   "type": "festival",
+   "regions": [
+    "IN-WB"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-05-17",
+   "name": "Eid-ul-Zuha (Bakrid)",
+   "type": "festival",
+   "regions": [
+    "IN"
+   ],
+   "note": "Date depends on the moon"
+  },
+  {
+   "date": "2027-05-20",
+   "name": "Buddha Purnima",
+   "type": "festival",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-06-05",
+   "name": "World Environment Day",
+   "type": "awareness",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-06-16",
+   "name": "Muharram",
+   "type": "festival",
+   "regions": [
+    "IN"
+   ],
+   "note": "Date depends on the moon"
+  },
+  {
+   "date": "2027-06-20",
+   "name": "Father's Day",
+   "type": "commerce",
+   "regions": [
+    "IN"
+   ],
+   "note": "Third Sunday of June"
+  },
+  {
+   "date": "2027-06-21",
+   "name": "International Yoga Day",
+   "type": "awareness",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-07-01",
+   "name": "National Doctors' Day / CA Day",
+   "type": "awareness",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-07-05",
+   "name": "Rath Yatra",
+   "type": "festival",
+   "regions": [
+    "IN-OR"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-08-01",
+   "name": "Friendship Day",
+   "type": "commerce",
+   "regions": [
+    "IN"
+   ],
+   "note": "First Sunday of August"
+  },
+  {
+   "date": "2027-08-15",
+   "name": "Independence Day",
+   "type": "national",
+   "regions": [
+    "IN"
+   ],
+   "note": "Freedom sales"
+  },
+  {
+   "date": "2027-08-17",
+   "name": "Raksha Bandhan",
+   "type": "festival",
+   "regions": [
+    "IN"
+   ],
+   "note": "Gifting for siblings"
+  },
+  {
+   "date": "2027-08-25",
+   "name": "Janmashtami",
+   "type": "festival",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-08-29",
+   "name": "National Sports Day",
+   "type": "awareness",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-09-04",
+   "name": "Ganesh Chaturthi",
+   "type": "festival",
+   "regions": [
+    "IN-MH",
+    "IN-KA",
+    "IN-GA",
+    "IN-TG",
+    "IN-AP"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-09-05",
+   "name": "Teachers' Day",
+   "type": "awareness",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-09-12",
+   "name": "Onam",
+   "type": "festival",
+   "regions": [
+    "IN-KL"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-09-14",
+   "name": "Hindi Diwas",
+   "type": "awareness",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-09-15",
+   "name": "Engineers' Day",
+   "type": "awareness",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-10-02",
+   "name": "Gandhi Jayanti",
+   "type": "national",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-10-07",
+   "name": "Durga Ashtami",
+   "type": "festival",
+   "regions": [
+    "IN-WB",
+    "IN-AS",
+    "IN-OR",
+    "IN-TR"
+   ],
+   "note": "Durga Puja"
+  },
+  {
+   "date": "2027-10-09",
+   "name": "Dussehra",
+   "type": "festival",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-10-18",
+   "name": "Karwa Chauth",
+   "type": "festival",
+   "regions": [
+    "IN-PB",
+    "IN-HR",
+    "IN-DL",
+    "IN-RJ",
+    "IN-UP"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-10-28",
+   "name": "Naraka Chaturdasi",
+   "type": "festival",
+   "regions": [
+    "IN-TN",
+    "IN-KA",
+    "IN-AP",
+    "IN-TG"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-10-29",
+   "name": "Diwali",
+   "type": "festival",
+   "regions": [
+    "IN"
+   ],
+   "note": "Biggest shopping season of the year"
+  },
+  {
+   "date": "2027-10-30",
+   "name": "Govardhan Puja",
+   "type": "festival",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-10-31",
+   "name": "Bhai Dooj",
+   "type": "festival",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-11-04",
+   "name": "Chhath Puja",
+   "type": "festival",
+   "regions": [
+    "IN-BR",
+    "IN-JH",
+    "IN-UP"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-11-14",
+   "name": "Children's Day / Guru Nanak Jayanti",
+   "type": "festival",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  },
+  {
+   "date": "2027-12-25",
+   "name": "Christmas",
+   "type": "festival",
+   "regions": [
+    "IN"
+   ],
+   "note": ""
+  }
+ ]
+}

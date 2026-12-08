@@ -8,6 +8,7 @@ Run by .github/workflows/pull-signals.yml every hour. Output goes to a folder
     youtube/2026-12-04/videos-0507.jsonl.gz details of videos first seen today
     google_trends/2026-12-04/0507.csv.gz    every trending search, India + states
     google_trends/2026-12-04/news-0507.jsonl.gz  news stories for terms new today
+    news/2026-12-04/0507.jsonl.gz           industry headlines (Google News), 90 days
     status.json                             last run, counts and errors
 
 YouTube data is kept for 30 days, as the YouTube API Services policies require
@@ -31,10 +32,12 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from ingest import google_trends as gt
+from ingest import news as gn
 from ingest import youtube_trending as yt
 
 YOUTUBE_KEEP_DAYS = 30
 TRENDS_KEEP_DAYS = 365
+NEWS_KEEP_DAYS = 90
 
 YT_COLUMNS = ["fetched_at", "chart", "rank", "video_id", "views", "likes", "comments"]
 YT_DETAILS = ["video_id", "title", "channel", "category_id", "published_at",
@@ -115,6 +118,11 @@ def save_trends(snapshot: dict, out: Path, now: datetime) -> dict:
     return {"trends": len(rows), "new_terms_today": len(new), "feed_errors": snapshot["errors"]}
 
 
+def save_news(snapshot: dict, out: Path, now: datetime) -> dict:
+    write_jsonl_gz(out / "news" / now.strftime("%Y-%m-%d") / f"{now.strftime('%H%M')}.jsonl.gz", snapshot["items"])
+    return {"headlines": len(snapshot["items"]), "feed_errors": snapshot["errors"]}
+
+
 def prune(out: Path, source: str, keep_days: int, today: date) -> list[str]:
     """Delete day folders older than keep_days. Returns the folders removed."""
     removed = []
@@ -133,7 +141,7 @@ def prune(out: Path, source: str, keep_days: int, today: date) -> list[str]:
 
 
 def run(out: Path, sources: list[str], now: datetime | None = None,
-        yt_fetch=None, gt_fetch=None) -> dict:
+        yt_fetch=None, gt_fetch=None, news_fetch=None) -> dict:
     now = now or datetime.now(timezone.utc)
     status = {"run_at": now.isoformat(timespec="seconds"), "sources": {}, "errors": {}}
 
@@ -155,8 +163,15 @@ def run(out: Path, sources: list[str], now: datetime | None = None,
         except Exception as e:  # noqa: BLE001
             status["errors"]["google_trends"] = f"{type(e).__name__}: {e}"
 
+    if "news" in sources:
+        try:
+            status["sources"]["news"] = save_news((news_fetch or gn.fetch_all)(), out, now)
+        except Exception as e:  # noqa: BLE001
+            status["errors"]["news"] = f"{type(e).__name__}: {e}"
+
     status["pruned"] = (prune(out, "youtube", YOUTUBE_KEEP_DAYS, now.date())
-                        + prune(out, "google_trends", TRENDS_KEEP_DAYS, now.date()))
+                        + prune(out, "google_trends", TRENDS_KEEP_DAYS, now.date())
+                        + prune(out, "news", NEWS_KEEP_DAYS, now.date()))
     out.mkdir(parents=True, exist_ok=True)
     (out / "status.json").write_text(json.dumps(status, ensure_ascii=False, indent=1), encoding="utf-8")
     return status
@@ -165,7 +180,7 @@ def run(out: Path, sources: list[str], now: datetime | None = None,
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description="Pull YouTube + Google Trends into a history folder")
     p.add_argument("--out", type=Path, required=True)
-    p.add_argument("--sources", default="youtube,trends")
+    p.add_argument("--sources", default="youtube,trends,news")
     args = p.parse_args(argv)
     status = run(args.out, args.sources.split(","))
     print(json.dumps(status, ensure_ascii=False, indent=1))

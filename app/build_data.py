@@ -1,0 +1,88 @@
+"""Build app/data.json: the signals the Hookday app works from.
+
+Combines the occasion catalog, the industry list, the newest Google Trends
+pull from the `data` branch, a fresh YouTube trending pull and fresh industry
+news. Re-run before publishing the app to refresh its signals.
+
+    python3 app/build_data.py
+"""
+
+from __future__ import annotations
+
+import csv
+import gzip
+import io
+import json
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from ingest import news, youtube_trending  # noqa: E402
+
+
+def git(*args: str) -> bytes:
+    return subprocess.run(["git", "-C", str(ROOT), *args], check=True, capture_output=True).stdout
+
+
+def latest_trends() -> tuple[str, list[dict]]:
+    git("fetch", "-q", "origin", "data:refs/remotes/origin/data")
+    files = sorted(p for p in git("ls-tree", "-r", "--name-only", "origin/data").decode().split()
+                   if p.startswith("google_trends/") and p.endswith(".csv.gz") and "/news-" not in p)
+    rows = list(csv.DictReader(io.StringIO(gzip.decompress(git("show", f"origin/data:{files[-1]}")).decode())))
+    terms: dict[str, dict] = {}
+    for r in rows:
+        t = terms.setdefault(r["term"].casefold(), {"term": r["term"], "traffic": 0, "geos": [], "started": r["started_at"]})
+        t["geos"].append(r["geo"])
+        if r["geo"] == "IN":
+            t["traffic"] = int(r["approx_traffic"] or 0)
+    # news stories behind each term, from that day's news files
+    day = files[-1].split("/")[1]
+    for p in git("ls-tree", "-r", "--name-only", "origin/data").decode().split():
+        if p.startswith(f"google_trends/{day}/news-"):
+            for line in gzip.decompress(git("show", f"origin/data:{p}")).decode().splitlines():
+                n = json.loads(line)
+                if n["term"].casefold() in terms and n["news"]:
+                    terms[n["term"].casefold()]["news"] = n["news"][0]["title"]
+    return rows[0]["fetched_at"], sorted(terms.values(), key=lambda t: (-("IN" in t["geos"]), -len(t["geos"]), -t["traffic"]))
+
+
+def youtube() -> dict | None:
+    try:
+        snap = youtube_trending.fetch_all(youtube_trending._load_key())
+    except Exception as e:  # noqa: BLE001
+        print("YouTube skipped:", e, file=sys.stderr)
+        return None
+    keep, per_cat = [], {}
+    for v in snap["videos"]:
+        if v["chart"] == "overall" and v["rank"] <= 30 or v["chart"] != "overall" and v["rank"] <= 6:
+            key = (v["chart"], v["video_id"])
+            if key in per_cat:
+                continue
+            per_cat[key] = 1
+            keep.append({k: v[k] for k in ("video_id", "title", "channel", "category_id", "chart", "rank", "views", "is_short")})
+    return {"fetched_at": snap["fetched_at"], "categories": snap["categories"], "videos": keep}
+
+
+def main() -> None:
+    fetched, trends = latest_trends()
+    n = news.fetch_all()
+    out = {
+        "built_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "occasions": json.loads((ROOT / "catalog/occasions.json").read_text())["occasions"],
+        "industries": json.loads((ROOT / "catalog/industries.json").read_text()),
+        "trends": {"fetched_at": fetched, "items": trends[:160]},
+        "news": {"fetched_at": n["fetched_at"], "items": n["items"]},
+        "youtube": youtube(),
+    }
+    path = ROOT / "app" / "data.json"
+    path.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"Wrote {path} ({path.stat().st_size // 1024} KB): {len(trends)} trends, {len(n['items'])} headlines,"
+          f" {len(out['youtube']['videos']) if out['youtube'] else 0} videos, {len(out['occasions'])} occasions")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,263 @@
+[
+ {
+  "id": "beauty",
+  "name": "Beauty and personal care",
+  "keywords": [
+   "skin",
+   "skincare",
+   "beauty",
+   "makeup",
+   "hair",
+   "sunscreen",
+   "serum",
+   "glow",
+   "lipstick",
+   "nykaa",
+   "winter",
+   "dry skin",
+   "grooming"
+  ],
+  "yt_categories": [
+   "26"
+  ],
+  "care": "No medical claims; avoid fairness messaging; careful with before/after"
+ },
+ {
+  "id": "food",
+  "name": "Food, restaurants and cafes",
+  "keywords": [
+   "food",
+   "recipe",
+   "restaurant",
+   "cafe",
+   "fssai",
+   "swiggy",
+   "zomato",
+   "biryani",
+   "chai",
+   "sweet",
+   "match",
+   "cricket",
+   "weather",
+   "winter"
+  ],
+  "yt_categories": [
+   "26",
+   "22"
+  ],
+  "care": "Respect religious food rules during festivals; no health claims"
+ },
+ {
+  "id": "fashion",
+  "name": "Fashion and apparel",
+  "keywords": [
+   "fashion",
+   "saree",
+   "lehenga",
+   "wedding",
+   "outfit",
+   "style",
+   "wear",
+   "ethnic",
+   "kurta",
+   "winter"
+  ],
+  "yt_categories": [
+   "26"
+  ],
+  "care": "Cultural and religious dress; body image"
+ },
+ {
+  "id": "jewellery",
+  "name": "Jewellery",
+  "keywords": [
+   "gold",
+   "silver",
+   "jewellery",
+   "diamond",
+   "bridal",
+   "hallmark",
+   "wedding"
+  ],
+  "yt_categories": [
+   "26"
+  ],
+  "care": "No price or investment promises"
+ },
+ {
+  "id": "education",
+  "name": "Education and coaching",
+  "keywords": [
+   "exam",
+   "cbse",
+   "jee",
+   "neet",
+   "result",
+   "admission",
+   "board",
+   "ugc",
+   "nta",
+   "study",
+   "cuet",
+   "school"
+  ],
+  "yt_categories": [
+   "27"
+  ],
+  "care": "No guaranteed results; student stress"
+ },
+ {
+  "id": "health",
+  "name": "Health, fitness and wellness",
+  "keywords": [
+   "fitness",
+   "gym",
+   "yoga",
+   "diet",
+   "health",
+   "weight",
+   "protein",
+   "wellness",
+   "run",
+   "pollution",
+   "aqi"
+  ],
+  "yt_categories": [
+   "26",
+   "22",
+   "17"
+  ],
+  "care": "No medical or weight-loss promises"
+ },
+ {
+  "id": "finance",
+  "name": "Finance, banking and insurance",
+  "keywords": [
+   "rbi",
+   "repo rate",
+   "sebi",
+   "tax",
+   "budget",
+   "upi",
+   "bank",
+   "share price",
+   "sensex",
+   "nifty",
+   "ipo",
+   "mutual fund",
+   "sip",
+   "pay commission",
+   "gold",
+   "loan",
+   "insurance"
+  ],
+  "yt_categories": [
+   "25",
+   "27"
+  ],
+  "care": "Strictest rules: no return promises, disclaimers needed"
+ },
+ {
+  "id": "realestate",
+  "name": "Real estate and home",
+  "keywords": [
+   "home loan",
+   "rera",
+   "property",
+   "flat",
+   "real estate",
+   "repo rate",
+   "interior",
+   "vastu"
+  ],
+  "yt_categories": [
+   "25",
+   "26"
+  ],
+  "care": "Price/return claims; RERA number in ads"
+ },
+ {
+  "id": "travel",
+  "name": "Travel and hospitality",
+  "keywords": [
+   "flight",
+   "travel",
+   "trip",
+   "hotel",
+   "weather",
+   "long weekend",
+   "irctc",
+   "visa",
+   "goa",
+   "manali",
+   "snow"
+  ],
+  "yt_categories": [
+   "19",
+   "22"
+  ],
+  "care": "Safety and disasters"
+ },
+ {
+  "id": "electronics",
+  "name": "Electronics and gadgets",
+  "keywords": [
+   "phone",
+   "iphone",
+   "samsung",
+   "launch",
+   "ai",
+   "laptop",
+   "xbox",
+   "playstation",
+   "gadget",
+   "sale"
+  ],
+  "yt_categories": [
+   "28",
+   "20"
+  ],
+  "care": "Comparison claims; rumours"
+ },
+ {
+  "id": "auto",
+  "name": "Automobiles and EVs",
+  "keywords": [
+   "car",
+   "bike",
+   "ev",
+   "launch",
+   "tata",
+   "mahindra",
+   "maruti",
+   "petrol",
+   "scooter",
+   "kara"
+  ],
+  "yt_categories": [
+   "2"
+  ],
+  "care": "Safety and mileage claims"
+ },
+ {
+  "id": "healthcare",
+  "name": "Healthcare and clinics",
+  "keywords": [
+   "hospital",
+   "doctor",
+   "dengue",
+   "flu",
+   "health",
+   "vaccine",
+   "aqi",
+   "pollution",
+   "cancer",
+   "heart"
+  ],
+  "yt_categories": [
+   "27",
+   "25"
+  ],
+  "care": "NMC advertising rules; patient privacy"
+ }
+]
