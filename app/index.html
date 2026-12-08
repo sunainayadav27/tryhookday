@@ -10,9 +10,10 @@
    COLOUR white ground, ink, Hookday orange, four kind colours
    TYPE Inter 800 for dates and titles, Inter for text
    LAYOUT top bar + tabs; calendar list fills the width, phone stacks */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121110);--soft:light-dark(#fff6f1,#1c1917);--card:light-dark(#ffffff,#1b1816);--ink:light-dark(#1a1714,#f4efea);--muted:light-dark(#6b645d,#aaa29a);--line:light-dark(#ece4dd,#2c2724);--accent:#ff5a1f;--accent-ink:light-dark(#d9430c,#ff8a5c);--accent-soft:light-dark(#ffe8dd,#3a2116);--ok:light-dark(#11804a,#4fd18b);--ok-soft:light-dark(#e3f6ea,#153222);--occasion:light-dark(#a86a00,#ffc14d);--trend:light-dark(#2456e6,#86a8ff);--industry:light-dark(#7c3aed,#c0a6ff);--brand:light-dark(#0b7f85,#5fd8dd)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121110);--soft:light-dark(#fff6f1,#1c1917);--card:light-dark(#ffffff,#1b1816);--ink:light-dark(#1a1714,#f4efea);--muted:light-dark(#6b645d,#aaa29a);--line:light-dark(#ece4dd,#2c2724);--accent:#ff5a1f;--accent-ink:light-dark(#d9430c,#ff8a5c);--accent-soft:light-dark(#ffe8dd,#3a2116);--ok:light-dark(#11804a,#4fd18b);--ok-soft:light-dark(#e3f6ea,#153222);--occasion:light-dark(#9a6200,#ffc14d);--trend:light-dark(#2456e6,#86a8ff);--industry:light-dark(#0f8a52,#5fd39a);--brand:light-dark(#0b7f85,#5fd8dd);--paper:#fffaf3;--paper-line:#eadfd2;--bind:light-dark(#1a1714,#4a423c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 .pad{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
@@ -28,7 +29,8 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 nav.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 nav.tabs button{border:0;background:none;padding:10px 14px;font-weight:600;color:var(--muted);border-bottom:2.5px solid transparent;cursor:pointer;white-space:nowrap}
 nav.tabs button.on{color:var(--ink);border-color:var(--accent)}
-main{padding-block:24px 64px;max-width:1240px;margin:0 auto}
+main{padding-bottom:72px}
+.wrap{max-width:1240px;margin:0 auto;padding-top:26px}
 h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.03em;margin:0;font-weight:800}
 h2{font-size:20px;letter-spacing:-.02em;margin:0 0 12px}
 .sub{color:var(--muted);margin:6px 0 0}
@@ -45,30 +47,56 @@ h2{font-size:20px;letter-spacing:-.02em;margin:0 0 12px}
 .chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .kind{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
 .k-occasion{color:var(--occasion)}.k-trend{color:var(--trend)}.k-industry{color:var(--industry)}.k-brand{color:var(--brand)}
-.day{display:grid;grid-template-columns:88px minmax(0,1fr);gap:18px;padding:18px 0;border-top:1px solid var(--line)}
-.date b{display:block;font-size:44px;line-height:.9;font-weight:800;letter-spacing:-.05em}
-.date span{display:block;font-size:12px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-top:6px}
-.date.today b{color:var(--accent)}
-.date em{font-style:normal;font-size:12px;color:var(--muted);display:block;margin-top:6px}
-.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,500px),1fr));column-gap:40px;align-items:start}
+.stage{--sc:#ff5a1f;background:var(--sc);color:#fff;position:relative;overflow:hidden;isolation:isolate}
+.stage-in{max-width:1240px;margin:0 auto;padding-block:34px 30px;display:flex;justify-content:space-between;align-items:flex-end;gap:18px 28px;flex-wrap:wrap;position:relative;z-index:1}
+.stage h1{font-size:clamp(32px,5vw,56px);letter-spacing:-.045em}
+.stage .sub{color:#fffd;font-weight:500;font-size:16px}
+.stage .word{position:absolute;z-index:0;right:-.04em;bottom:-.17em;font-weight:800;font-size:min(19vw,230px);line-height:.8;letter-spacing:-.06em;white-space:nowrap;opacity:.13;pointer-events:none;user-select:none}
+.stage .btn{background:transparent;border-color:#ffffff8c;color:#fff}
+.stage .btn:hover{border-color:#fff}
+.stage .btn.primary{background:#fff;border-color:#fff;color:var(--sc)}
+.stage .working{background:#ffffff26;color:#fff;margin:0;flex-basis:100%}
+.stage .working .spin{border-color:#fff;border-right-color:transparent}
+.stage .sheet .btn{background:var(--card);border-color:var(--line);color:var(--ink)}
+.stage .sheet .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.stage .err{flex-basis:100%;margin:0;background:#fff;color:#a11}
+.week+.week{margin-top:40px}
+.wk{display:flex;align-items:baseline;gap:10px;font-size:22px;margin:0 0 22px}
+.wk small{font-size:14px;font-weight:600;color:var(--muted)}
+.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:40px 24px;align-items:start}
 .row-actions select{width:auto;padding:5px 10px;font-size:14px}
-.ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
-.idea{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
-.idea.approved{border-color:var(--ok);background:color-mix(in srgb,var(--ok-soft) 55%,var(--card))}
-.idea.rejected{opacity:.55}
+/* a tear-off calendar page: binding, perforated sheet, stacked edges */
+.idea,.demo{--occasion:#9a6200;--trend:#2456e6;--industry:#0f8a52;--brand:#0b7f85;--k:var(--brand);position:relative;padding-top:18px;border-radius:0 0 16px 16px;box-shadow:0 4px 0 -1px #efe6da,0 8px 0 -2px #e2d5c4,0 22px 34px -16px rgba(60,30,0,.45)}
+.k-occasion{--k:var(--occasion)}.k-trend{--k:var(--trend)}.k-industry{--k:var(--industry)}
+.idea::before,.demo::before{content:"";position:absolute;z-index:3;left:-6px;right:-6px;top:-4px;height:24px;border-radius:7px;background:radial-gradient(circle at 25% 50%,#fff7 0 4px,transparent 5px),radial-gradient(circle at 75% 50%,#fff7 0 4px,transparent 5px),var(--bind);box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.sheet{color-scheme:light;--ink:#1a1714;--muted:#6b645d;--line:var(--paper-line);--card:var(--paper);--soft:#f6ecdf;background:var(--paper);color:var(--ink);border-radius:2px 2px 16px 16px;padding:22px 18px 16px;display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden;
+  -webkit-mask:radial-gradient(circle 4px at 7px 0,transparent 4px,#000 4.5px) top left/14px 10px repeat-x,linear-gradient(#000,#000) 0 10px/100% calc(100% - 10px) no-repeat;
+          mask:radial-gradient(circle 4px at 7px 0,transparent 4px,#000 4.5px) top left/14px 10px repeat-x,linear-gradient(#000,#000) 0 10px/100% calc(100% - 10px) no-repeat}
+.sheet>:not(.motif):not(.stamp){position:relative;z-index:1}
+.motif{position:absolute;z-index:0;right:-34px;bottom:-30px;width:170px;color:var(--k);opacity:.1;pointer-events:none}
+.kchip{background:var(--k);color:#fff;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:11px;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.pdate{display:flex;align-items:flex-end;gap:10px;color:var(--k);margin-top:2px}
+.pdate b{font-size:68px;line-height:.8;font-weight:800;letter-spacing:-.065em}
+.pdate span{font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:13px;line-height:1.15;padding-bottom:3px}
+.todaytag{font-style:normal;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;background:var(--ink);color:var(--paper);padding:3px 8px;border-radius:999px}
+.pocc{margin:0;font-size:12px;font-weight:700;color:var(--k)}
+.stamp{position:absolute;z-index:2;top:64px;right:14px;transform:rotate(-9deg);border:2.5px solid #11804a;color:#11804a;font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:13px;padding:3px 10px;border-radius:8px;background:#fffaf3d9}
+.idea.rejected{opacity:.5}.idea.rejected .hook{text-decoration:line-through}
 .idea-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.idea-top .todaytag+.fmt,.idea-top .kchip+.fmt{margin-left:auto}
 .fmt{font-size:12px;color:var(--muted);white-space:nowrap}
 .signal{font-size:13px;color:var(--muted);margin:0}
-.hook{font-size:17px;font-weight:700;line-height:1.3;letter-spacing:-.01em;margin:0}
+.signal::before{content:"Signal  ";white-space:pre;font-weight:700;color:var(--ink)}
+.hook{font-size:19px;font-weight:700;line-height:1.25;letter-spacing:-.02em;margin:0}
 .caption{margin:0;white-space:pre-wrap;font-size:14px}
 .caption.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.tags{font-size:13px;color:var(--trend);margin:0}
+.tags{font-size:13px;color:var(--k);margin:0;font-weight:500}
 .why{font-size:13px;margin:0;color:var(--muted)}
 .why b{color:var(--ink)}
 .trans{font-size:14px;margin:0;padding:10px 12px;background:var(--soft);border-radius:10px;white-space:pre-wrap}
 .trans small{display:block;font-weight:700;color:var(--muted);margin-bottom:2px}
 .row-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
-.ok-pill{font-size:12px;font-weight:700;color:var(--ok)}
+.ok-pill{font-size:12px;font-weight:700;color:#11804a}
 .empty{border:1.5px dashed var(--line);border-radius:16px;padding:36px 24px;text-align:center;color:var(--muted)}
 .empty h2{color:var(--ink)}
 .working{display:flex;gap:12px;align-items:center;background:var(--accent-soft);border-radius:12px;padding:12px 16px;margin-bottom:16px;font-weight:500}
@@ -98,6 +126,14 @@ input:focus,select:focus,textarea:focus,.btn:focus-visible,.chip:focus-visible{o
 .pick input{accent-color:var(--accent);margin:0}
 .welcome{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:40px;align-items:start}
 .welcome .intro p{font-size:17px;color:var(--muted);max-width:30em}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:36px 56px;align-items:center;padding-block:56px 64px}
+.hero h1{font-size:clamp(42px,7vw,84px);line-height:.95;letter-spacing:-.055em}
+.hero .lead{font-size:clamp(17px,1.8vw,20px);color:#fffe;max-width:30em;margin:18px 0 26px}
+.legend{list-style:none;padding:0;margin:0 0 28px;display:flex;flex-wrap:wrap;gap:8px}
+.legend li{font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;border:1.5px solid #fff9}
+.demo-wrap{justify-self:center;width:min(100%,360px);transform:rotate(2.5deg)}
+.demo .sheet{min-height:380px}
+.demo .hook{font-size:22px}
 .steps{counter-reset:s;list-style:none;padding:0;margin:20px 0 0}
 .steps li{counter-increment:s;padding:10px 0 10px 40px;position:relative;border-top:1px solid var(--line)}
 .steps li::before{content:counter(s);position:absolute;left:0;top:9px;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);font-weight:700;display:grid;place-items:center;font-size:13px}
@@ -105,8 +141,8 @@ dialog{border:0;border-radius:18px;padding:0;max-width:min(620px,calc(100vw - 32
 dialog::backdrop{background:rgba(0,0,0,.45)}
 dialog form{padding:22px;display:grid;gap:14px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;z-index:50;font-size:14px}
-@media (max-width:820px){.welcome{grid-template-columns:1fr}}
-@media (max-width:600px){.day{grid-template-columns:1fr;gap:10px}.date{display:flex;align-items:baseline;gap:10px}.date b{font-size:34px}.date span,.date em{margin:0}form.brand{grid-template-columns:1fr}.status{margin-left:0;width:100%}.brandpill{max-width:150px}}
+@media (max-width:820px){.welcome,.hero{grid-template-columns:1fr}.hero{padding-block:40px 48px}.demo-wrap{transform:none}}
+@media (max-width:600px){.stage-in{padding-block:26px 24px}.stage .word{font-size:26vw}form.brand{grid-template-columns:1fr}.status{margin-left:0;width:100%}.brandpill{max-width:150px}}
 </style>
 
 <header class="top">
@@ -120,7 +156,7 @@ dialog form{padding:22px;display:grid;gap:14px}
   </nav>
 </header>
 
-<main class="pad" id="main"><p class="note">Loading Hookday…</p></main>
+<main id="main"><p class="note pad">Loading Hookday…</p></main>
 
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" hidden></div>
@@ -355,11 +391,24 @@ function templateIdeas(b, sig, keep) {
 }
 
 /* ---------- views ---------- */
+const MOTIF = {
+  occasion: '<path d="M48 98 Q44 176 100 176 Q156 176 152 98"/><path d="M38 96 H162"/><path d="M70 96 Q66 70 84 64 Q92 44 112 52 Q134 46 136 70 Q140 86 130 96"/>',
+  trend: '<path d="M18 168 L68 122 L104 144 L178 56"/><path d="M138 54 H180 V96"/><path d="M18 190 H190"/>',
+  industry: '<rect x="26" y="72" width="148" height="104" rx="14"/><path d="M74 72 V54 Q74 42 86 42 H114 Q126 42 126 54 V72"/><path d="M26 114 H174"/><path d="M92 114 V128 H108 V114"/>',
+  brand: '<path d="M100 18 L116 84 L182 100 L116 116 L100 182 L84 116 L18 100 L84 84 Z"/><path d="M162 28 V52"/><path d="M150 40 H174"/>'};
+const motif = k => `<svg class="motif" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">${MOTIF[k] || MOTIF.brand}</g></svg>`;
+// coloured band that opens each screen; h1/sub/extra are already-escaped HTML
+const stage = (color, word, h1, sub, actions = '', extra = '') => `<section class="stage pad" style="--sc:${color}"><div class="word" aria-hidden="true">${word}</div><div class="stage-in"><div><h1>${h1}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}</div>${actions ? `<div class="actions">${actions}</div>` : ''}${extra}</div></section>`;
+const occOn = d => DATA.occasions.filter(o => o.date === d && (o.regions.includes('IN') || o.regions.some(r => (st.brand.states || []).includes(r))));
 function ideaCard(i) {
   const langs = (st.brand.languages || []).filter(l => l !== 'English');
   const tr = Object.entries(i.tr || {}).map(([l, t]) => `<p class="trans"><small>${esc(l)}</small>${esc(t)}</p>`).join('');
-  return `<article class="idea ${esc(i.status)}" data-id="${esc(i.id)}">
-    <div class="idea-top"><span class="kind k-${esc(i.kind)}">${esc(KINDS[i.kind] || i.kind)}</span><span class="fmt">${esc(i.format)}${i.platform ? ' · ' + esc(i.platform) : ''}</span></div>
+  const kind = KINDS[i.kind] ? i.kind : 'brand', occ = occOn(i.date);
+  return `<article class="idea k-${kind} ${esc(i.status)}" data-id="${esc(i.id)}"><div class="sheet">
+    ${motif(kind)}
+    <div class="idea-top"><span class="kchip">${esc(KINDS[kind])}</span>${i.date === iso(TODAY) ? '<em class="todaytag">Today</em>' : ''}<span class="fmt">${esc(i.format)}${i.platform ? ' · ' + esc(i.platform) : ''}</span></div>
+    <div class="pdate"><b>${parseDay(i.date).getDate()}</b><span>${esc(fmtDay(i.date, {month: 'short'}))}<br>${esc(fmtDay(i.date, {weekday: 'short'}))}</span></div>
+    ${occ.length && i.kind !== 'occasion' ? `<p class="pocc">${esc(occ.map(o => o.name).join(', '))}</p>` : ''}
     ${i.signal ? `<p class="signal">${i.url && /^https:\/\//.test(i.url) ? `<a href="${esc(i.url)}" target="_blank" rel="noopener" style="color:inherit">${esc(i.signal)}</a>` : esc(i.signal)}</p>` : ''}
     <p class="hook">${esc(i.hook)}</p>
     <p class="caption clamp">${esc(i.caption)}</p>
@@ -369,36 +418,38 @@ function ideaCard(i) {
     ${i.swapping ? '<div class="working"><span class="spin"></span>Writing a new idea…</div>' : ''}
     ${i.translating ? `<div class="working"><span class="spin"></span>Translating to ${esc(i.translating)}…</div>` : ''}
     <div class="row-actions">
-      ${i.status === 'approved' ? '<span class="ok-pill">Approved ✓</span><button class="btn small" data-a="unapprove">Undo</button>' : `<button class="btn small primary" data-a="approve">Approve</button>`}
+      ${i.status === 'approved' ? '<button class="btn small" data-a="unapprove">Undo</button>' : `<button class="btn small primary" data-a="approve">Approve</button>`}
       <button class="btn small" data-a="edit">Edit</button>
       ${i.status !== 'approved' ? `<button class="btn small" data-a="swap">Swap</button>` : ''}
       ${AI && langs.length ? `<select class="btn small" data-a="tr" aria-label="Translate caption"><option value="">Translate…</option>${langs.map(l => `<option>${esc(l)}</option>`).join('')}</select>` : ''}
       ${i.status === 'rejected' ? '<button class="btn small" data-a="restore">Restore</button>' : (i.status !== 'approved' ? '<button class="btn small" data-a="reject">Reject</button>' : '')}
     </div>
     ${i.ai === false ? '<span class="note">Template draft (AI was off)</span>' : ''}
-  </article>`;
+    ${i.status === 'approved' ? '<span class="stamp">Approved</span>' : ''}
+  </div></article>`;
 }
+const monday = d => { const x = parseDay(d); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return iso(x); };
 function viewCalendar() {
   const list = st.ideas.filter(i => (st.filter === 'all' || i.kind === st.filter) && (st.showRejected || i.status !== 'rejected'));
-  const approved = st.ideas.filter(i => i.status === 'approved').length;
-  const days = [...new Set([...Array(14)].map((_, n) => iso(addDays(TODAY, n))).concat(list.map(i => i.date)))].sort();
+  const live = st.ideas.filter(i => i.status !== 'rejected').length, approved = st.ideas.filter(i => i.status === 'approved').length;
   const counts = k => st.ideas.filter(i => i.kind === k && i.status !== 'rejected').length;
   let body;
   if (!st.ideas.length && !st.busy) body = `<div class="empty"><h2>Your calendar is empty</h2><p>Hookday will read today's trends, festivals and ${esc(industry(st.brand).name.toLowerCase())} news, and write two weeks of post ideas for ${esc(st.brand.name)}.</p><button class="btn primary" data-a="generate">Build my calendar</button></div>`;
-  else body = days.map(d => {
-    const items = list.filter(i => i.date === d);
-    if (!items.length && d > iso(addDays(TODAY, 13))) return '';
-    const occ = DATA.occasions.filter(o => o.date === d && (o.regions.includes('IN') || o.regions.some(r => (st.brand.states || []).includes(r))));
-    return `<section class="day"><div class="date${d === iso(TODAY) ? ' today' : ''}"><b>${parseDay(d).getDate()}</b><span>${esc(fmtDay(d, {month: 'short', weekday: 'short'}))}</span>${occ.length ? `<em>${esc(occ.map(o => o.name).join(', '))}</em>` : ''}</div>
-      <div class="ideas">${items.map(ideaCard).join('') || '<p class="note" style="margin:8px 0">No post planned. A rest day is fine.</p>'}</div></section>`;
-  }).join('');
-  if (body.includes('class="day"')) body = `<div class="days">${body}</div>`;
-  return `<div class="head"><div><h1>Next 2 weeks for ${esc(st.brand.name)}</h1><p class="sub">${st.ideas.filter(i => i.status !== 'rejected').length} ideas · ${approved} approved · signals from ${esc(fmtDay(DATA.trends.fetched_at.slice(0, 10), {day: 'numeric', month: 'short'}))}</p></div>
-    <div class="actions"><button class="btn primary" data-a="generate" ${st.busy ? 'disabled' : ''}>${st.ideas.length ? 'Rebuild (keeps approved)' : 'Build my calendar'}</button><button class="btn" data-a="export" ${st.ideas.some(i => i.status !== 'rejected') ? '' : 'disabled'}>Export CSV</button></div></div>
-    ${st.error ? `<div class="err">${esc(st.error)}</div>` : ''}
-    ${st.busy ? `<div class="working"><span class="spin"></span>${esc(st.busy.label)}</div>` : ''}
-    <div class="chips">${['all', 'occasion', 'trend', 'industry', 'brand'].map(k => `<button class="chip${st.filter === k ? ' on' : ''}" data-f="${k}">${k === 'all' ? 'All' : esc(KINDS[k])} ${k === 'all' ? '' : '(' + counts(k) + ')'}</button>`).join('')}
-    <button class="chip${st.showRejected ? ' on' : ''}" data-a="rejected">Show rejected</button></div>${body}`;
+  else {
+    const weeks = {};
+    [...list].sort((a, b) => a.date.localeCompare(b.date)).forEach(i => (weeks[monday(i.date)] ||= []).push(i));
+    const thisWk = monday(iso(TODAY)), nextWk = iso(addDays(parseDay(thisWk), 7));
+    body = Object.entries(weeks).map(([wk, items]) => {
+      const end = iso(addDays(parseDay(wk), 6));
+      const label = wk === thisWk ? 'This week' : wk === nextWk ? 'Next week' : 'Week of ' + fmtDay(wk, {day: 'numeric', month: 'short'});
+      return `<section class="week"><h2 class="wk">${esc(label)} <small>${esc(fmtDay(wk, {day: 'numeric', month: 'short'}))} to ${esc(fmtDay(end, {day: 'numeric', month: 'short'}))} · ${items.length} post${items.length === 1 ? '' : 's'}</small></h2><div class="pages">${items.map(ideaCard).join('')}</div></section>`;
+    }).join('') || '<p class="note">No ideas match this filter.</p>';
+  }
+  const acts = `<button class="btn primary" data-a="generate" ${st.busy ? 'disabled' : ''}>${st.ideas.length ? 'Rebuild (keeps approved)' : 'Build my calendar'}</button><button class="btn" data-a="export" ${live ? '' : 'disabled'}>Export CSV</button>`;
+  const extra = (st.error ? `<div class="err">${esc(st.error)}</div>` : '') + (st.busy ? `<div class="working"><span class="spin"></span>${esc(st.busy.label)}</div>` : '');
+  return stage('#ff5a1f', 'HOOKS', `Next 2 weeks for ${esc(st.brand.name)}`, `${live} ideas · ${approved} approved · signals from ${esc(fmtDay(DATA.trends.fetched_at.slice(0, 10), {day: 'numeric', month: 'short'}))}`, acts, extra)
+    + `<div class="wrap pad"><div class="chips">${['all', 'occasion', 'trend', 'industry', 'brand'].map(k => `<button class="chip${st.filter === k ? ' on' : ''}" data-f="${k}">${k === 'all' ? 'All' : esc(KINDS[k])} ${k === 'all' ? '' : '(' + counts(k) + ')'}</button>`).join('')}
+    <button class="chip${st.showRejected ? ' on' : ''}" data-a="rejected">Show rejected</button></div>${body}</div>`;
 }
 function viewToday() {
   const sig = signalsFor(st.brand), t = iso(TODAY), tm = iso(addDays(TODAY, 1));
@@ -406,13 +457,13 @@ function viewToday() {
   const upcoming = DATA.occasions.filter(o => o.date > t && o.date <= iso(addDays(TODAY, 30)) && (o.regions.includes('IN') || o.regions.some(r => (st.brand.states || []).includes(r)))).slice(0, 8);
   const rising = [...sig.trends.filter(x => x.hits.length || x.local.length).slice(0, 5), ...sig.trends.filter(x => !x.hits.length && !x.local.length).slice(0, Math.max(0, 5 - sig.trends.filter(x => x.hits.length || x.local.length).length))];
   const sigRow = s => `<li><span class="t">${esc(s.text)}</span><span class="m">${esc(s.detail || '')}${s.hits?.length ? ' · matches “' + esc(s.hits.join('”, “')) + '”' : ''}</span><button class="btn small" data-sig="${esc(s.id)}">Make an idea</button></li>`;
-  return `<div class="head"><div><h1>${esc(TODAY.toLocaleDateString('en-IN', {weekday: 'long', day: 'numeric', month: 'long'}))}</h1><p class="sub">Your morning brief for ${esc(st.brand.name)}</p></div></div>
+  return stage('#101a3a', 'TODAY', esc(TODAY.toLocaleDateString('en-IN', {weekday: 'long', day: 'numeric', month: 'long'})), `Your morning brief for ${esc(st.brand.name)}`) + `<div class="wrap pad">
   <div class="cols">
-    <section class="panel"><h2>Post today and tomorrow <small>${now.length}</small></h2>${now.length ? `<div class="ideas">${now.map(ideaCard).join('')}</div>` : `<div class="empty"><p>Nothing planned for today or tomorrow.</p><button class="btn primary" data-a="goto-cal">Open the calendar</button></div>`}</section>
+    <section class="panel"><h2>Post today and tomorrow <small>${now.length}</small></h2>${now.length ? `<div class="pages">${now.map(ideaCard).join('')}</div>` : `<div class="empty"><p>Nothing planned for today or tomorrow.</p><button class="btn primary" data-a="goto-cal">Open the calendar</button></div>`}</section>
     <section class="panel"><h2>Rising now <small>best fit first</small></h2><ul class="list">${rising.map(sigRow).join('')}</ul>
       <h2 style="margin-top:24px">In your industry this week</h2><ul class="list">${sig.news.slice(0, 4).map(sigRow).join('') || '<li><span class="m">No news found this week.</span></li>'}</ul></section>
     <section class="panel"><h2>Coming up <small>next 30 days</small></h2><ul class="list">${upcoming.map((o, n) => `<li><span class="t">${esc(fmtDay(o.date, {day: 'numeric', month: 'short'}))} · ${esc(o.name)}</span><span class="m">${esc(o.note || (o.regions.includes('IN') ? 'All India' : o.regions.map(r => STATES[r] || r).join(', ')))}</span><button class="btn small" data-occ="${esc(o.date + '|' + o.name)}">Make an idea</button></li>`).join('')}</ul></section>
-  </div>`;
+  </div></div>`;
 }
 function viewSignals() {
   const sig = signalsFor(st.brand, 60);
@@ -423,9 +474,9 @@ function viewSignals() {
   if (st.sigTab === 'news') rows = sig.news.map(s => [s, '']);
   if (st.sigTab === 'occasions') rows = sig.occ.map(s => [s, fmtDay(s.date, {weekday: 'short', day: 'numeric', month: 'short'})]);
   const when = {trends: DATA.trends.fetched_at, youtube: DATA.youtube?.fetched_at, news: DATA.news.fetched_at, occasions: null}[st.sigTab];
-  return `<div class="head"><div><h1>Signals</h1><p class="sub">What Hookday is watching for ${esc(st.brand.name)}, ranked by how well it fits.${when ? ' Updated ' + esc(new Date(when).toLocaleString('en-IN', {day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'})) + '.' : ''}</p></div></div>
+  return stage('#2f6bff', 'SIGNALS', 'Signals', `What Hookday is watching for ${esc(st.brand.name)}, ranked by how well it fits.${when ? ' Updated ' + esc(new Date(when).toLocaleString('en-IN', {day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'})) + '.' : ''}`) + `<div class="wrap pad">
   <div class="chips">${Object.entries(tabs).map(([k, v]) => `<button class="chip${st.sigTab === k ? ' on' : ''}" data-s="${k}">${v}</button>`).join('')}</div>
-  <ul class="list">${rows.map(([s, extra]) => `<li><span class="t">${s.url && /^https:\/\//.test(s.url) ? `<a href="${esc(s.url)}" target="_blank" rel="noopener" style="color:inherit">${esc(s.text)}</a>` : esc(s.text)}</span><span class="m">${esc([extra, s.detail].filter(Boolean).join(' · '))}</span><button class="btn small" data-sig="${esc(s.id)}" data-tab="${st.sigTab}">Make an idea</button></li>`).join('') || '<li><span class="m">Nothing here right now.</span></li>'}</ul>`;
+  <ul class="list">${rows.map(([s, extra]) => `<li><span class="t">${s.url && /^https:\/\//.test(s.url) ? `<a href="${esc(s.url)}" target="_blank" rel="noopener" style="color:inherit">${esc(s.text)}</a>` : esc(s.text)}</span><span class="m">${esc([extra, s.detail].filter(Boolean).join(' · '))}</span><button class="btn small" data-sig="${esc(s.id)}" data-tab="${st.sigTab}">Make an idea</button></li>`).join('') || '<li><span class="m">Nothing here right now.</span></li>'}</ul></div>`;
 }
 function brandForm(b, first) {
   const ch = (name, opts, sel, labels) => `<div class="pick">${opts.map(o => `<label><input type="checkbox" name="${name}" value="${esc(o)}" ${(sel || []).includes(o) ? 'checked' : ''}>${esc(labels ? labels[o] : o)}</label>`).join('')}</div>`;
@@ -441,16 +492,29 @@ function brandForm(b, first) {
     <div class="f full"><label class="f">Platforms</label>${ch('platforms', PLATFORMS, b.platforms || ['Instagram'])}</div>
     <label class="f">Your own themes <small>things you like to post about</small><textarea id="b-themes" name="themes">${esc(b.themes)}</textarea></label>
     <label class="f">Never post about<textarea id="b-avoid" name="avoid">${esc(b.avoid)}</textarea></label>
-    <div class="full actions"><button class="btn primary" type="submit">${first ? 'Save and build my calendar' : 'Save brand'}</button>${first ? '<button class="btn" type="button" data-a="sample">Try a sample brand</button>' : ''}</div>
+    <div class="full actions"><button class="btn primary" type="submit">${first ? 'Save and build my calendar' : 'Save brand'}</button></div>
     ${b.website ? '<p class="note full">Coming next: Hookday reads your website and fills this in for you.</p>' : ''}
   </form>`;
 }
-function viewBrand() { return `<div class="head"><div><h1>Brand</h1><p class="sub">Everything Hookday knows about ${esc(st.brand.name)}. Ideas follow these details.</p></div></div>${brandForm(st.brand, false)}`; }
+function viewBrand() { return stage('#0b9aa0', 'BRAND', esc(st.brand.name), 'Everything Hookday knows about your brand. Ideas follow these details.') + `<div class="wrap pad">${brandForm(st.brand, false)}</div>`; }
 function viewWelcome() {
-  return `<div class="welcome"><div class="intro"><h1>Set up your brand</h1><p>Tell Hookday about your brand once. It then watches Indian festivals, Google and YouTube trends and your industry's news, and turns them into a two-week calendar of ready posts.</p>
-    <ol class="steps"><li>Add your brand (2 minutes)</li><li>Hookday writes 12 ideas with hooks and captions</li><li>Approve, edit, swap or translate, then export</li></ol>
-    <p class="note">No brand handy? Use "Try a sample brand" to see it working with a Bengaluru skincare brand.</p></div>
-    <div>${brandForm({}, true)}</div></div>`;
+  const demo = `<div class="demo-wrap" aria-hidden="true"><div class="demo k-occasion"><div class="sheet">${motif('occasion')}
+    <div class="idea-top"><span class="kchip">Festival</span><span class="fmt">Reel · Instagram</span></div>
+    <div class="pdate"><b>15</b><span>Jan<br>Fri</span></div>
+    <p class="signal">Pongal, Tamil Nadu</p>
+    <p class="hook">“Festive glow kit, with captions in Tamil and Kannada”</p>
+    <p class="why"><b>Why now:</b> Pongal gifting peaks the week before, in the states where you sell.</p>
+    <div class="row-actions" style="margin-top:auto"><span class="btn small primary">Approve</span><span class="btn small">Swap</span></div></div></div></div>`;
+  return `<section class="stage pad" style="--sc:#ff5a1f"><div class="word" aria-hidden="true">HOOKDAY</div><div class="hero" style="max-width:1240px;margin:0 auto;position:relative;z-index:1">
+    <div><h1>Every day<br>has a hook.</h1>
+    <p class="lead">Tell Hookday about your brand once. It watches Indian festivals, Google and YouTube trends and your industry's news, and tears off a ready post for every day worth posting.</p>
+    <ul class="legend"><li>Occasions</li><li>Trends</li><li>Industry news</li><li>Your brand</li></ul>
+    <div class="actions"><button class="btn primary" type="button" data-a="sample">Try a sample brand</button><button class="btn" type="button" data-a="setup">Set up my brand</button></div></div>
+    ${demo}</div></section>
+    <div class="wrap pad"><div class="welcome"><div class="intro"><h1>Set up your brand</h1><p>Two minutes, once. Every idea follows these details.</p>
+    <ol class="steps"><li>Add your brand</li><li>Hookday writes 12 ideas with hooks and captions</li><li>Approve, edit, swap or translate, then export</li></ol>
+    <p class="note">No brand handy? The sample is Glow & Co, a Bengaluru skincare brand.</p></div>
+    <div>${brandForm({}, true)}</div></div></div>`;
 }
 function render() {
   if (!DATA) return;
@@ -524,6 +588,7 @@ document.addEventListener('click', e => {
   else if (a === 'export') exportCsv();
   else if (a === 'rejected') { st.showRejected = !st.showRejected; render(); }
   else if (a === 'goto-cal') { st.view = 'calendar'; render(); }
+  else if (a === 'setup') { $('#brandform')?.scrollIntoView({behavior: 'smooth', block: 'start'}); setTimeout(() => $('#b-name')?.focus({preventScroll: true}), 400); }
   else if (a === 'sample') { st.brand = {...SAMPLE}; save(); st.view = 'calendar'; render(); generate(); }
   else if (idea) {
     if (a === 'approve') idea.status = 'approved';
