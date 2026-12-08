@@ -129,7 +129,22 @@ details.voice summary small{font-weight:500;color:var(--muted);margin-left:6px}
 @media (max-width:600px){.voice-in{grid-template-columns:1fr}}
 .optlabel{margin:0;font-size:12px;font-weight:700;color:var(--k)}
 .idea.alt{opacity:.7}
-.idea.rejected{opacity:.5}.idea.rejected .hook{text-decoration:line-through}
+/* approved: the lower-right corner folds over, showing the next page in the pad */
+.idea.approved .sheet::before{content:"";position:absolute;z-index:2;right:0;bottom:0;width:64px;height:64px;background:linear-gradient(135deg,transparent 50%,#e7dac7 50%,#efe5d6 100%);box-shadow:-5px -5px 10px -6px rgba(60,30,0,.35)}
+.idea.approved .sheet::after{content:"";position:absolute;z-index:3;right:0;bottom:0;width:64px;height:64px;clip-path:polygon(0 0,100% 0,0 100%);background:linear-gradient(135deg,#fffaf3 0%,#f1e6d6 30%,#dccab0 50%);border-top-left-radius:6px}
+.idea.approved.fresh .sheet::after,.idea.approved.fresh .sheet::before{animation:fold .5s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes fold{from{width:0;height:0}}
+.idea.approved .row-actions{padding-right:56px}
+/* rejected: torn off, only a stub with the headline stays on the binding */
+.idea.stub{box-shadow:none;filter:drop-shadow(0 6px 8px rgba(60,30,0,.18))}
+.idea.stub .sheet{padding:18px 16px 20px;gap:6px;background:#f6efe5;
+  -webkit-mask:radial-gradient(circle 4px at 7px 0,transparent 4px,#000 4.5px) top left/14px 10px repeat-x,linear-gradient(#000,#000) 0 10px/100% calc(100% - 20px) no-repeat,conic-gradient(from -45deg at 50% 100%,#000 0 90deg,transparent 90deg) left bottom/14px 10px repeat-x;
+          mask:radial-gradient(circle 4px at 7px 0,transparent 4px,#000 4.5px) top left/14px 10px repeat-x,linear-gradient(#000,#000) 0 10px/100% calc(100% - 20px) no-repeat,conic-gradient(from -45deg at 50% 100%,#000 0 90deg,transparent 90deg) left bottom/14px 10px repeat-x}
+.idea.stub .hook{font-size:15px;color:var(--muted);font-weight:600}
+.stubtag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.idea.stub.fresh .sheet{animation:stub .45s .5s ease-out both}
+@keyframes stub{from{opacity:0;transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.idea.approved.fresh .sheet::after,.idea.approved.fresh .sheet::before,.idea.stub.fresh .sheet{animation:none}}
 .idea-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .idea-top .todaytag+.fmt,.idea-top .kchip+.fmt{margin-left:auto}
 .fmt{font-size:12px;color:var(--muted);white-space:nowrap}
@@ -573,6 +588,9 @@ function ideaCard(i) {
     <div class="idea-top"><span class="kchip">${esc(KINDS[kind])}</span>${i.date === iso(TODAY) ? '<em class="todaytag">Today</em>' : ''}<span class="fmt">${esc(i.format)}${i.platform ? ' · ' + esc(i.platform) : ''}</span></div>
     <div class="pdate"><b>${parseDay(i.date).getDate()}</b><span>${esc(fmtDay(i.date, {month: 'short'}))}<br>${esc(fmtDay(i.date, {weekday: 'short'}))}</span></div>`;
   const cls = `idea k-${kind} ${esc(i.status)}${FRESH.has(i.id) ? ' fresh' : ''}`;
+  if (i.status === 'rejected') return `<article class="${cls} stub" data-id="${esc(i.id)}" data-date="${esc(i.date)}" aria-label="Rejected idea for ${esc(fmtDay(i.date, {day: 'numeric', month: 'long'}))}"><div class="sheet">
+    <div class="idea-top"><span class="stubtag">Torn off · ${esc(fmtDay(i.date, {day: 'numeric', month: 'short'}))}</span><button class="btn small" data-a="restore">Restore</button></div>
+    <p class="hook">${esc(i.hook)}</p></div></article>`;
   if (i.swapping) return `<article class="${cls}" data-id="${esc(i.id)}"><div class="sheet">${head}<div class="blank"><span class="spin"></span>Writing a fresh page for this day…</div></div></article>`;
   return `<article class="${cls}" data-id="${esc(i.id)}" data-date="${esc(i.date)}"><div class="sheet">
     ${motif(kind)}
@@ -613,7 +631,7 @@ function viewCalendar() {
   if (!MONTHS.includes(st.month)) st.month = MONTHS[0];
   const m = st.month, r = monthRange(m), mon = monthName(m, {month: 'long'});
   const month = st.ideas.filter(i => ym(i.date) === m);
-  const list = month.filter(i => (st.filter === 'all' || i.kind === st.filter) && (st.showRejected || !gone(i)));
+  const list = month.filter(i => (st.filter === 'all' || i.kind === st.filter) && (st.showRejected || i.status !== 'alt'));
   const live = month.filter(i => !gone(i)).length, approved = month.filter(i => i.status === 'approved').length;
   const counts = k => month.filter(i => i.kind === k && !gone(i)).length;
   const busyHere = st.busy && st.busy.m === m;
@@ -627,7 +645,7 @@ function viewCalendar() {
     [...list].sort((a, b) => a.date.localeCompare(b.date)).forEach(i => (weeks[monday(i.date)] ||= []).push(i));
     const thisWk = monday(iso(TODAY)), nextWk = iso(addDays(parseDay(thisWk), 7));
     body = monthGrid(r, month.filter(i => !gone(i))) + `<div class="chips">${['all', 'occasion', 'trend', 'industry', 'brand'].map(k => `<button class="chip${st.filter === k ? ' on' : ''}" data-f="${k}">${k === 'all' ? 'All' : esc(KINDS[k])} ${k === 'all' ? '' : '(' + counts(k) + ')'}</button>`).join('')}
-    <button class="chip${st.showRejected ? ' on' : ''}" data-a="rejected">Show other options and rejected</button></div>` + (Object.entries(weeks).map(([wk, items]) => {
+    <button class="chip${st.showRejected ? ' on' : ''}" data-a="rejected">Show other options</button></div>` + (Object.entries(weeks).map(([wk, items]) => {
       const end = iso(addDays(parseDay(wk), 6));
       const label = wk === thisWk ? 'This week' : wk === nextWk ? 'Next week' : 'Week of ' + fmtDay(wk, {day: 'numeric', month: 'short'});
       return `<section class="week"><h2 class="wk">${esc(label)} <small>${esc(fmtDay(wk, {day: 'numeric', month: 'short'}))} to ${esc(fmtDay(end, {day: 'numeric', month: 'short'}))} · ${items.length} post${items.length === 1 ? '' : 's'}</small></h2><div class="pages">${items.map(ideaCard).join('')}</div></section>`;
@@ -816,15 +834,15 @@ document.addEventListener('click', e => {
   }
   else if (idea) {
     if (a === 'approve') {
-      tearOff(idea.id); FRESH.add(idea.id);
+      FRESH.add(idea.id);
       const others = st.ideas.filter(x => x.id !== idea.id && x.date === idea.date && (x.status === 'suggested' || (idea.status === 'alt' && x.status === 'approved')));
       others.forEach(x => { x.status = 'alt'; });
       idea.status = 'approved';
       if (others.length) toast(`Picked. ${others.length} other option${others.length > 1 ? 's' : ''} tucked away under "Show other options"`);
     }
     if (a === 'unapprove') { idea.status = 'suggested'; st.ideas.forEach(x => { if (x.date === idea.date && x.status === 'alt') x.status = 'suggested'; }); }
-    if (a === 'restore') idea.status = 'suggested';
-    if (a === 'reject') idea.status = 'rejected';
+    if (a === 'restore') { idea.status = 'suggested'; FRESH.add(idea.id); }
+    if (a === 'reject') { tearOff(idea.id); FRESH.add(idea.id); idea.status = 'rejected'; }
     if (a === 'edit') return openEdit(idea.id);
     if (a === 'swap') { if (st.busy) return; tearOff(idea.id); FRESH.add(idea.id); return swapIdea(idea.id); }
     save(); render();
