@@ -66,7 +66,7 @@ h2{font-size:20px;letter-spacing:-.02em;margin:0 0 12px}
 .pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:40px 24px;align-items:start}
 .row-actions select{width:auto;padding:5px 10px;font-size:14px}
 /* a tear-off calendar page: binding, perforated sheet, stacked edges */
-.idea,.demo{--occasion:#9a6200;--trend:#2456e6;--industry:#0f8a52;--brand:#0b7f85;--k:var(--brand);position:relative;padding-top:18px;border-radius:0 0 16px 16px;box-shadow:0 4px 0 -1px #efe6da,0 8px 0 -2px #e2d5c4,0 22px 34px -16px rgba(60,30,0,.45)}
+.idea,.demo,.idea-ghost{--occasion:#9a6200;--trend:#2456e6;--industry:#0f8a52;--brand:#0b7f85;--k:var(--brand);position:relative;padding-top:18px;border-radius:0 0 16px 16px;box-shadow:0 4px 0 -1px #efe6da,0 8px 0 -2px #e2d5c4,0 22px 34px -16px rgba(60,30,0,.45)}
 .k-occasion{--k:var(--occasion)}.k-trend{--k:var(--trend)}.k-industry{--k:var(--industry)}
 .idea::before,.demo::before{content:"";position:absolute;z-index:3;left:-6px;right:-6px;top:-4px;height:24px;border-radius:7px;background:radial-gradient(circle at 25% 50%,#fff7 0 4px,transparent 5px),radial-gradient(circle at 75% 50%,#fff7 0 4px,transparent 5px),var(--bind);box-shadow:0 4px 10px rgba(0,0,0,.25)}
 .sheet{color-scheme:light;--ink:#1a1714;--muted:#6b645d;--line:var(--paper-line);--card:var(--paper);--soft:#f6ecdf;background:var(--paper);color:var(--ink);border-radius:2px 2px 16px 16px;padding:22px 18px 16px;display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden;
@@ -81,6 +81,23 @@ h2{font-size:20px;letter-spacing:-.02em;margin:0 0 12px}
 .todaytag{font-style:normal;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;background:var(--ink);color:var(--paper);padding:3px 8px;border-radius:999px}
 .pocc{margin:0;font-size:12px;font-weight:700;color:var(--k)}
 .stamp{position:absolute;z-index:2;top:64px;right:14px;transform:rotate(-9deg);border:2.5px solid #11804a;color:#11804a;font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:13px;padding:3px 10px;border-radius:8px;background:#fffaf3d9}
+.idea-ghost{position:fixed;z-index:60;pointer-events:none;margin:0;transform-origin:88% 0;will-change:transform,opacity;filter:drop-shadow(0 18px 24px rgba(40,20,0,.28))}
+.idea-ghost .sheet{height:100%}
+.idea.fresh .sheet{animation:reveal .5s ease-out both}
+@keyframes reveal{from{filter:brightness(.93)}to{filter:none}}
+.idea.fresh .stamp{animation:thump .42s .32s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes thump{from{opacity:0;transform:rotate(-20deg) scale(1.9)}to{opacity:1;transform:rotate(-9deg) scale(1)}}
+.blank{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:220px;color:var(--muted);font-weight:600;text-align:center}
+@media (prefers-reduced-motion:reduce){.idea.fresh .sheet,.idea.fresh .stamp{animation:none}}
+.logo{border:0;background:none;padding:0;cursor:pointer;color:inherit}
+.brandpill{background:none;cursor:pointer;font:inherit;font-size:13px}
+.brandpill:hover{border-color:var(--muted);color:var(--ink)}
+.brandpill b{font-weight:600;color:var(--ink)}
+.notice{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#fff;color:#1a1714;border-radius:12px;padding:10px 12px 10px 16px;font-weight:600;flex-basis:100%}
+.notice .btn{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important}
+.change{margin-top:40px;padding-top:24px;border-top:1px solid var(--line);max-width:900px}
+.change p{color:var(--muted);margin:0 0 14px}
+.confirm p{margin:0;color:var(--muted)}
 .idea.rejected{opacity:.5}.idea.rejected .hook{text-decoration:line-through}
 .idea-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .idea-top .todaytag+.fmt,.idea-top .kchip+.fmt{margin-left:auto}
@@ -147,12 +164,12 @@ dialog form{padding:22px;display:grid;gap:14px}
 
 <header class="top">
   <div class="bar pad">
-    <div class="logo"><svg viewBox="0 0 1024 1024" aria-hidden="true"><g transform="translate(-6,0)" fill="none" stroke="#fff" stroke-width="96" stroke-linecap="round" stroke-linejoin="round"><path d="M300 220 V800"/><path d="M300 590 C300 500 360 450 440 450 C520 450 560 500 560 590 V720 C560 770 600 800 650 800 C700 800 736 770 736 720 V220"/><path d="M736 600 C736 520 690 470 640 470"/></g></svg>hookday</div>
-    <span class="brandpill" id="brandpill" hidden></span>
+    <button class="logo" data-v="home" aria-label="Hookday home"><svg viewBox="0 0 1024 1024" aria-hidden="true"><g transform="translate(-6,0)" fill="none" stroke="#fff" stroke-width="96" stroke-linecap="round" stroke-linejoin="round"><path d="M300 220 V800"/><path d="M300 590 C300 500 360 450 440 450 C520 450 560 500 560 590 V720 C560 770 600 800 650 800 C700 800 736 770 736 720 V220"/><path d="M736 600 C736 520 690 470 640 470"/></g></svg>hookday</button>
+    <button class="brandpill" id="brandpill" data-v="brand" hidden></button>
     <div class="status"><span id="ai-status"><span class="dot"></span>AI connecting…</span><span id="data-status">Loading signals…</span></div>
   </div>
   <nav class="tabs pad" id="tabs" hidden>
-    <button data-v="calendar">Calendar</button><button data-v="today">Today</button><button data-v="signals">Signals</button><button data-v="brand">Brand</button>
+    <button data-v="home">Home</button><button data-v="calendar">Calendar</button><button data-v="today">Today</button><button data-v="signals">Signals</button><button data-v="brand">Brand</button>
   </nav>
 </header>
 
@@ -181,7 +198,8 @@ const fmtDay = (s, opts) => parseDay(s).toLocaleDateString('en-IN', opts);
 const uid = () => Math.random().toString(36).slice(2, 10);
 
 let DATA = null, AI = null, DL = null, COL = null;
-const st = {brand: null, ideas: [], view: 'calendar', filter: 'all', showRejected: false, busy: null, error: '', sigTab: 'trends'};
+const FRESH = new Set();
+const st = {stale: false, brand: null, ideas: [], view: 'calendar', filter: 'all', showRejected: false, busy: null, error: '', sigTab: 'trends'};
 
 /* ---------- storage: this viewer's private db, with browser storage as backup ---------- */
 function loadLocal() { try { const s = JSON.parse(localStorage.getItem('hookday') || 'null'); if (s) { st.brand = s.brand || null; st.ideas = s.ideas || []; } } catch {} }
@@ -308,7 +326,7 @@ function errText(e) {
 async function generate() {
   if (st.busy) return;
   const b = st.brand, sig = signalsFor(b);
-  st.error = '';
+  st.error = ''; st.stale = false;
   const keep = st.ideas.filter(i => i.status === 'approved');
   if (!AI) { st.ideas = [...keep, ...templateIdeas(b, sig, keep)]; save(); toast('Calendar ready (template mode)'); render(); return; }
   st.busy = {label: `Reading ${sig.trends.length + sig.yt.length} trends, ${sig.news.length} headlines and ${sig.occ.length} occasions for ${b.name}…`, n: 0};
@@ -329,7 +347,7 @@ async function generate() {
 async function swapIdea(id) {
   const idea = st.ideas.find(i => i.id === id); if (!idea || st.busy) return;
   const b = st.brand, sig = signalsFor(b);
-  if (!AI) { const t = templateIdeas(b, sig, st.ideas).find(x => x.kind === idea.kind && x.hook !== idea.hook); if (t) { Object.assign(idea, {...t, id: idea.id, date: idea.date}); save(); render(); } return; }
+  if (!AI) { const t = templateIdeas(b, sig, st.ideas).find(x => x.kind === idea.kind && x.hook !== idea.hook); if (t) { Object.assign(idea, {...t, id: idea.id, date: idea.date}); save(); render(); } else toast('No other template idea for this day'); return; }
   idea.swapping = true; render();
   try {
     const others = st.ideas.filter(i => i.id !== id).map(i => '- ' + i.date + ': ' + i.hook).join('\n');
@@ -340,7 +358,7 @@ Signals you may use (id | date | what | detail):
 ${sigLines([...sig.occ, ...sig.trends.slice(0, 12), ...sig.yt.slice(0, 8), ...sig.news])}
 Use date ${idea.date}.`), {cache: false});
     const n = normIdea(o, sig);
-    if (n) Object.assign(idea, n, {id: idea.id});
+    if (n) { Object.assign(idea, n, {id: idea.id}); FRESH.add(idea.id); }
   } catch (e) { toast(errText(e)); }
   delete idea.swapping; save(); render();
 }
@@ -400,11 +418,37 @@ const motif = k => `<svg class="motif" viewBox="0 0 200 200" aria-hidden="true">
 // coloured band that opens each screen; h1/sub/extra are already-escaped HTML
 const stage = (color, word, h1, sub, actions = '', extra = '') => `<section class="stage pad" style="--sc:${color}"><div class="word" aria-hidden="true">${word}</div><div class="stage-in"><div><h1>${h1}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}</div>${actions ? `<div class="actions">${actions}</div>` : ''}${extra}</div></section>`;
 const occOn = d => DATA.occasions.filter(o => o.date === d && (o.regions.includes('IN') || o.regions.some(r => (st.brand.states || []).includes(r))));
+// tear the page off its binding: a copy of the sheet tugs, rips from the left and falls away
+function tearOff(id) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const el = [...document.querySelectorAll('.idea')].find(x => x.dataset.id === id); if (!el) return;
+  const sheet = el.querySelector('.sheet'), r = sheet.getBoundingClientRect();
+  if (r.bottom < 0 || r.top > innerHeight) return;
+  const g = document.createElement('div');
+  g.className = 'idea-ghost ' + [...el.classList].filter(c => c.startsWith('k-')).join(' ');
+  g.setAttribute('aria-hidden', 'true');
+  g.appendChild(sheet.cloneNode(true));
+  g.querySelectorAll('button,select,a').forEach(x => x.setAttribute('tabindex', '-1'));
+  Object.assign(g.style, {left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px'});
+  document.body.appendChild(g);
+  const fall = Math.max(innerHeight - r.top, 300) + r.height;
+  g.animate([
+    {transform: 'none', opacity: 1},
+    {transform: 'translateY(5px) rotate(-1.5deg)', opacity: 1, offset: .16},
+    {transform: 'translate(-6px, 14px) rotate(9deg)', opacity: 1, offset: .34},
+    {transform: `translate(${-40 - r.width * .15}px, ${fall}px) rotate(32deg)`, opacity: .2}
+  ], {duration: 950, easing: 'cubic-bezier(.45,0,.7,.35)'}).finished.then(() => g.remove(), () => g.remove());
+}
 function ideaCard(i) {
   const langs = (st.brand.languages || []).filter(l => l !== 'English');
   const tr = Object.entries(i.tr || {}).map(([l, t]) => `<p class="trans"><small>${esc(l)}</small>${esc(t)}</p>`).join('');
   const kind = KINDS[i.kind] ? i.kind : 'brand', occ = occOn(i.date);
-  return `<article class="idea k-${kind} ${esc(i.status)}" data-id="${esc(i.id)}"><div class="sheet">
+  const head = `${motif(kind)}
+    <div class="idea-top"><span class="kchip">${esc(KINDS[kind])}</span>${i.date === iso(TODAY) ? '<em class="todaytag">Today</em>' : ''}<span class="fmt">${esc(i.format)}${i.platform ? ' · ' + esc(i.platform) : ''}</span></div>
+    <div class="pdate"><b>${parseDay(i.date).getDate()}</b><span>${esc(fmtDay(i.date, {month: 'short'}))}<br>${esc(fmtDay(i.date, {weekday: 'short'}))}</span></div>`;
+  const cls = `idea k-${kind} ${esc(i.status)}${FRESH.has(i.id) ? ' fresh' : ''}`;
+  if (i.swapping) return `<article class="${cls}" data-id="${esc(i.id)}"><div class="sheet">${head}<div class="blank"><span class="spin"></span>Writing a fresh page for this day…</div></div></article>`;
+  return `<article class="${cls}" data-id="${esc(i.id)}"><div class="sheet">
     ${motif(kind)}
     <div class="idea-top"><span class="kchip">${esc(KINDS[kind])}</span>${i.date === iso(TODAY) ? '<em class="todaytag">Today</em>' : ''}<span class="fmt">${esc(i.format)}${i.platform ? ' · ' + esc(i.platform) : ''}</span></div>
     <div class="pdate"><b>${parseDay(i.date).getDate()}</b><span>${esc(fmtDay(i.date, {month: 'short'}))}<br>${esc(fmtDay(i.date, {weekday: 'short'}))}</span></div>
@@ -415,7 +459,6 @@ function ideaCard(i) {
     ${i.hashtags?.length ? `<p class="tags">${esc(i.hashtags.join(' '))}</p>` : ''}
     ${i.why ? `<p class="why"><b>Why now:</b> ${esc(i.why)}</p>` : ''}
     ${tr}
-    ${i.swapping ? '<div class="working"><span class="spin"></span>Writing a new idea…</div>' : ''}
     ${i.translating ? `<div class="working"><span class="spin"></span>Translating to ${esc(i.translating)}…</div>` : ''}
     <div class="row-actions">
       ${i.status === 'approved' ? '<button class="btn small" data-a="unapprove">Undo</button>' : `<button class="btn small primary" data-a="approve">Approve</button>`}
@@ -446,7 +489,7 @@ function viewCalendar() {
     }).join('') || '<p class="note">No ideas match this filter.</p>';
   }
   const acts = `<button class="btn primary" data-a="generate" ${st.busy ? 'disabled' : ''}>${st.ideas.length ? 'Rebuild (keeps approved)' : 'Build my calendar'}</button><button class="btn" data-a="export" ${live ? '' : 'disabled'}>Export CSV</button>`;
-  const extra = (st.error ? `<div class="err">${esc(st.error)}</div>` : '') + (st.busy ? `<div class="working"><span class="spin"></span>${esc(st.busy.label)}</div>` : '');
+  const extra = (st.stale && !st.busy ? `<div class="notice">Your brand details changed. Rebuild to get ideas that use them; approved pages stay.<button class="btn small" data-a="generate">Rebuild now</button></div>` : '') + (st.error ? `<div class="err">${esc(st.error)}</div>` : '') + (st.busy ? `<div class="working"><span class="spin"></span>${esc(st.busy.label)}</div>` : '');
   return stage('#ff5a1f', 'HOOKS', `Next 2 weeks for ${esc(st.brand.name)}`, `${live} ideas · ${approved} approved · signals from ${esc(fmtDay(DATA.trends.fetched_at.slice(0, 10), {day: 'numeric', month: 'short'}))}`, acts, extra)
     + `<div class="wrap pad"><div class="chips">${['all', 'occasion', 'trend', 'industry', 'brand'].map(k => `<button class="chip${st.filter === k ? ' on' : ''}" data-f="${k}">${k === 'all' ? 'All' : esc(KINDS[k])} ${k === 'all' ? '' : '(' + counts(k) + ')'}</button>`).join('')}
     <button class="chip${st.showRejected ? ' on' : ''}" data-a="rejected">Show rejected</button></div>${body}</div>`;
@@ -496,8 +539,19 @@ function brandForm(b, first) {
     ${b.website ? '<p class="note full">Coming next: Hookday reads your website and fills this in for you.</p>' : ''}
   </form>`;
 }
-function viewBrand() { return stage('#0b9aa0', 'BRAND', esc(st.brand.name), 'Everything Hookday knows about your brand. Ideas follow these details.') + `<div class="wrap pad">${brandForm(st.brand, false)}</div>`; }
+function viewBrand() { return stage('#0b9aa0', 'BRAND', esc(st.brand.name), 'Everything Hookday knows about your brand. Ideas follow these details.') + `<div class="wrap pad">${brandForm(st.brand, false)}${changeBrand()}</div>`; }
+function changeBrand() {
+  return `<section class="change"><h2>Change brand</h2><p>Working on a different brand? Start fresh, or look around with the sample brand. Either one clears the current calendar.</p>
+    <div class="actions"><button class="btn" data-a="newbrand">Start a new brand</button>${st.brand?.sample ? '' : '<button class="btn" data-a="sample">Switch to the sample brand</button>'}</div></section>`;
+}
+function confirmDlg(title, text, ok, fn) {
+  const d = $('#dlg');
+  d.innerHTML = `<form method="dialog" class="confirm"><h2>${esc(title)}</h2><p>${esc(text)}</p><div class="actions"><button class="btn primary" value="ok">${esc(ok)}</button><button class="btn" value="cancel">Cancel</button></div></form>`;
+  d.onclose = () => { if (d.returnValue === 'ok') fn(); d.onclose = null; };
+  d.returnValue = ''; d.showModal();
+}
 function viewWelcome() {
+  const b = st.brand;
   const demo = `<div class="demo-wrap" aria-hidden="true"><div class="demo k-occasion"><div class="sheet">${motif('occasion')}
     <div class="idea-top"><span class="kchip">Festival</span><span class="fmt">Reel · Instagram</span></div>
     <div class="pdate"><b>15</b><span>Jan<br>Fri</span></div>
@@ -507,21 +561,22 @@ function viewWelcome() {
     <div class="row-actions" style="margin-top:auto"><span class="btn small primary">Approve</span><span class="btn small">Swap</span></div></div></div></div>`;
   return `<section class="stage pad" style="--sc:#ff5a1f"><div class="word" aria-hidden="true">HOOKDAY</div><div class="hero" style="max-width:1240px;margin:0 auto;position:relative;z-index:1">
     <div><h1>Every day<br>has a hook.</h1>
-    <p class="lead">Tell Hookday about your brand once. It watches Indian festivals, Google and YouTube trends and your industry's news, and tears off a ready post for every day worth posting.</p>
+    <p class="lead">${b ? `You're working on <b>${esc(b.name)}</b>${b.sample ? ' (the sample brand)' : ''}: ${st.ideas.filter(i => i.status !== 'rejected').length} ideas planned, ${st.ideas.filter(i => i.status === 'approved').length} approved. Pick up where you left off, or change the brand details below.` : "Tell Hookday about your brand once. It watches Indian festivals, Google and YouTube trends and your industry's news, and tears off a ready post for every day worth posting."}</p>
     <ul class="legend"><li>Occasions</li><li>Trends</li><li>Industry news</li><li>Your brand</li></ul>
-    <div class="actions"><button class="btn primary" type="button" data-a="sample">Try a sample brand</button><button class="btn" type="button" data-a="setup">Set up my brand</button></div></div>
+    <div class="actions">${b ? '<button class="btn primary" type="button" data-v="calendar">Open my calendar</button><button class="btn" type="button" data-a="setup">Edit brand details</button><button class="btn" type="button" data-a="newbrand">Start a new brand</button>' : '<button class="btn primary" type="button" data-a="sample">Try a sample brand</button><button class="btn" type="button" data-a="setup">Set up my brand</button>'}</div></div>
     ${demo}</div></section>
-    <div class="wrap pad"><div class="welcome"><div class="intro"><h1>Set up your brand</h1><p>Two minutes, once. Every idea follows these details.</p>
-    <ol class="steps"><li>Add your brand</li><li>Hookday writes 12 ideas with hooks and captions</li><li>Approve, edit, swap or translate, then export</li></ol>
-    <p class="note">No brand handy? The sample is Glow & Co, a Bengaluru skincare brand.</p></div>
-    <div>${brandForm({}, true)}</div></div></div>`;
+    <div class="wrap pad"><div class="welcome"><div class="intro"><h1>${b ? 'Your brand' : 'Set up your brand'}</h1><p>${b ? 'Change anything here and save. Hookday offers to rebuild the calendar with the new details, and keeps the pages you approved.' : 'Two minutes, once. Every idea follows these details.'}</p>
+    ${b ? '' : '<ol class="steps"><li>Add your brand</li><li>Hookday writes 12 ideas with hooks and captions</li><li>Approve, edit, swap or translate, then export</li></ol>'}
+    <p class="note">${b ? '' : 'No brand handy? The sample is Glow & Co, a Bengaluru skincare brand.'}</p></div>
+    <div>${brandForm(b || {}, !b)}${b ? changeBrand() : ''}</div></div></div>`;
 }
 function render() {
   if (!DATA) return;
   $('#tabs').hidden = !st.brand;
-  const pill = $('#brandpill'); pill.hidden = !st.brand; if (st.brand) pill.textContent = st.brand.name + (st.brand.sample ? ' (sample)' : '');
+  const pill = $('#brandpill'); pill.hidden = !st.brand; if (st.brand) pill.innerHTML = `<b>${esc(st.brand.name)}</b>${st.brand.sample ? ' (sample)' : ''} · Edit`;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === st.view));
-  $('#main').innerHTML = !st.brand ? viewWelcome() : ({calendar: viewCalendar, today: viewToday, signals: viewSignals, brand: viewBrand}[st.view] || viewCalendar)();
+  $('#main').innerHTML = !st.brand ? viewWelcome() : ({home: viewWelcome, calendar: viewCalendar, today: viewToday, signals: viewSignals, brand: viewBrand}[st.view] || viewCalendar)();
+  if (FRESH.size) setTimeout(() => FRESH.clear(), 900);
 }
 
 /* ---------- edit dialog, export ---------- */
@@ -563,9 +618,12 @@ document.addEventListener('submit', e => {
   e.preventDefault();
   const first = !st.brand, b = readForm(e.target);
   if (!b.name || !b.product) { toast('Add a brand name and what you sell'); return; }
-  const changed = st.brand && st.brand.industry !== b.industry;
+  const changed = st.brand && JSON.stringify({...st.brand, sample: 0}) !== JSON.stringify({...b, sample: 0});
+  if (st.brand?.sample && !changed) b.sample = true;
   st.brand = b; save();
-  if (first) { st.view = 'calendar'; render(); generate(); } else { toast(changed ? 'Saved. Rebuild the calendar to use the new industry.' : 'Brand saved'); render(); }
+  if (first) { st.view = 'calendar'; render(); generate(); }
+  else if (changed && st.ideas.length) { st.stale = true; st.view = 'calendar'; render(); scrollTo(0, 0); toast('Brand saved'); }
+  else { toast('Brand saved'); render(); }
 });
 document.addEventListener('change', e => {
   const sel = e.target.closest('select[data-a="tr"]'); if (!sel || !sel.value) return;
@@ -589,13 +647,20 @@ document.addEventListener('click', e => {
   else if (a === 'rejected') { st.showRejected = !st.showRejected; render(); }
   else if (a === 'goto-cal') { st.view = 'calendar'; render(); }
   else if (a === 'setup') { $('#brandform')?.scrollIntoView({behavior: 'smooth', block: 'start'}); setTimeout(() => $('#b-name')?.focus({preventScroll: true}), 400); }
-  else if (a === 'sample') { st.brand = {...SAMPLE}; save(); st.view = 'calendar'; render(); generate(); }
+  else if (a === 'sample') {
+    const go = () => { st.brand = {...SAMPLE}; st.ideas = []; st.stale = false; save(); st.view = 'calendar'; render(); scrollTo(0, 0); generate(); };
+    if (st.brand && st.ideas.length) confirmDlg('Switch to the sample brand?', `This clears the calendar for ${st.brand.name}.`, 'Switch brand', go); else go();
+  }
+  else if (a === 'newbrand') {
+    const go = () => { st.brand = null; st.ideas = []; st.stale = false; st.view = 'home'; save(); render(); scrollTo(0, 0); setTimeout(() => $('#b-name')?.focus(), 50); };
+    confirmDlg('Start a new brand?', `This clears ${st.brand?.name || 'the current brand'} and its calendar so you can set up another brand.`, 'Start fresh', go);
+  }
   else if (idea) {
-    if (a === 'approve') idea.status = 'approved';
+    if (a === 'approve') { tearOff(idea.id); FRESH.add(idea.id); idea.status = 'approved'; }
     if (a === 'unapprove' || a === 'restore') idea.status = 'suggested';
     if (a === 'reject') idea.status = 'rejected';
     if (a === 'edit') return openEdit(idea.id);
-    if (a === 'swap') return swapIdea(idea.id);
+    if (a === 'swap') { if (st.busy) return; tearOff(idea.id); FRESH.add(idea.id); return swapIdea(idea.id); }
     save(); render();
   }
 });
