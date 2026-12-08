@@ -304,7 +304,21 @@ Never: ${b.avoid || 'nothing given'}; also: ${ind.care}`;
 }
 function sigLines(list) { return list.map(s => `${s.id} | ${s.date ? s.date + ' | ' : ''}${s.text}${s.detail ? ' | ' + s.detail : ''}`).join('\n'); }
 const IDEA_SHAPE = '{"date":"YYYY-MM-DD","kind":"occasion|trend|industry|brand","signal_id":"OCC3 or TR2 or NEWS1 or YT4, or BRAND for the brand\'s own themes","signal":"the signal in under 12 words","hook":"the post\'s opening line or title, under 14 words","format":"Reel|Carousel|Static post|Story|Short|LinkedIn post","platform":"one of the brand\'s platforms","caption":"a ready caption, 40 to 70 words, in the brand\'s tone, in English","hashtags":["3 to 5 tags"],"why":"one sentence: why this, why now, for this audience"}';
-function calendarPrompt(b, sig, count, r, approved = []) {
+// pick the posting dates in code: occasion days first, then fill the biggest gaps, so the month is evenly covered
+function planSlots(r, count, sig, taken) {
+  const free = [...Array(r.days)].map((_, n) => iso(addDays(parseDay(r.start), n))).filter(d => !taken.has(d));
+  const slots = new Set();
+  for (const o of sig.occ) if (free.includes(o.date) && slots.size < Math.ceil(count * .4)) slots.add(o.date);
+  const edge = [iso(addDays(parseDay(r.start), -2)), iso(addDays(parseDay(r.end), 2))];
+  while (slots.size < Math.min(count, free.length)) {
+    const fixed = [...slots, ...taken, ...edge].map(d => parseDay(d).getTime());
+    let best = null, gap = -1;
+    for (const d of free) { if (slots.has(d)) continue; const t = parseDay(d).getTime(), g = Math.min(...fixed.map(x => Math.abs(x - t))); if (g > gap) { gap = g; best = d; } }
+    slots.add(best);
+  }
+  return [...slots].sort();
+}
+function calendarPrompt(b, sig, count, r, approved = [], slots = []) {
   const live = sig.fresh ? `Google searches trending in India now:
 ${sigLines(sig.trends) || 'none'}
 Trending on YouTube India now:
@@ -326,10 +340,10 @@ ${sigLines(sig.occ) || 'none'}
 ${live}
 ${approved.length ? `\nALREADY APPROVED for this month (keep these days free, do not repeat these topics):\n${approved.map(i => '- ' + i.date + ': ' + i.hook).join('\n')}\n` : ''}
 RULES
-- Write exactly ${count} ideas, spread evenly from ${r.start} to ${r.end} (about ${b.ppw || 4} a week), at most 1 a day unless a big occasion needs 2.
+- Write exactly ${slots.length || count} ideas, one for each of these dates, each date used once: ${slots.join(', ')}. Pick the best idea for each date; an occasion on that date or 1 to 3 days after it is a good fit.
 ${mix}
 - Use a signal only if a real follower of this brand would find the link natural. Skip politics, tragedies, crime, religion-baiting and anything in the "Never" list.
-- Occasion ideas go on the day or 1 to 2 days before.
+- Occasion ideas go on the occasion's date or a planned date 1 to 3 days before it.
 - Hooks must be specific and scroll-stopping, never generic like "Celebrate X with us".
 - Respect the audience's region and languages.
 
@@ -369,13 +383,16 @@ async function generate(m = st.month) {
   const inMonth = i => ym(i.date) === m;
   const keep = st.ideas.filter(i => !inMonth(i) || i.status === 'approved');
   const approved = keep.filter(inMonth), count = Math.max(1, perMonth(b, r) - approved.length);
+  const slots = planSlots(r, count, sig, new Set(approved.map(i => i.date))), open = [...slots];
+  // keep the model to the planned dates: an idea on an unplanned or used date moves to the nearest open one
+  const place = o => { if (!open.length) return o; let k = open.indexOf(o.date); if (k < 0) { const t = parseDay(o.date).getTime(); k = open.reduce((bi, d, i) => Math.abs(parseDay(d) - t) < Math.abs(parseDay(open[bi]) - t) ? i : bi, 0); } o.date = open.splice(k, 1)[0]; return o; };
   if (!AI) { st.ideas = [...keep, ...templateIdeas(b, sig, keep, r)].sort((a, c) => a.date.localeCompare(c.date)); save(); toast(monthName(m, {month: 'long'}) + ' ready (template mode)'); render(); return; }
   st.busy = {m, label: sig.fresh ? `Reading ${sig.trends.length + sig.yt.length} trends, ${sig.news.length} headlines and ${sig.occ.length} occasions for ${b.name}…` : `Planning ${monthName(m, {month: 'long'})} around ${sig.occ.length} occasions and the season for ${b.name}…`, n: 0};
   st.ideas = keep; render();
   let pending = '';
-  const add = line => { try { const o = normIdea(JSON.parse(line.trim().replace(/,$/, '')), sig, r); if (o) { st.ideas.push(o); st.busy.n++; st.busy.label = `Writing ${monthName(m, {month: 'long'})}… ${st.busy.n} of ${count} ideas`; render(); } } catch {} };
+  const add = line => { try { const o = normIdea(JSON.parse(line.trim().replace(/,$/, '')), sig, r); if (o) { place(o); st.ideas.push(o); st.busy.n++; st.busy.label = `Writing ${monthName(m, {month: 'long'})}… ${st.busy.n} of ${count} ideas`; render(); } } catch {} };
   try {
-    await AI(calendarPrompt(b, sig, count, r, approved), {cache: false, onText: ({delta}) => { const lines = (pending + delta).split('\n'); pending = lines.pop(); lines.forEach(l => l.trim().startsWith('{') && add(l)); }});
+    await AI(calendarPrompt(b, sig, slots.length || count, r, approved, slots), {cache: false, onText: ({delta}) => { const lines = (pending + delta).split('\n'); pending = lines.pop(); lines.forEach(l => l.trim().startsWith('{') && add(l)); }});
     if (pending.trim().startsWith('{')) add(pending);
     if (!st.busy.n) throw {code: 'empty'};
     toast(`${st.busy.n} ideas ready for ${monthName(m, {month: 'long'})}`);
