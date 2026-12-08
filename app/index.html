@@ -61,6 +61,29 @@ h2{font-size:20px;letter-spacing:-.02em;margin:0 0 12px}
 .stage .sheet .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 .stage .err{flex-basis:100%;margin:0;background:#fff;color:#a11}
 .week+.week{margin-top:40px}
+.months{display:flex;gap:8px;margin-bottom:22px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.mtab{flex:1 0 150px;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:10px 14px;cursor:pointer;display:flex;flex-direction:column;gap:1px}
+.mtab b{font-size:16px;letter-spacing:-.01em}
+.mtab small{font-size:12px;color:var(--muted);font-weight:500}
+.mtab:hover{border-color:var(--muted)}
+.mtab.on{border-color:var(--accent);background:var(--accent-soft)}
+.mtab.on small{color:var(--accent-ink)}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-bottom:24px}
+.wd{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:0 4px 2px}
+.mday{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:66px;padding:6px 7px;text-align:left;display:flex;flex-direction:column;gap:3px;color:inherit;font:inherit}
+.mday.has{cursor:pointer}.mday.has:hover{border-color:var(--muted)}
+.mday:disabled{cursor:default}
+.mday b{font-size:15px;font-weight:700;line-height:1}
+.mday i{display:flex;gap:3px;flex-wrap:wrap;font-style:normal}
+.mday small{font-size:10.5px;line-height:1.2;color:var(--occasion);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mday.past{opacity:.4}
+.mday.today{border-color:var(--accent);border-width:2px}.mday.today b{color:var(--accent)}
+.blank-day{border:0;background:none}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--brand)}
+.dot.k-occasion{background:var(--occasion)}.dot.k-trend{background:var(--trend)}.dot.k-industry{background:var(--industry)}
+.dot.ok{box-shadow:0 0 0 2px var(--card),0 0 0 3.5px var(--ok)}
+.idea.flash .sheet{animation:flash 1.2s ease-out}
+@keyframes flash{0%,30%{box-shadow:inset 0 0 0 3px var(--accent)}100%{box-shadow:inset 0 0 0 3px transparent}}
 .wk{display:flex;align-items:baseline;gap:10px;font-size:22px;margin:0 0 22px}
 .wk small{font-size:14px;font-weight:600;color:var(--muted)}
 .pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:40px 24px;align-items:start}
@@ -159,7 +182,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 dialog form{padding:22px;display:grid;gap:14px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;z-index:50;font-size:14px}
 @media (max-width:820px){.welcome,.hero{grid-template-columns:1fr}.hero{padding-block:40px 48px}.demo-wrap{transform:none}}
-@media (max-width:600px){.stage-in{padding-block:26px 24px}.stage .word{font-size:26vw}form.brand{grid-template-columns:1fr}.status{margin-left:0;width:100%}.brandpill{max-width:150px}}
+@media (max-width:600px){.mday{min-height:46px;padding:5px}.mday small{display:none}.dot{width:7px;height:7px}.mtab{flex-basis:130px}.stage-in{padding-block:26px 24px}.stage .word{font-size:26vw}form.brand{grid-template-columns:1fr}.status{margin-left:0;width:100%}.brandpill{max-width:150px}}
 </style>
 
 <header class="top">
@@ -185,7 +208,7 @@ const STATES = {"IN-AP":"Andhra Pradesh","IN-AS":"Assam","IN-BR":"Bihar","IN-CT"
 const LANGS = ['English','Hindi','Tamil','Telugu','Kannada','Malayalam','Marathi','Bengali','Gujarati','Punjabi'];
 const TONES = ['Friendly','Expert','Witty','Premium','Warm','Bold','Calm'];
 const PLATFORMS = ['Instagram','YouTube Shorts','LinkedIn','Facebook','X','WhatsApp Status'];
-const SAMPLE = {name:'Glow & Co', website:'glowandco.in', industry:'beauty', product:'Sunscreens, serums and moisturisers made for Indian skin and weather', audience:'Women and men aged 20 to 35 in big cities who care about skincare but have little time', states:['IN-KA','IN-MH','IN-DL','IN-TN'], languages:['English','Hindi','Kannada','Tamil'], tone:['Friendly','Expert','Witty'], platforms:['Instagram','YouTube Shorts'], themes:'Ingredient explainers, routines for Indian weather, customer reviews', avoid:'Fairness or whitening claims, naming competitors, medical promises', sample:true};
+const SAMPLE = {name:'Glow & Co', website:'glowandco.in', industry:'beauty', product:'Sunscreens, serums and moisturisers made for Indian skin and weather', audience:'Women and men aged 20 to 35 in big cities who care about skincare but have little time', states:['IN-KA','IN-MH','IN-DL','IN-TN'], languages:['English','Hindi','Kannada','Tamil'], tone:['Friendly','Expert','Witty'], platforms:['Instagram','YouTube Shorts'], ppw:4, themes:'Ingredient explainers, routines for Indian weather, customer reviews', avoid:'Fairness or whitening claims, naming competitors, medical promises', sample:true};
 
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -195,11 +218,21 @@ const parseDay = s => { const [y, m, d] = s.split('-').map(Number); return new D
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const TODAY = new Date(); TODAY.setHours(0, 0, 0, 0);
 const fmtDay = (s, opts) => parseDay(s).toLocaleDateString('en-IN', opts);
+// months: the current one (from today) plus the next three
+const ym = d => d.slice(0, 7);
+const MONTHS = [0, 1, 2, 3].map(n => iso(new Date(TODAY.getFullYear(), TODAY.getMonth() + n, 1)).slice(0, 7));
+function monthRange(m) {
+  const [y, mo] = m.split('-').map(Number), first = iso(new Date(y, mo - 1, 1)), last = iso(new Date(y, mo, 0));
+  const start = first < iso(TODAY) ? iso(TODAY) : first;
+  return {m, first, last, start, end: last, days: Math.round((parseDay(last) - parseDay(start)) / 864e5) + 1};
+}
+const monthName = (m, o = {month: 'long', year: 'numeric'}) => parseDay(m + '-01').toLocaleDateString('en-IN', o);
+const perMonth = (b, r) => Math.max(Math.min(3, r.days), Math.min(24, Math.round(r.days / 7 * (b.ppw || 4))));
 const uid = () => Math.random().toString(36).slice(2, 10);
 
 let DATA = null, AI = null, DL = null, COL = null;
 const FRESH = new Set();
-const st = {stale: false, brand: null, ideas: [], view: 'calendar', filter: 'all', showRejected: false, busy: null, error: '', sigTab: 'trends'};
+const st = {month: MONTHS[0], stale: false, brand: null, ideas: [], view: 'calendar', filter: 'all', showRejected: false, busy: null, error: '', sigTab: 'trends'};
 
 /* ---------- storage: this viewer's private db, with browser storage as backup ---------- */
 function loadLocal() { try { const s = JSON.parse(localStorage.getItem('hookday') || 'null'); if (s) { st.brand = s.brand || null; st.ideas = s.ideas || []; } } catch {} }
@@ -236,9 +269,9 @@ function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = fal
 /* ---------- signals relevant to a brand ---------- */
 function industry(b) { return DATA.industries.find(i => i.id === b.industry) || DATA.industries[0]; }
 function matchWords(text, words) { const t = String(text).toLowerCase(); return words.filter(w => t.includes(w)); }
-function signalsFor(b, days = 14) {
+function signalsFor(b, days = 14, from = iso(TODAY)) {
   const ind = industry(b), states = b.states || [];
-  const end = iso(addDays(TODAY, days - 1)), start = iso(TODAY);
+  const start = from, end = iso(addDays(parseDay(from), days - 1)), fresh = start <= iso(addDays(TODAY, 7));
   const occ = DATA.occasions.filter(o => o.date >= start && o.date <= end && (o.regions.includes('IN') || o.regions.some(r => states.includes(r))))
     .map((o, n) => ({id: 'OCC' + n, kind: 'occasion', date: o.date, text: o.name, detail: o.note, regions: o.regions}));
   const trends = DATA.trends.items.map(t => {
@@ -251,8 +284,9 @@ function signalsFor(b, days = 14) {
     .map((n, i) => ({id: 'NEWS' + i, kind: 'industry', text: n.title, detail: n.source + (n.published ? ', ' + fmtDay(n.published.slice(0, 10), {day: 'numeric', month: 'short'}) : ''), url: n.url}));
   const yt = (DATA.youtube?.videos || []).filter(v => v.chart === 'overall' && v.rank <= 10 || ind.yt_categories.includes(v.chart))
     .slice(0, 16).map((v, i) => ({id: 'YT' + i, kind: 'trend', text: v.title, detail: 'Trending on YouTube India' + (v.chart !== 'overall' ? ' in ' + (DATA.youtube.categories[v.chart] || 'its category') : '') + ', #' + v.rank + ', ' + v.views.toLocaleString('en-IN') + ' views' + (v.is_short ? ' (Short)' : ''), url: 'https://www.youtube.com/watch?v=' + v.video_id}));
-  return {occ, trends, news, yt, ind};
+  return fresh ? {occ, trends, news, yt, ind, fresh} : {occ, trends: [], news: [], yt: [], ind, fresh};
 }
+const sigForMonth = (b, m) => { const r = monthRange(m); return signalsFor(b, r.days, r.start); };
 
 /* ---------- prompts ---------- */
 function brandBlock(b) {
@@ -270,26 +304,32 @@ Never: ${b.avoid || 'nothing given'}; also: ${ind.care}`;
 }
 function sigLines(list) { return list.map(s => `${s.id} | ${s.date ? s.date + ' | ' : ''}${s.text}${s.detail ? ' | ' + s.detail : ''}`).join('\n'); }
 const IDEA_SHAPE = '{"date":"YYYY-MM-DD","kind":"occasion|trend|industry|brand","signal_id":"OCC3 or TR2 or NEWS1 or YT4, or BRAND for the brand\'s own themes","signal":"the signal in under 12 words","hook":"the post\'s opening line or title, under 14 words","format":"Reel|Carousel|Static post|Story|Short|LinkedIn post","platform":"one of the brand\'s platforms","caption":"a ready caption, 40 to 70 words, in the brand\'s tone, in English","hashtags":["3 to 5 tags"],"why":"one sentence: why this, why now, for this audience"}';
-function calendarPrompt(b, sig, count) {
-  return `You are a senior social media strategist in India. Plan the next 14 days of posts for this brand, starting ${iso(TODAY)} (today) and ending ${iso(addDays(TODAY, 13))}.
+function calendarPrompt(b, sig, count, r, approved = []) {
+  const live = sig.fresh ? `Google searches trending in India now:
+${sigLines(sig.trends) || 'none'}
+Trending on YouTube India now:
+${sigLines(sig.yt) || 'none'}
+News in their industry this week:
+${sigLines(sig.news) || 'none'}` : `This month is still ahead, so there are no live trends or news for it yet.`;
+  const mix = sig.fresh
+    ? `- Mix: about a third occasions, a third trends (Google or YouTube), the rest industry news and the brand's own themes (kind "brand", signal_id "BRAND"). Include at least 2 industry-news ideas if any news fits.
+- Trend ideas go in the first 4 days (${r.start} to ${iso(addDays(parseDay(r.start), 3))}), while the trend is fresh. Later dates use occasions, seasonal moments and the brand's themes.`
+    : `- Mix: about 40% occasions, 30% seasonal or industry moments you know happen in India in ${monthName(r.m, {month: 'long'})} (weather, exams, weddings, sale seasons, tax or financial deadlines; only ones that fit this brand; kind "industry", signal_id "SEASON"), and 30% the brand's own themes (kind "brand", signal_id "BRAND").
+- Big festivals deserve a build-up post 5 to 7 days ahead as well as one on or just before the day.`;
+  return `You are a senior social media strategist in India. Plan this brand's posts for ${monthName(r.m)}, from ${r.start} to ${r.end}. Today is ${iso(TODAY)}.
 
 ${brandBlock(b)}
 
 SIGNALS (id | date | what | detail)
-Occasions in the window:
+Occasions in ${monthName(r.m, {month: 'long'})}:
 ${sigLines(sig.occ) || 'none'}
-Google searches trending in India now:
-${sigLines(sig.trends)}
-Trending on YouTube India now:
-${sigLines(sig.yt) || 'none'}
-News in their industry this week:
-${sigLines(sig.news) || 'none'}
-
+${live}
+${approved.length ? `\nALREADY APPROVED for this month (keep these days free, do not repeat these topics):\n${approved.map(i => '- ' + i.date + ': ' + i.hook).join('\n')}\n` : ''}
 RULES
-- Write exactly ${count} ideas, spread over the 14 days, at most 2 on one day.
-- Mix: about a third occasions, a third trends (Google or YouTube), the rest industry news and the brand's own themes (kind "brand", signal_id "BRAND"). Include at least 2 industry-news ideas if any news fits.
+- Write exactly ${count} ideas, spread evenly from ${r.start} to ${r.end} (about ${b.ppw || 4} a week), at most 1 a day unless a big occasion needs 2.
+${mix}
 - Use a signal only if a real follower of this brand would find the link natural. Skip politics, tragedies, crime, religion-baiting and anything in the "Never" list.
-- Trend ideas go in the next 3 days, while the trend is fresh. Occasion ideas go on the day or 1 to 2 days before.
+- Occasion ideas go on the day or 1 to 2 days before.
 - Hooks must be specific and scroll-stopping, never generic like "Celebrate X with us".
 - Respect the audience's region and languages.
 
@@ -306,14 +346,13 @@ ${extra}
 Reply with only one JSON object of this shape:
 ${IDEA_SHAPE}`;
 }
-
-/* ---------- AI calls ---------- */
-function normIdea(o, sig) {
+function normIdea(o, sig, r) {
   if (!o || typeof o !== 'object' || !o.hook) return null;
   const all = [...sig.occ, ...sig.trends, ...sig.news, ...sig.yt];
   const src = all.find(s => s.id === o.signal_id);
   let date = /^\d{4}-\d{2}-\d{2}$/.test(o.date || '') ? o.date : iso(TODAY);
   if (date < iso(TODAY)) date = iso(TODAY);
+  if (r) date = date < r.start ? r.start : date > r.end ? r.end : date;
   return {id: uid(), date, kind: KINDS[o.kind] ? o.kind : (src?.kind || 'brand'), signal: String(o.signal || src?.text || ''), url: src?.url || '', hook: String(o.hook), format: String(o.format || 'Post'), platform: String(o.platform || ''), caption: String(o.caption || ''), hashtags: Array.isArray(o.hashtags) ? o.hashtags.map(String).slice(0, 6) : [], why: String(o.why || ''), status: 'suggested', ai: true, tr: {}};
 }
 function errText(e) {
@@ -323,31 +362,33 @@ function errText(e) {
   if (c === 'refused') return 'Claude declined that request. Try different brand details.';
   return 'Something went wrong while writing ideas. Please try again.';
 }
-async function generate() {
+async function generate(m = st.month) {
   if (st.busy) return;
-  const b = st.brand, sig = signalsFor(b);
+  const b = st.brand, r = monthRange(m), sig = sigForMonth(b, m);
   st.error = ''; st.stale = false;
-  const keep = st.ideas.filter(i => i.status === 'approved');
-  if (!AI) { st.ideas = [...keep, ...templateIdeas(b, sig, keep)]; save(); toast('Calendar ready (template mode)'); render(); return; }
-  st.busy = {label: `Reading ${sig.trends.length + sig.yt.length} trends, ${sig.news.length} headlines and ${sig.occ.length} occasions for ${b.name}…`, n: 0};
+  const inMonth = i => ym(i.date) === m;
+  const keep = st.ideas.filter(i => !inMonth(i) || i.status === 'approved');
+  const approved = keep.filter(inMonth), count = Math.max(1, perMonth(b, r) - approved.length);
+  if (!AI) { st.ideas = [...keep, ...templateIdeas(b, sig, keep, r)].sort((a, c) => a.date.localeCompare(c.date)); save(); toast(monthName(m, {month: 'long'}) + ' ready (template mode)'); render(); return; }
+  st.busy = {m, label: sig.fresh ? `Reading ${sig.trends.length + sig.yt.length} trends, ${sig.news.length} headlines and ${sig.occ.length} occasions for ${b.name}…` : `Planning ${monthName(m, {month: 'long'})} around ${sig.occ.length} occasions and the season for ${b.name}…`, n: 0};
   st.ideas = keep; render();
   let pending = '';
-  const add = line => { try { const o = normIdea(JSON.parse(line.trim().replace(/,$/, '')), sig); if (o) { st.ideas.push(o); st.busy.n++; st.busy.label = `Writing ideas… ${st.busy.n} so far`; render(); } } catch {} };
+  const add = line => { try { const o = normIdea(JSON.parse(line.trim().replace(/,$/, '')), sig, r); if (o) { st.ideas.push(o); st.busy.n++; st.busy.label = `Writing ${monthName(m, {month: 'long'})}… ${st.busy.n} of ${count} ideas`; render(); } } catch {} };
   try {
-    await AI(calendarPrompt(b, sig, 12), {cache: false, onText: ({delta}) => { const lines = (pending + delta).split('\n'); pending = lines.pop(); lines.forEach(l => l.trim().startsWith('{') && add(l)); }});
+    await AI(calendarPrompt(b, sig, count, r, approved), {cache: false, onText: ({delta}) => { const lines = (pending + delta).split('\n'); pending = lines.pop(); lines.forEach(l => l.trim().startsWith('{') && add(l)); }});
     if (pending.trim().startsWith('{')) add(pending);
     if (!st.busy.n) throw {code: 'empty'};
-    toast(`${st.busy.n} ideas ready`);
+    toast(`${st.busy.n} ideas ready for ${monthName(m, {month: 'long'})}`);
   } catch (e) {
-    if (e?.code === 'not_granted' || e?.code === 'sampling_disabled') { AI = null; setAi(false, 'AI off'); st.ideas = [...keep, ...templateIdeas(b, sig, keep)]; }
+    if (e?.code === 'not_granted' || e?.code === 'sampling_disabled') { AI = null; setAi(false, 'AI off'); st.ideas = [...keep, ...templateIdeas(b, sig, keep, r)]; }
     st.error = errText(e);
   }
   st.busy = null; st.ideas.sort((a, b) => a.date.localeCompare(b.date)); save(); render();
 }
 async function swapIdea(id) {
   const idea = st.ideas.find(i => i.id === id); if (!idea || st.busy) return;
-  const b = st.brand, sig = signalsFor(b);
-  if (!AI) { const t = templateIdeas(b, sig, st.ideas).find(x => x.kind === idea.kind && x.hook !== idea.hook); if (t) { Object.assign(idea, {...t, id: idea.id, date: idea.date}); save(); render(); } else toast('No other template idea for this day'); return; }
+  const b = st.brand, sig = sigForMonth(b, ym(idea.date) < MONTHS[0] ? MONTHS[0] : ym(idea.date));
+  if (!AI) { const t = templateIdeas(b, sig, st.ideas, monthRange(ym(idea.date) < MONTHS[0] ? MONTHS[0] : ym(idea.date))).find(x => x.kind === idea.kind && x.hook !== idea.hook); if (t) { Object.assign(idea, {...t, id: idea.id, date: idea.date}); save(); render(); } else toast('No other template idea for this day'); return; }
   idea.swapping = true; render();
   try {
     const others = st.ideas.filter(i => i.id !== id).map(i => '- ' + i.date + ': ' + i.hook).join('\n');
@@ -366,14 +407,14 @@ async function ideaFromSignal(s) {
   const b = st.brand, sig = signalsFor(b);
   const date = s.date && s.date >= iso(TODAY) ? iso(addDays(parseDay(s.date), s.kind === 'occasion' ? -1 : 0)) : iso(addDays(TODAY, 1));
   const day = date < iso(TODAY) ? iso(TODAY) : date;
-  if (!AI) { const t = templateFor(b, s, day); st.ideas.push(t); st.ideas.sort((a, c) => a.date.localeCompare(c.date)); save(); toast('Added to your calendar'); render(); return; }
+  if (!AI) { const t = templateFor(b, s, day); if (MONTHS.includes(ym(day))) st.month = ym(day); st.ideas.push(t); st.ideas.sort((a, c) => a.date.localeCompare(c.date)); save(); toast('Added to your calendar'); render(); return; }
   toast('Writing an idea…');
   try {
     const o = await AI.json(onePrompt(b, sig, `Write ONE post idea built on this signal, for ${day}:
 ${s.id} | ${s.text} | ${s.detail || ''}
 Use signal_id "${s.id}" and kind "${s.kind}". If the link to the brand is weak, find the most natural angle; never force it.`), {cache: false});
     const n = normIdea({...o, signal_id: s.id}, {occ: [s], trends: [], news: [], yt: []});
-    if (n) { n.url = s.url || ''; st.ideas.push(n); st.ideas.sort((a, c) => a.date.localeCompare(c.date)); save(); toast('Added to ' + fmtDay(n.date, {day: 'numeric', month: 'short'})); render(); }
+    if (n) { n.url = s.url || ''; if (MONTHS.includes(ym(n.date))) st.month = ym(n.date); st.ideas.push(n); st.ideas.sort((a, c) => a.date.localeCompare(c.date)); save(); toast('Added to ' + fmtDay(n.date, {day: 'numeric', month: 'short'})); render(); }
   } catch (e) { toast(errText(e)); }
 }
 async function translate(id, lang) {
@@ -395,17 +436,25 @@ function templateFor(b, s, date) {
     occasion: [`${s.text}: the ${b.name} way`, `Your ${s.text} checklist, from ${b.name}`],
     trend: [`Everyone's searching "${s.text}". Here's our take.`, `"${s.text}" is trending. What it means for you.`],
     industry: [`${s.text}: what it means for you`],
-    brand: [`How we make ${what}, step by step`],
+    brand: s.text && s.text !== 'Behind the scenes' ? [`${s.text}: the ${b.name} guide`, `3 things to know about ${s.text.toLowerCase()}`, `${s.text}, explained in 30 seconds`] : [`How we make ${what}, step by step`],
   }[s.kind] || ['A post from ' + b.name];
   return {id: uid(), date, kind: s.kind, signal: s.text, url: s.url || '', hook: T[Math.floor(Math.random() * T.length)], format: s.kind === 'trend' ? 'Reel' : 'Carousel', platform: (b.platforms || [])[0] || 'Instagram', caption: `${s.text} is on everyone's mind. Here's how ${b.name} sees it, and what it means for anyone who wants ${what}. Save this for later and share it with a friend.`, hashtags: ['#' + b.name.replace(/\W/g, ''), '#India'], why: s.detail || 'Timely for your audience.', status: 'suggested', ai: false, tr: {}};
 }
-function templateIdeas(b, sig, keep) {
-  const out = [], used = new Set(keep.map(k => k.signal));
-  sig.occ.slice(0, 4).forEach(o => out.push(templateFor(b, o, iso(addDays(parseDay(o.date), parseDay(o.date) > TODAY ? -1 : 0)))));
-  [...sig.trends.filter(t => t.hits.length), ...sig.yt.filter(v => !v.detail.startsWith('Trending on YouTube India,'))].slice(0, 3).forEach((t, n) => out.push(templateFor(b, t, iso(addDays(TODAY, n)))));
-  sig.news.slice(0, 2).forEach((t, n) => out.push(templateFor(b, t, iso(addDays(TODAY, 3 + n * 4)))));
-  out.push(templateFor(b, {kind: 'brand', text: (b.themes || 'Behind the scenes').split(',')[0]}, iso(addDays(TODAY, 6))));
-  return out.filter(o => !used.has(o.signal)).sort((a, c) => a.date.localeCompare(c.date));
+function templateIdeas(b, sig, keep, r = monthRange(MONTHS[0])) {
+  const out = [], used = new Set(keep.map(k => k.signal)), want = perMonth(b, r);
+  const inR = d => d >= r.start && d <= r.end ? d : null;
+  sig.occ.forEach(o => { const d = inR(iso(addDays(parseDay(o.date), parseDay(o.date) > TODAY ? -1 : 0))) || o.date; out.push(templateFor(b, o, d)); });
+  if (sig.fresh) {
+    [...sig.trends.filter(t => t.hits.length), ...sig.yt.filter(v => !v.detail.startsWith('Trending on YouTube India,'))].slice(0, 3).forEach((t, n) => { const d = inR(iso(addDays(TODAY, n))); if (d) out.push(templateFor(b, t, d)); });
+    sig.news.slice(0, 2).forEach((t, n) => { const d = inR(iso(addDays(TODAY, 3 + n * 4))); if (d) out.push(templateFor(b, t, d)); });
+  }
+  const themes = (b.themes || 'Behind the scenes').split(',').map(x => x.trim()).filter(Boolean);
+  const taken = new Set([...keep, ...out].map(i => i.date)), step = Math.max(1, Math.floor(r.days / Math.max(1, want)));
+  for (let n = 0, k = 0; out.length < want && n < r.days; n += step) {
+    const d = iso(addDays(parseDay(r.start), n)); if (taken.has(d)) continue;
+    out.push(templateFor(b, {kind: 'brand', text: themes[k++ % themes.length]}, d)); taken.add(d);
+  }
+  return out.filter(o => !used.has(o.signal) || o.kind === 'brand').slice(0, Math.max(want, sig.occ.length)).sort((a, c) => a.date.localeCompare(c.date));
 }
 
 /* ---------- views ---------- */
@@ -448,7 +497,7 @@ function ideaCard(i) {
     <div class="pdate"><b>${parseDay(i.date).getDate()}</b><span>${esc(fmtDay(i.date, {month: 'short'}))}<br>${esc(fmtDay(i.date, {weekday: 'short'}))}</span></div>`;
   const cls = `idea k-${kind} ${esc(i.status)}${FRESH.has(i.id) ? ' fresh' : ''}`;
   if (i.swapping) return `<article class="${cls}" data-id="${esc(i.id)}"><div class="sheet">${head}<div class="blank"><span class="spin"></span>Writing a fresh page for this day…</div></div></article>`;
-  return `<article class="${cls}" data-id="${esc(i.id)}"><div class="sheet">
+  return `<article class="${cls}" data-id="${esc(i.id)}" data-date="${esc(i.date)}"><div class="sheet">
     ${motif(kind)}
     <div class="idea-top"><span class="kchip">${esc(KINDS[kind])}</span>${i.date === iso(TODAY) ? '<em class="todaytag">Today</em>' : ''}<span class="fmt">${esc(i.format)}${i.platform ? ' · ' + esc(i.platform) : ''}</span></div>
     <div class="pdate"><b>${parseDay(i.date).getDate()}</b><span>${esc(fmtDay(i.date, {month: 'short'}))}<br>${esc(fmtDay(i.date, {weekday: 'short'}))}</span></div>
@@ -472,27 +521,44 @@ function ideaCard(i) {
   </div></article>`;
 }
 const monday = d => { const x = parseDay(d); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return iso(x); };
+function monthGrid(r, items) {
+  const lead = (parseDay(r.first).getDay() + 6) % 7, n = parseDay(r.last).getDate(), t = iso(TODAY);
+  const cells = [...Array(lead)].map(() => '<span class="mday blank-day" aria-hidden="true"></span>');
+  for (let d = 1; d <= n; d++) {
+    const day = r.m + '-' + String(d).padStart(2, '0'), its = items.filter(i => i.date === day), occ = occOn(day);
+    const label = fmtDay(day, {weekday: 'long', day: 'numeric', month: 'long'}) + (occ.length ? ', ' + occ.map(o => o.name).join(', ') : '') + ', ' + (its.length ? its.length + ' post' + (its.length > 1 ? 's' : '') : 'nothing planned');
+    cells.push(`<button class="mday${day < t ? ' past' : ''}${day === t ? ' today' : ''}${its.length ? ' has' : ''}" data-day="${day}" ${its.length ? '' : 'disabled'} aria-label="${esc(label)}"><b>${d}</b><i>${its.map(i => `<span class="dot k-${esc(i.kind)}${i.status === 'approved' ? ' ok' : ''}"></span>`).join('')}</i>${occ.length ? `<small>${esc(occ[0].name)}</small>` : ''}</button>`);
+  }
+  return `<div class="mgrid" role="group" aria-label="${esc(monthName(r.m))} at a glance">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(w => `<span class="wd">${w}</span>`).join('')}${cells.join('')}</div>`;
+}
 function viewCalendar() {
-  const list = st.ideas.filter(i => (st.filter === 'all' || i.kind === st.filter) && (st.showRejected || i.status !== 'rejected'));
-  const live = st.ideas.filter(i => i.status !== 'rejected').length, approved = st.ideas.filter(i => i.status === 'approved').length;
-  const counts = k => st.ideas.filter(i => i.kind === k && i.status !== 'rejected').length;
+  if (!MONTHS.includes(st.month)) st.month = MONTHS[0];
+  const m = st.month, r = monthRange(m), mon = monthName(m, {month: 'long'});
+  const month = st.ideas.filter(i => ym(i.date) === m);
+  const list = month.filter(i => (st.filter === 'all' || i.kind === st.filter) && (st.showRejected || i.status !== 'rejected'));
+  const live = month.filter(i => i.status !== 'rejected').length, approved = month.filter(i => i.status === 'approved').length;
+  const counts = k => month.filter(i => i.kind === k && i.status !== 'rejected').length;
+  const busyHere = st.busy && st.busy.m === m;
+  const tabs = `<div class="months" role="tablist" aria-label="Months">${MONTHS.map(x => { const c = st.ideas.filter(i => ym(i.date) === x && i.status !== 'rejected').length; return `<button role="tab" aria-selected="${x === m}" class="mtab${x === m ? ' on' : ''}" data-m="${x}"><b>${esc(monthName(x, {month: 'long'}))}</b><small>${st.busy?.m === x ? 'Writing…' : c ? c + ' ideas' : 'Not planned yet'}</small></button>`; }).join('')}</div>`;
   let body;
-  if (!st.ideas.length && !st.busy) body = `<div class="empty"><h2>Your calendar is empty</h2><p>Hookday will read today's trends, festivals and ${esc(industry(st.brand).name.toLowerCase())} news, and write two weeks of post ideas for ${esc(st.brand.name)}.</p><button class="btn primary" data-a="generate">Build my calendar</button></div>`;
-  else {
+  if (!month.length && !busyHere) {
+    const occ = DATA.occasions.filter(o => o.date >= r.start && o.date <= r.end && (o.regions.includes('IN') || o.regions.some(x => (st.brand.states || []).includes(x))));
+    body = `<div class="empty"><h2>${esc(mon)} isn't planned yet</h2><p>${occ.length ? `${occ.length} occasions are coming up: ${esc(occ.slice(0, 5).map(o => o.name + ' (' + fmtDay(o.date, {day: 'numeric', month: 'short'}) + ')').join(', '))}${occ.length > 5 ? ' and more' : ''}. ` : ''}Hookday will write about ${perMonth(st.brand, r)} ideas for ${esc(st.brand.name)}, ${esc(String(st.brand.ppw || 4))} a week${m === MONTHS[0] ? ', using today\'s trends and news' : ', built around occasions, the season and your themes'}.</p><button class="btn primary" data-a="generate" ${st.busy ? 'disabled' : ''}>Plan ${esc(mon)}</button></div>`;
+  } else {
     const weeks = {};
     [...list].sort((a, b) => a.date.localeCompare(b.date)).forEach(i => (weeks[monday(i.date)] ||= []).push(i));
     const thisWk = monday(iso(TODAY)), nextWk = iso(addDays(parseDay(thisWk), 7));
-    body = Object.entries(weeks).map(([wk, items]) => {
+    body = monthGrid(r, month.filter(i => i.status !== 'rejected')) + `<div class="chips">${['all', 'occasion', 'trend', 'industry', 'brand'].map(k => `<button class="chip${st.filter === k ? ' on' : ''}" data-f="${k}">${k === 'all' ? 'All' : esc(KINDS[k])} ${k === 'all' ? '' : '(' + counts(k) + ')'}</button>`).join('')}
+    <button class="chip${st.showRejected ? ' on' : ''}" data-a="rejected">Show rejected</button></div>` + (Object.entries(weeks).map(([wk, items]) => {
       const end = iso(addDays(parseDay(wk), 6));
       const label = wk === thisWk ? 'This week' : wk === nextWk ? 'Next week' : 'Week of ' + fmtDay(wk, {day: 'numeric', month: 'short'});
       return `<section class="week"><h2 class="wk">${esc(label)} <small>${esc(fmtDay(wk, {day: 'numeric', month: 'short'}))} to ${esc(fmtDay(end, {day: 'numeric', month: 'short'}))} · ${items.length} post${items.length === 1 ? '' : 's'}</small></h2><div class="pages">${items.map(ideaCard).join('')}</div></section>`;
-    }).join('') || '<p class="note">No ideas match this filter.</p>';
+    }).join('') || '<p class="note">No ideas match this filter.</p>');
   }
-  const acts = `<button class="btn primary" data-a="generate" ${st.busy ? 'disabled' : ''}>${st.ideas.length ? 'Rebuild (keeps approved)' : 'Build my calendar'}</button><button class="btn" data-a="export" ${live ? '' : 'disabled'}>Export CSV</button>`;
-  const extra = (st.stale && !st.busy ? `<div class="notice">Your brand details changed. Rebuild to get ideas that use them; approved pages stay.<button class="btn small" data-a="generate">Rebuild now</button></div>` : '') + (st.error ? `<div class="err">${esc(st.error)}</div>` : '') + (st.busy ? `<div class="working"><span class="spin"></span>${esc(st.busy.label)}</div>` : '');
-  return stage('#ff5a1f', 'HOOKS', `Next 2 weeks for ${esc(st.brand.name)}`, `${live} ideas · ${approved} approved · signals from ${esc(fmtDay(DATA.trends.fetched_at.slice(0, 10), {day: 'numeric', month: 'short'}))}`, acts, extra)
-    + `<div class="wrap pad"><div class="chips">${['all', 'occasion', 'trend', 'industry', 'brand'].map(k => `<button class="chip${st.filter === k ? ' on' : ''}" data-f="${k}">${k === 'all' ? 'All' : esc(KINDS[k])} ${k === 'all' ? '' : '(' + counts(k) + ')'}</button>`).join('')}
-    <button class="chip${st.showRejected ? ' on' : ''}" data-a="rejected">Show rejected</button></div>${body}</div>`;
+  const acts = `<button class="btn primary" data-a="generate" ${st.busy ? 'disabled' : ''}>${month.length ? 'Rebuild ' + esc(mon) + ' (keeps approved)' : 'Plan ' + esc(mon)}</button><button class="btn" data-a="export" ${live ? '' : 'disabled'}>Export ${esc(mon)} CSV</button>`;
+  const extra = (st.stale && !st.busy ? `<div class="notice">Your brand details changed. Rebuild to get ideas that use them; approved pages stay.<button class="btn small" data-a="generate">Rebuild ${esc(mon)}</button></div>` : '') + (st.error ? `<div class="err">${esc(st.error)}</div>` : '') + (st.busy ? `<div class="working"><span class="spin"></span>${esc(st.busy.label)}</div>` : '');
+  const sub = month.length ? `${live} ideas · ${approved} approved · ${r.start === r.first ? 'whole month' : esc(fmtDay(r.start, {day: 'numeric', month: 'short'})) + ' to ' + esc(fmtDay(r.end, {day: 'numeric', month: 'short'}))}` : `${r.days} days to plan`;
+  return stage('#ff5a1f', 'HOOKS', `${esc(monthName(m))} for ${esc(st.brand.name)}`, sub, acts, extra) + `<div class="wrap pad">${tabs}${body}</div>`;
 }
 function viewToday() {
   const sig = signalsFor(st.brand), t = iso(TODAY), tm = iso(addDays(TODAY, 1));
@@ -532,7 +598,8 @@ function brandForm(b, first) {
     <div class="f full"><label class="f">States you sell in <small>none ticked means all of India</small></label>${ch('states', Object.keys(STATES), b.states, STATES)}</div>
     <div class="f"><label class="f">Languages</label>${ch('languages', LANGS, b.languages || ['English'])}</div>
     <div class="f"><label class="f">Tone</label>${ch('tone', TONES, b.tone)}</div>
-    <div class="f full"><label class="f">Platforms</label>${ch('platforms', PLATFORMS, b.platforms || ['Instagram'])}</div>
+    <div class="f"><label class="f">Platforms</label>${ch('platforms', PLATFORMS, b.platforms || ['Instagram'])}</div>
+    <label class="f">Posts per week<select id="b-ppw" name="ppw">${[2, 3, 4, 5, 7].map(n => `<option value="${n}" ${(b.ppw || 4) === n ? 'selected' : ''}>${n} a week${n === 4 ? ' (recommended)' : n === 7 ? ' (every day)' : ''}</option>`).join('')}</select></label>
     <label class="f">Your own themes <small>things you like to post about</small><textarea id="b-themes" name="themes">${esc(b.themes)}</textarea></label>
     <label class="f">Never post about<textarea id="b-avoid" name="avoid">${esc(b.avoid)}</textarea></label>
     <div class="full actions"><button class="btn primary" type="submit">${first ? 'Save and build my calendar' : 'Save brand'}</button></div>
@@ -566,7 +633,7 @@ function viewWelcome() {
     <div class="actions">${b ? '<button class="btn primary" type="button" data-v="calendar">Open my calendar</button><button class="btn" type="button" data-a="setup">Edit brand details</button><button class="btn" type="button" data-a="newbrand">Start a new brand</button>' : '<button class="btn primary" type="button" data-a="sample">Try a sample brand</button><button class="btn" type="button" data-a="setup">Set up my brand</button>'}</div></div>
     ${demo}</div></section>
     <div class="wrap pad"><div class="welcome"><div class="intro"><h1>${b ? 'Your brand' : 'Set up your brand'}</h1><p>${b ? 'Change anything here and save. Hookday offers to rebuild the calendar with the new details, and keeps the pages you approved.' : 'Two minutes, once. Every idea follows these details.'}</p>
-    ${b ? '' : '<ol class="steps"><li>Add your brand</li><li>Hookday writes 12 ideas with hooks and captions</li><li>Approve, edit, swap or translate, then export</li></ol>'}
+    ${b ? '' : '<ol class="steps"><li>Add your brand</li><li>Hookday plans the rest of this month, then up to 3 months ahead</li><li>Approve, edit, swap or translate, then export</li></ol>'}
     <p class="note">${b ? '' : 'No brand handy? The sample is Glow & Co, a Bengaluru skincare brand.'}</p></div>
     <div>${brandForm(b || {}, !b)}${b ? changeBrand() : ''}</div></div></div>`;
 }
@@ -600,9 +667,9 @@ function openEdit(id) {
 }
 async function exportCsv() {
   const rows = [['Date', 'Kind', 'Status', 'Platform', 'Format', 'Hook', 'Caption', 'Hashtags', 'Why now', 'Signal']];
-  st.ideas.filter(i => i.status !== 'rejected').forEach(i => rows.push([i.date, KINDS[i.kind], i.status, i.platform, i.format, i.hook, i.caption, (i.hashtags || []).join(' '), i.why, i.signal]));
+  st.ideas.filter(i => i.status !== 'rejected' && ym(i.date) === st.month).forEach(i => rows.push([i.date, KINDS[i.kind], i.status, i.platform, i.format, i.hook, i.caption, (i.hashtags || []).join(' '), i.why, i.signal]));
   const csv = '﻿' + rows.map(r => r.map(c => '"' + String(c ?? '').replace(/"/g, '""') + '"').join(',')).join('\r\n');
-  const name = 'hookday-' + st.brand.name.replace(/\W+/g, '-').toLowerCase() + '-' + iso(TODAY) + '.csv';
+  const name = 'hookday-' + st.brand.name.replace(/\W+/g, '-').toLowerCase() + '-' + st.month + '.csv';
   if (DL) { try { await DL.save({filename: name, data: csv}); toast('Saved ' + name); } catch (e) { if (e?.code !== 'cancelled' && e?.code !== 'declined') toast('Could not save the file'); } return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'})); a.download = name; a.click();
 }
@@ -611,7 +678,7 @@ async function exportCsv() {
 function readForm(f) {
   const v = n => f.querySelector(`[name="${n}"]`).value.trim();
   const many = n => [...f.querySelectorAll(`[name="${n}"]:checked`)].map(x => x.value);
-  return {name: v('name'), website: v('website'), industry: v('industry'), product: v('product'), audience: v('audience'), states: many('states'), languages: many('languages'), tone: many('tone'), platforms: many('platforms'), themes: v('themes'), avoid: v('avoid')};
+  return {name: v('name'), website: v('website'), industry: v('industry'), product: v('product'), audience: v('audience'), states: many('states'), languages: many('languages'), tone: many('tone'), platforms: many('platforms'), themes: v('themes'), avoid: v('avoid'), ppw: Number(v('ppw')) || 4};
 }
 document.addEventListener('submit', e => {
   if (e.target.id !== 'brandform') return;
@@ -621,7 +688,7 @@ document.addEventListener('submit', e => {
   const changed = st.brand && JSON.stringify({...st.brand, sample: 0}) !== JSON.stringify({...b, sample: 0});
   if (st.brand?.sample && !changed) b.sample = true;
   st.brand = b; save();
-  if (first) { st.view = 'calendar'; render(); generate(); }
+  if (first) { st.view = 'calendar'; st.month = MONTHS[0]; render(); generate(); }
   else if (changed && st.ideas.length) { st.stale = true; st.view = 'calendar'; render(); scrollTo(0, 0); toast('Brand saved'); }
   else { toast('Brand saved'); render(); }
 });
@@ -633,6 +700,8 @@ document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.v) { st.view = t.dataset.v; render(); scrollTo(0, 0); return; }
   if (t.dataset.f) { st.filter = t.dataset.f; render(); return; }
+  if (t.dataset.m) { st.month = t.dataset.m; st.filter = 'all'; render(); return; }
+  if (t.dataset.day) { const el = document.querySelector(`.pages .idea[data-date="${t.dataset.day}"]`); if (el) { el.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center'}); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } return; }
   if (t.dataset.s) { st.sigTab = t.dataset.s; render(); return; }
   if (t.dataset.sig) {
     const sig = signalsFor(st.brand, t.dataset.tab === 'occasions' ? 60 : 14);
@@ -648,7 +717,7 @@ document.addEventListener('click', e => {
   else if (a === 'goto-cal') { st.view = 'calendar'; render(); }
   else if (a === 'setup') { $('#brandform')?.scrollIntoView({behavior: 'smooth', block: 'start'}); setTimeout(() => $('#b-name')?.focus({preventScroll: true}), 400); }
   else if (a === 'sample') {
-    const go = () => { st.brand = {...SAMPLE}; st.ideas = []; st.stale = false; save(); st.view = 'calendar'; render(); scrollTo(0, 0); generate(); };
+    const go = () => { st.brand = {...SAMPLE}; st.month = MONTHS[0]; st.ideas = []; st.stale = false; save(); st.view = 'calendar'; render(); scrollTo(0, 0); generate(); };
     if (st.brand && st.ideas.length) confirmDlg('Switch to the sample brand?', `This clears the calendar for ${st.brand.name}.`, 'Switch brand', go); else go();
   }
   else if (a === 'newbrand') {
