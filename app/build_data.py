@@ -70,9 +70,11 @@ def youtube() -> dict | None:
 def main() -> None:
     fetched, trends = latest_trends()
     n = news.fetch_all()
+    catalog = json.loads((ROOT / "catalog/occasions.json").read_text())
     out = {
         "built_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "occasions": json.loads((ROOT / "catalog/occasions.json").read_text())["occasions"],
+        "occasions": catalog["occasions"],
+        "seasons": catalog.get("seasons", []),
         "industries": json.loads((ROOT / "catalog/industries.json").read_text()),
         "trends": {"fetched_at": fetched, "items": trends[:160]},
         "news": {"fetched_at": n["fetched_at"], "items": n["items"]},

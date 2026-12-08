@@ -121,6 +121,8 @@ h2{font-size:20px;letter-spacing:-.02em;margin:0 0 12px}
 .change{margin-top:40px;padding-top:24px;border-top:1px solid var(--line);max-width:900px}
 .change p{color:var(--muted);margin:0 0 14px}
 .confirm p{margin:0;color:var(--muted)}
+.optlabel{margin:0;font-size:12px;font-weight:700;color:var(--k)}
+.idea.alt{opacity:.7}
 .idea.rejected{opacity:.5}.idea.rejected .hook{text-decoration:line-through}
 .idea-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .idea-top .todaytag+.fmt,.idea-top .kchip+.fmt{margin-left:auto}
@@ -220,6 +222,8 @@ const TODAY = new Date(); TODAY.setHours(0, 0, 0, 0);
 const fmtDay = (s, opts) => parseDay(s).toLocaleDateString('en-IN', opts);
 // months: the current one (from today) plus the next three
 const ym = d => d.slice(0, 7);
+// an occasion or season fits a brand when it covers one of the brand's states (or all India) and its industry
+const fits = (o, b) => (o.regions.includes('IN') || o.regions.some(r => (b?.states || []).includes(r))) && (!o.industries || o.industries.includes('all') || o.industries.includes(b?.industry));
 const MONTHS = [0, 1, 2, 3].map(n => iso(new Date(TODAY.getFullYear(), TODAY.getMonth() + n, 1)).slice(0, 7));
 function monthRange(m) {
   const [y, mo] = m.split('-').map(Number), first = iso(new Date(y, mo - 1, 1)), last = iso(new Date(y, mo, 0));
@@ -227,11 +231,12 @@ function monthRange(m) {
   return {m, first, last, start, end: last, days: Math.round((parseDay(last) - parseDay(start)) / 864e5) + 1};
 }
 const monthName = (m, o = {month: 'long', year: 'numeric'}) => parseDay(m + '-01').toLocaleDateString('en-IN', o);
-const perMonth = (b, r) => Math.max(Math.min(3, r.days), Math.min(24, Math.round(r.days / 7 * (b.ppw || 4))));
+
 const uid = () => Math.random().toString(36).slice(2, 10);
 
 let DATA = null, AI = null, DL = null, COL = null;
 const FRESH = new Set();
+const gone = i => i.status === 'rejected' || i.status === 'alt';
 const st = {month: MONTHS[0], stale: false, brand: null, ideas: [], view: 'calendar', filter: 'all', showRejected: false, busy: null, error: '', sigTab: 'trends'};
 
 /* ---------- storage: this viewer's private db, with browser storage as backup ---------- */
@@ -272,8 +277,10 @@ function matchWords(text, words) { const t = String(text).toLowerCase(); return 
 function signalsFor(b, days = 14, from = iso(TODAY)) {
   const ind = industry(b), states = b.states || [];
   const start = from, end = iso(addDays(parseDay(from), days - 1)), fresh = start <= iso(addDays(TODAY, 7));
-  const occ = DATA.occasions.filter(o => o.date >= start && o.date <= end && (o.regions.includes('IN') || o.regions.some(r => states.includes(r))))
-    .map((o, n) => ({id: 'OCC' + n, kind: 'occasion', date: o.date, text: o.name, detail: o.note, regions: o.regions}));
+  const occ = DATA.occasions.filter(o => o.date >= start && o.date <= end && fits(o, b))
+    .map((o, n) => ({id: 'OCC' + n, kind: 'occasion', date: o.date, text: o.name, detail: (o.big ? 'BIG DAY. ' : '') + (o.note || ''), regions: o.regions, big: !!o.big}));
+  const seas = (DATA.seasons || []).filter(x => x.start <= end && x.end >= start && fits(x, b))
+    .map((x, n) => ({id: 'SEAS' + n, kind: 'occasion', text: x.name, detail: fmtDay(x.start, {day: 'numeric', month: 'short'}) + ' to ' + fmtDay(x.end, {day: 'numeric', month: 'short'}) + '. ' + (x.big ? 'BIG SEASON. ' : '') + (x.note || ''), big: !!x.big}));
   const trends = DATA.trends.items.map(t => {
     const hits = matchWords(t.term + ' ' + (t.news || ''), ind.keywords);
     const local = t.geos.filter(g => states.includes(g));
@@ -284,7 +291,7 @@ function signalsFor(b, days = 14, from = iso(TODAY)) {
     .map((n, i) => ({id: 'NEWS' + i, kind: 'industry', text: n.title, detail: n.source + (n.published ? ', ' + fmtDay(n.published.slice(0, 10), {day: 'numeric', month: 'short'}) : ''), url: n.url}));
   const yt = (DATA.youtube?.videos || []).filter(v => v.chart === 'overall' && v.rank <= 10 || ind.yt_categories.includes(v.chart))
     .slice(0, 16).map((v, i) => ({id: 'YT' + i, kind: 'trend', text: v.title, detail: 'Trending on YouTube India' + (v.chart !== 'overall' ? ' in ' + (DATA.youtube.categories[v.chart] || 'its category') : '') + ', #' + v.rank + ', ' + v.views.toLocaleString('en-IN') + ' views' + (v.is_short ? ' (Short)' : ''), url: 'https://www.youtube.com/watch?v=' + v.video_id}));
-  return fresh ? {occ, trends, news, yt, ind, fresh} : {occ, trends: [], news: [], yt: [], ind, fresh};
+  return fresh ? {occ, seas, trends, news, yt, ind, fresh} : {occ, seas, trends: [], news: [], yt: [], ind, fresh};
 }
 const sigForMonth = (b, m) => { const r = monthRange(m); return signalsFor(b, r.days, r.start); };
 
@@ -304,21 +311,44 @@ Never: ${b.avoid || 'nothing given'}; also: ${ind.care}`;
 }
 function sigLines(list) { return list.map(s => `${s.id} | ${s.date ? s.date + ' | ' : ''}${s.text}${s.detail ? ' | ' + s.detail : ''}`).join('\n'); }
 const IDEA_SHAPE = '{"date":"YYYY-MM-DD","kind":"occasion|trend|industry|brand","signal_id":"OCC3 or TR2 or NEWS1 or YT4, or BRAND for the brand\'s own themes","signal":"the signal in under 12 words","hook":"the post\'s opening line or title, under 14 words","format":"Reel|Carousel|Static post|Story|Short|LinkedIn post","platform":"one of the brand\'s platforms","caption":"a ready caption, 40 to 70 words, in the brand\'s tone, in English","hashtags":["3 to 5 tags"],"why":"one sentence: why this, why now, for this audience"}';
-// pick the posting dates in code: occasion days first, then fill the biggest gaps, so the month is evenly covered
-function planSlots(r, count, sig, taken) {
-  const free = [...Array(r.days)].map((_, n) => iso(addDays(parseDay(r.start), n))).filter(d => !taken.has(d));
-  const slots = new Set();
-  for (const o of sig.occ) if (free.includes(o.date) && slots.size < Math.ceil(count * .4)) slots.add(o.date);
-  const edge = [iso(addDays(parseDay(r.start), -2)), iso(addDays(parseDay(r.end), 2))];
-  while (slots.size < Math.min(count, free.length)) {
-    const fixed = [...slots, ...taken, ...edge].map(d => parseDay(d).getTime());
-    let best = null, gap = -1;
-    for (const d of free) { if (slots.has(d)) continue; const t = parseDay(d).getTime(), g = Math.min(...fixed.map(x => Math.abs(x - t))); if (g > gap) { gap = g; best = d; } }
-    slots.add(best);
+// pick posting days in code so every week gets the brand's posts-per-week (at least 3);
+// big days get 3 options to choose from, plus a build-up post about 6 days before
+function planSlots(r, ppw, sig, taken) {
+  ppw = Math.max(3, ppw || 4);
+  const days = [...Array(r.days)].map((_, n) => iso(addDays(parseDay(r.start), n)));
+  const weeks = {}; days.forEach(d => (weeks[monday(d)] ||= []).push(d));
+  const big = sig.occ.filter(o => o.big), out = [], picked = new Set(taken);
+  const builds = {};
+  let lastBig = '';
+  for (const o of big) {
+    const near = lastBig && (parseDay(o.date) - parseDay(lastBig)) / 864e5 <= 3; lastBig = o.date;
+    const d = iso(addDays(parseDay(o.date), -6));
+    if (!near && days.includes(d) && !big.some(x => x.date === d)) builds[d] ||= o.text;
   }
-  return [...slots].sort();
+  const edge = [iso(addDays(parseDay(r.start), -2)), iso(addDays(parseDay(r.end), 2))];
+  for (const wd of Object.values(weeks)) {
+    const want = Math.min(wd.length, Math.max(3, Math.round(ppw * wd.length / 7)));
+    const pick = new Set(wd.filter(d => taken.has(d)));
+    big.forEach(o => wd.includes(o.date) && pick.add(o.date));
+    Object.keys(builds).forEach(d => wd.includes(d) && pick.add(d));
+    sig.occ.forEach(o => wd.includes(o.date) && pick.size < want && pick.add(o.date));
+    while (pick.size < want) {
+      const fixed = [...picked, ...pick, ...edge].map(d => parseDay(d).getTime());
+      let best = null, gap = -1;
+      for (const d of wd) { if (pick.has(d)) continue; const t = parseDay(d).getTime(), g = Math.min(...fixed.map(x => Math.abs(x - t))); if (g > gap) { gap = g; best = d; } }
+      pick.add(best);
+    }
+    pick.forEach(d => picked.add(d));
+    for (const d of pick) {
+      if (taken.has(d)) continue;
+      const b = big.find(o => o.date === d), o = sig.occ.find(x => x.date === d);
+      out.push({date: d, n: b ? 3 : 1, note: b ? `${b.text}, a big day: 3 clearly different options (for example a gift guide, an offer, a fun Reel)` : builds[d] ? `build-up to ${builds[d]} (gift guide, wishlist or countdown)` : o ? o.text : ''});
+    }
+  }
+  return out.sort((a, c) => a.date.localeCompare(c.date));
 }
-function calendarPrompt(b, sig, count, r, approved = [], slots = []) {
+const slotCount = slots => slots.reduce((n, s) => n + s.n, 0);
+function calendarPrompt(b, sig, r, approved, slots) {
   const live = sig.fresh ? `Google searches trending in India now:
 ${sigLines(sig.trends) || 'none'}
 Trending on YouTube India now:
@@ -328,7 +358,7 @@ ${sigLines(sig.news) || 'none'}` : `This month is still ahead, so there are no l
   const mix = sig.fresh
     ? `- Mix: about a third occasions, a third trends (Google or YouTube), the rest industry news and the brand's own themes (kind "brand", signal_id "BRAND"). Include at least 2 industry-news ideas if any news fits.
 - Trend ideas go in the first 4 days (${r.start} to ${iso(addDays(parseDay(r.start), 3))}), while the trend is fresh. Later dates use occasions, seasonal moments and the brand's themes.`
-    : `- Mix: about 40% occasions, 30% seasonal or industry moments you know happen in India in ${monthName(r.m, {month: 'long'})} (weather, exams, weddings, sale seasons, tax or financial deadlines; only ones that fit this brand; kind "industry", signal_id "SEASON"), and 30% the brand's own themes (kind "brand", signal_id "BRAND").
+    : `- Mix: about 40% occasions and seasons, 30% other seasonal or industry moments you know happen in India in ${monthName(r.m, {month: 'long'})} (weather, exams, weddings, sale seasons, tax or financial deadlines; only ones that fit this brand; kind "industry", signal_id "SEASON"), and 30% the brand's own themes (kind "brand", signal_id "BRAND").
 - Big festivals deserve a build-up post 5 to 7 days ahead as well as one on or just before the day.`;
   return `You are a senior social media strategist in India. Plan this brand's posts for ${monthName(r.m)}, from ${r.start} to ${r.end}. Today is ${iso(TODAY)}.
 
@@ -337,10 +367,14 @@ ${brandBlock(b)}
 SIGNALS (id | date | what | detail)
 Occasions in ${monthName(r.m, {month: 'long'})}:
 ${sigLines(sig.occ) || 'none'}
+Seasons running in this window (use them on ordinary days too; BIG SEASON means people buy and gift a lot):
+${sigLines(sig.seas || []) || 'none'}
 ${live}
 ${approved.length ? `\nALREADY APPROVED for this month (keep these days free, do not repeat these topics):\n${approved.map(i => '- ' + i.date + ': ' + i.hook).join('\n')}\n` : ''}
 RULES
-- Write exactly ${slots.length || count} ideas, one for each of these dates, each date used once: ${slots.join(', ')}. Pick the best idea for each date; an occasion on that date or 1 to 3 days after it is a good fit.
+- Write exactly ${slotCount(slots)} ideas, for these dates and no others (the number says how many ideas that date gets; several ideas on one date are options to choose from, so make them clearly different):
+${slots.map(x => `  ${x.date}: ${x.n} idea${x.n > 1 ? 's' : ''}${x.note ? ' (' + x.note + ')' : ''}`).join('\n')}
+- Ordinary dates in a BIG SEASON should still lean into it (for Christmas and New Year: gifting, hampers, party looks, offers, year-end recaps).
 ${mix}
 - Use a signal only if a real follower of this brand would find the link natural. Skip politics, tragedies, crime, religion-baiting and anything in the "Never" list.
 - Occasion ideas go on the occasion's date or a planned date 1 to 3 days before it.
@@ -362,7 +396,7 @@ ${IDEA_SHAPE}`;
 }
 function normIdea(o, sig, r) {
   if (!o || typeof o !== 'object' || !o.hook) return null;
-  const all = [...sig.occ, ...sig.trends, ...sig.news, ...sig.yt];
+  const all = [...sig.occ, ...(sig.seas || []), ...sig.trends, ...sig.news, ...sig.yt];
   const src = all.find(s => s.id === o.signal_id);
   let date = /^\d{4}-\d{2}-\d{2}$/.test(o.date || '') ? o.date : iso(TODAY);
   if (date < iso(TODAY)) date = iso(TODAY);
@@ -382,8 +416,8 @@ async function generate(m = st.month) {
   st.error = ''; st.stale = false;
   const inMonth = i => ym(i.date) === m;
   const keep = st.ideas.filter(i => !inMonth(i) || i.status === 'approved');
-  const approved = keep.filter(inMonth), count = Math.max(1, perMonth(b, r) - approved.length);
-  const slots = planSlots(r, count, sig, new Set(approved.map(i => i.date))), open = [...slots];
+  const approved = keep.filter(inMonth);
+  const slots = planSlots(r, b.ppw, sig, new Set(approved.map(i => i.date))), count = slotCount(slots), open = slots.flatMap(x => Array(x.n).fill(x.date));
   // keep the model to the planned dates: an idea on an unplanned or used date moves to the nearest open one
   const place = o => { if (!open.length) return o; let k = open.indexOf(o.date); if (k < 0) { const t = parseDay(o.date).getTime(); k = open.reduce((bi, d, i) => Math.abs(parseDay(d) - t) < Math.abs(parseDay(open[bi]) - t) ? i : bi, 0); } o.date = open.splice(k, 1)[0]; return o; };
   if (!AI) { st.ideas = [...keep, ...templateIdeas(b, sig, keep, r)].sort((a, c) => a.date.localeCompare(c.date)); save(); toast(monthName(m, {month: 'long'}) + ' ready (template mode)'); render(); return; }
@@ -392,7 +426,7 @@ async function generate(m = st.month) {
   let pending = '';
   const add = line => { try { const o = normIdea(JSON.parse(line.trim().replace(/,$/, '')), sig, r); if (o) { place(o); st.ideas.push(o); st.busy.n++; st.busy.label = `Writing ${monthName(m, {month: 'long'})}… ${st.busy.n} of ${count} ideas`; render(); } } catch {} };
   try {
-    await AI(calendarPrompt(b, sig, slots.length || count, r, approved, slots), {cache: false, onText: ({delta}) => { const lines = (pending + delta).split('\n'); pending = lines.pop(); lines.forEach(l => l.trim().startsWith('{') && add(l)); }});
+    await AI(calendarPrompt(b, sig, r, approved, slots), {cache: false, onText: ({delta}) => { const lines = (pending + delta).split('\n'); pending = lines.pop(); lines.forEach(l => l.trim().startsWith('{') && add(l)); }});
     if (pending.trim().startsWith('{')) add(pending);
     if (!st.busy.n) throw {code: 'empty'};
     toast(`${st.busy.n} ideas ready for ${monthName(m, {month: 'long'})}`);
@@ -447,31 +481,29 @@ ${idea.caption}`, {modelTier: 'quick'});
 }
 
 /* ---------- template ideas when AI is unavailable ---------- */
-function templateFor(b, s, date) {
+function templateFor(b, s, date, v) {
   const what = (b.product || '').split(/[,.]/)[0].toLowerCase();
   const T = {
-    occasion: [`${s.text}: the ${b.name} way`, `Your ${s.text} checklist, from ${b.name}`],
+    occasion: [`${s.text}: the ${b.name} way`, `Your ${s.text} checklist, from ${b.name}`, `The ${s.text} gift guide, from ${b.name}`],
     trend: [`Everyone's searching "${s.text}". Here's our take.`, `"${s.text}" is trending. What it means for you.`],
     industry: [`${s.text}: what it means for you`],
     brand: s.text && s.text !== 'Behind the scenes' ? [`${s.text}: the ${b.name} guide`, `3 things to know about ${s.text.toLowerCase()}`, `${s.text}, explained in 30 seconds`] : [`How we make ${what}, step by step`],
   }[s.kind] || ['A post from ' + b.name];
-  return {id: uid(), date, kind: s.kind, signal: s.text, url: s.url || '', hook: T[Math.floor(Math.random() * T.length)], format: s.kind === 'trend' ? 'Reel' : 'Carousel', platform: (b.platforms || [])[0] || 'Instagram', caption: `${s.text} is on everyone's mind. Here's how ${b.name} sees it, and what it means for anyone who wants ${what}. Save this for later and share it with a friend.`, hashtags: ['#' + b.name.replace(/\W/g, ''), '#India'], why: s.detail || 'Timely for your audience.', status: 'suggested', ai: false, tr: {}};
+  return {id: uid(), date, kind: s.kind, signal: s.text, url: s.url || '', hook: T[v === undefined ? Math.floor(Math.random() * T.length) : v % T.length], format: s.kind === 'trend' ? 'Reel' : 'Carousel', platform: (b.platforms || [])[0] || 'Instagram', caption: `${s.text} is on everyone's mind. Here's how ${b.name} sees it, and what it means for anyone who wants ${what}. Save this for later and share it with a friend.`, hashtags: ['#' + b.name.replace(/\W/g, ''), '#India'], why: s.detail || 'Timely for your audience.', status: 'suggested', ai: false, tr: {}};
 }
 function templateIdeas(b, sig, keep, r = monthRange(MONTHS[0])) {
-  const out = [], used = new Set(keep.map(k => k.signal)), want = perMonth(b, r);
-  const inR = d => d >= r.start && d <= r.end ? d : null;
-  sig.occ.forEach(o => { const d = inR(iso(addDays(parseDay(o.date), parseDay(o.date) > TODAY ? -1 : 0))) || o.date; out.push(templateFor(b, o, d)); });
-  if (sig.fresh) {
-    [...sig.trends.filter(t => t.hits.length), ...sig.yt.filter(v => !v.detail.startsWith('Trending on YouTube India,'))].slice(0, 3).forEach((t, n) => { const d = inR(iso(addDays(TODAY, n))); if (d) out.push(templateFor(b, t, d)); });
-    sig.news.slice(0, 2).forEach((t, n) => { const d = inR(iso(addDays(TODAY, 3 + n * 4))); if (d) out.push(templateFor(b, t, d)); });
+  const slots = planSlots(r, b.ppw, sig, new Set(keep.filter(i => ym(i.date) === r.m && i.status === 'approved').map(i => i.date)));
+  const trends = sig.fresh ? [...sig.trends.filter(t => t.hits.length), ...sig.yt.filter(v => !v.detail.startsWith('Trending on YouTube India,'))].slice(0, 3) : [];
+  const news = sig.fresh ? sig.news.slice(0, 2) : [];
+  const themes = (b.themes || 'Behind the scenes').split(',').map(x => x.trim()).filter(Boolean), out = [];
+  const bigSeason = d => (sig.seas || []).find(x => x.big && (DATA.seasons || []).some(y => y.name === x.text && y.big && d >= y.start && d <= y.end));
+  let k = 0;
+  for (const sl of slots) for (let j = 0; j < sl.n; j++) {
+    const o = sig.occ.find(x => x.date === sl.date) || (sl.note.startsWith('build-up to') && sig.occ.find(x => sl.note.includes(x.text)));
+    const src = o || (sl.date <= iso(addDays(TODAY, 3)) && trends.shift()) || (sl.date <= iso(addDays(TODAY, 10)) && news.shift()) || bigSeason(sl.date) || {kind: 'brand', text: themes[k++ % themes.length]};
+    out.push(templateFor(b, src, sl.date, j + (sl.note.startsWith('build-up') ? 2 : 0)));
   }
-  const themes = (b.themes || 'Behind the scenes').split(',').map(x => x.trim()).filter(Boolean);
-  const taken = new Set([...keep, ...out].map(i => i.date)), step = Math.max(1, Math.floor(r.days / Math.max(1, want)));
-  for (let n = 0, k = 0; out.length < want && n < r.days; n += step) {
-    const d = iso(addDays(parseDay(r.start), n)); if (taken.has(d)) continue;
-    out.push(templateFor(b, {kind: 'brand', text: themes[k++ % themes.length]}, d)); taken.add(d);
-  }
-  return out.filter(o => !used.has(o.signal) || o.kind === 'brand').slice(0, Math.max(want, sig.occ.length)).sort((a, c) => a.date.localeCompare(c.date));
+  return out;
 }
 
 /* ---------- views ---------- */
@@ -483,7 +515,7 @@ const MOTIF = {
 const motif = k => `<svg class="motif" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">${MOTIF[k] || MOTIF.brand}</g></svg>`;
 // coloured band that opens each screen; h1/sub/extra are already-escaped HTML
 const stage = (color, word, h1, sub, actions = '', extra = '') => `<section class="stage pad" style="--sc:${color}"><div class="word" aria-hidden="true">${word}</div><div class="stage-in"><div><h1>${h1}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}</div>${actions ? `<div class="actions">${actions}</div>` : ''}${extra}</div></section>`;
-const occOn = d => DATA.occasions.filter(o => o.date === d && (o.regions.includes('IN') || o.regions.some(r => (st.brand.states || []).includes(r))));
+const occOn = d => DATA.occasions.filter(o => o.date === d && fits(o, st.brand));
 // tear the page off its binding: a copy of the sheet tugs, rips from the left and falls away
 function tearOff(id) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -509,6 +541,7 @@ function ideaCard(i) {
   const langs = (st.brand.languages || []).filter(l => l !== 'English');
   const tr = Object.entries(i.tr || {}).map(([l, t]) => `<p class="trans"><small>${esc(l)}</small>${esc(t)}</p>`).join('');
   const kind = KINDS[i.kind] ? i.kind : 'brand', occ = occOn(i.date);
+  const sibs = st.ideas.filter(x => x.date === i.date && x.status !== 'rejected'), opt = sibs.length > 1 && !sibs.some(x => x.status === 'approved') ? sibs.indexOf(i) + 1 : 0;
   const head = `${motif(kind)}
     <div class="idea-top"><span class="kchip">${esc(KINDS[kind])}</span>${i.date === iso(TODAY) ? '<em class="todaytag">Today</em>' : ''}<span class="fmt">${esc(i.format)}${i.platform ? ' · ' + esc(i.platform) : ''}</span></div>
     <div class="pdate"><b>${parseDay(i.date).getDate()}</b><span>${esc(fmtDay(i.date, {month: 'short'}))}<br>${esc(fmtDay(i.date, {weekday: 'short'}))}</span></div>`;
@@ -519,6 +552,7 @@ function ideaCard(i) {
     <div class="idea-top"><span class="kchip">${esc(KINDS[kind])}</span>${i.date === iso(TODAY) ? '<em class="todaytag">Today</em>' : ''}<span class="fmt">${esc(i.format)}${i.platform ? ' · ' + esc(i.platform) : ''}</span></div>
     <div class="pdate"><b>${parseDay(i.date).getDate()}</b><span>${esc(fmtDay(i.date, {month: 'short'}))}<br>${esc(fmtDay(i.date, {weekday: 'short'}))}</span></div>
     ${occ.length && i.kind !== 'occasion' ? `<p class="pocc">${esc(occ.map(o => o.name).join(', '))}</p>` : ''}
+    ${opt && i.status !== 'approved' ? `<p class="optlabel">Option ${opt} of ${sibs.length} for this day</p>` : i.status === 'alt' ? '<p class="optlabel">Other option for this day</p>' : ''}
     ${i.signal ? `<p class="signal">${i.url && /^https:\/\//.test(i.url) ? `<a href="${esc(i.url)}" target="_blank" rel="noopener" style="color:inherit">${esc(i.signal)}</a>` : esc(i.signal)}</p>` : ''}
     <p class="hook">${esc(i.hook)}</p>
     <p class="caption clamp">${esc(i.caption)}</p>
@@ -527,11 +561,11 @@ function ideaCard(i) {
     ${tr}
     ${i.translating ? `<div class="working"><span class="spin"></span>Translating to ${esc(i.translating)}…</div>` : ''}
     <div class="row-actions">
-      ${i.status === 'approved' ? '<button class="btn small" data-a="unapprove">Undo</button>' : `<button class="btn small primary" data-a="approve">Approve</button>`}
+      ${i.status === 'approved' ? '<button class="btn small" data-a="unapprove">Undo</button>' : i.status === 'alt' ? '<button class="btn small primary" data-a="approve">Use this instead</button>' : `<button class="btn small primary" data-a="approve">${opt ? 'Pick this one' : 'Approve'}</button>`}
       <button class="btn small" data-a="edit">Edit</button>
       ${i.status !== 'approved' ? `<button class="btn small" data-a="swap">Swap</button>` : ''}
       ${AI && langs.length ? `<select class="btn small" data-a="tr" aria-label="Translate caption"><option value="">Translate…</option>${langs.map(l => `<option>${esc(l)}</option>`).join('')}</select>` : ''}
-      ${i.status === 'rejected' ? '<button class="btn small" data-a="restore">Restore</button>' : (i.status !== 'approved' ? '<button class="btn small" data-a="reject">Reject</button>' : '')}
+      ${i.status === 'rejected' ? '<button class="btn small" data-a="restore">Restore</button>' : (i.status === 'suggested' ? '<button class="btn small" data-a="reject">Reject</button>' : '')}
     </div>
     ${i.ai === false ? '<span class="note">Template draft (AI was off)</span>' : ''}
     ${i.status === 'approved' ? '<span class="stamp">Approved</span>' : ''}
@@ -552,21 +586,21 @@ function viewCalendar() {
   if (!MONTHS.includes(st.month)) st.month = MONTHS[0];
   const m = st.month, r = monthRange(m), mon = monthName(m, {month: 'long'});
   const month = st.ideas.filter(i => ym(i.date) === m);
-  const list = month.filter(i => (st.filter === 'all' || i.kind === st.filter) && (st.showRejected || i.status !== 'rejected'));
-  const live = month.filter(i => i.status !== 'rejected').length, approved = month.filter(i => i.status === 'approved').length;
-  const counts = k => month.filter(i => i.kind === k && i.status !== 'rejected').length;
+  const list = month.filter(i => (st.filter === 'all' || i.kind === st.filter) && (st.showRejected || !gone(i)));
+  const live = month.filter(i => !gone(i)).length, approved = month.filter(i => i.status === 'approved').length;
+  const counts = k => month.filter(i => i.kind === k && !gone(i)).length;
   const busyHere = st.busy && st.busy.m === m;
-  const tabs = `<div class="months" role="tablist" aria-label="Months">${MONTHS.map(x => { const c = st.ideas.filter(i => ym(i.date) === x && i.status !== 'rejected').length; return `<button role="tab" aria-selected="${x === m}" class="mtab${x === m ? ' on' : ''}" data-m="${x}"><b>${esc(monthName(x, {month: 'long'}))}</b><small>${st.busy?.m === x ? 'Writing…' : c ? c + ' ideas' : 'Not planned yet'}</small></button>`; }).join('')}</div>`;
+  const tabs = `<div class="months" role="tablist" aria-label="Months">${MONTHS.map(x => { const c = st.ideas.filter(i => ym(i.date) === x && !gone(i)).length; return `<button role="tab" aria-selected="${x === m}" class="mtab${x === m ? ' on' : ''}" data-m="${x}"><b>${esc(monthName(x, {month: 'long'}))}</b><small>${st.busy?.m === x ? 'Writing…' : c ? c + ' ideas' : 'Not planned yet'}</small></button>`; }).join('')}</div>`;
   let body;
   if (!month.length && !busyHere) {
-    const occ = DATA.occasions.filter(o => o.date >= r.start && o.date <= r.end && (o.regions.includes('IN') || o.regions.some(x => (st.brand.states || []).includes(x))));
-    body = `<div class="empty"><h2>${esc(mon)} isn't planned yet</h2><p>${occ.length ? `${occ.length} occasions are coming up: ${esc(occ.slice(0, 5).map(o => o.name + ' (' + fmtDay(o.date, {day: 'numeric', month: 'short'}) + ')').join(', '))}${occ.length > 5 ? ' and more' : ''}. ` : ''}Hookday will write about ${perMonth(st.brand, r)} ideas for ${esc(st.brand.name)}, ${esc(String(st.brand.ppw || 4))} a week${m === MONTHS[0] ? ', using today\'s trends and news' : ', built around occasions, the season and your themes'}.</p><button class="btn primary" data-a="generate" ${st.busy ? 'disabled' : ''}>Plan ${esc(mon)}</button></div>`;
+    const occ = DATA.occasions.filter(o => o.date >= r.start && o.date <= r.end && fits(o, st.brand));
+    body = `<div class="empty"><h2>${esc(mon)} isn't planned yet</h2><p>${occ.length ? `${occ.length} occasions are coming up: ${esc(occ.slice(0, 5).map(o => o.name + ' (' + fmtDay(o.date, {day: 'numeric', month: 'short'}) + ')').join(', '))}${occ.length > 5 ? ' and more' : ''}. ` : ''}Hookday will plan ${planSlots(r, st.brand.ppw, sigForMonth(st.brand, m), new Set()).length} posting days for ${esc(st.brand.name)}, at least ${esc(String(Math.max(3, st.brand.ppw || 4)))} a week, with 3 options on big days${m === MONTHS[0] ? ', using today\'s trends and news' : ', built around occasions, the season and your themes'}.</p><button class="btn primary" data-a="generate" ${st.busy ? 'disabled' : ''}>Plan ${esc(mon)}</button></div>`;
   } else {
     const weeks = {};
     [...list].sort((a, b) => a.date.localeCompare(b.date)).forEach(i => (weeks[monday(i.date)] ||= []).push(i));
     const thisWk = monday(iso(TODAY)), nextWk = iso(addDays(parseDay(thisWk), 7));
-    body = monthGrid(r, month.filter(i => i.status !== 'rejected')) + `<div class="chips">${['all', 'occasion', 'trend', 'industry', 'brand'].map(k => `<button class="chip${st.filter === k ? ' on' : ''}" data-f="${k}">${k === 'all' ? 'All' : esc(KINDS[k])} ${k === 'all' ? '' : '(' + counts(k) + ')'}</button>`).join('')}
-    <button class="chip${st.showRejected ? ' on' : ''}" data-a="rejected">Show rejected</button></div>` + (Object.entries(weeks).map(([wk, items]) => {
+    body = monthGrid(r, month.filter(i => !gone(i))) + `<div class="chips">${['all', 'occasion', 'trend', 'industry', 'brand'].map(k => `<button class="chip${st.filter === k ? ' on' : ''}" data-f="${k}">${k === 'all' ? 'All' : esc(KINDS[k])} ${k === 'all' ? '' : '(' + counts(k) + ')'}</button>`).join('')}
+    <button class="chip${st.showRejected ? ' on' : ''}" data-a="rejected">Show other options and rejected</button></div>` + (Object.entries(weeks).map(([wk, items]) => {
       const end = iso(addDays(parseDay(wk), 6));
       const label = wk === thisWk ? 'This week' : wk === nextWk ? 'Next week' : 'Week of ' + fmtDay(wk, {day: 'numeric', month: 'short'});
       return `<section class="week"><h2 class="wk">${esc(label)} <small>${esc(fmtDay(wk, {day: 'numeric', month: 'short'}))} to ${esc(fmtDay(end, {day: 'numeric', month: 'short'}))} · ${items.length} post${items.length === 1 ? '' : 's'}</small></h2><div class="pages">${items.map(ideaCard).join('')}</div></section>`;
@@ -579,8 +613,8 @@ function viewCalendar() {
 }
 function viewToday() {
   const sig = signalsFor(st.brand), t = iso(TODAY), tm = iso(addDays(TODAY, 1));
-  const now = st.ideas.filter(i => (i.date === t || i.date === tm) && i.status !== 'rejected');
-  const upcoming = DATA.occasions.filter(o => o.date > t && o.date <= iso(addDays(TODAY, 30)) && (o.regions.includes('IN') || o.regions.some(r => (st.brand.states || []).includes(r)))).slice(0, 8);
+  const now = st.ideas.filter(i => (i.date === t || i.date === tm) && !gone(i));
+  const upcoming = DATA.occasions.filter(o => o.date > t && o.date <= iso(addDays(TODAY, 30)) && fits(o, st.brand)).slice(0, 8);
   const rising = [...sig.trends.filter(x => x.hits.length || x.local.length).slice(0, 5), ...sig.trends.filter(x => !x.hits.length && !x.local.length).slice(0, Math.max(0, 5 - sig.trends.filter(x => x.hits.length || x.local.length).length))];
   const sigRow = s => `<li><span class="t">${esc(s.text)}</span><span class="m">${esc(s.detail || '')}${s.hits?.length ? ' · matches “' + esc(s.hits.join('”, “')) + '”' : ''}</span><button class="btn small" data-sig="${esc(s.id)}">Make an idea</button></li>`;
   return stage('#101a3a', 'TODAY', esc(TODAY.toLocaleDateString('en-IN', {weekday: 'long', day: 'numeric', month: 'long'})), `Your morning brief for ${esc(st.brand.name)}`) + `<div class="wrap pad">
@@ -616,7 +650,7 @@ function brandForm(b, first) {
     <div class="f"><label class="f">Languages</label>${ch('languages', LANGS, b.languages || ['English'])}</div>
     <div class="f"><label class="f">Tone</label>${ch('tone', TONES, b.tone)}</div>
     <div class="f"><label class="f">Platforms</label>${ch('platforms', PLATFORMS, b.platforms || ['Instagram'])}</div>
-    <label class="f">Posts per week<select id="b-ppw" name="ppw">${[2, 3, 4, 5, 7].map(n => `<option value="${n}" ${(b.ppw || 4) === n ? 'selected' : ''}>${n} a week${n === 4 ? ' (recommended)' : n === 7 ? ' (every day)' : ''}</option>`).join('')}</select></label>
+    <label class="f">Posts per week<select id="b-ppw" name="ppw">${[3, 4, 5, 7].map(n => `<option value="${n}" ${(b.ppw || 4) === n ? 'selected' : ''}>${n} a week${n === 4 ? ' (recommended)' : n === 7 ? ' (every day)' : ''}</option>`).join('')}</select></label>
     <label class="f">Your own themes <small>things you like to post about</small><textarea id="b-themes" name="themes">${esc(b.themes)}</textarea></label>
     <label class="f">Never post about<textarea id="b-avoid" name="avoid">${esc(b.avoid)}</textarea></label>
     <div class="full actions"><button class="btn primary" type="submit">${first ? 'Save and build my calendar' : 'Save brand'}</button></div>
@@ -645,7 +679,7 @@ function viewWelcome() {
     <div class="row-actions" style="margin-top:auto"><span class="btn small primary">Approve</span><span class="btn small">Swap</span></div></div></div></div>`;
   return `<section class="stage pad" style="--sc:#ff5a1f"><div class="word" aria-hidden="true">HOOKDAY</div><div class="hero" style="max-width:1240px;margin:0 auto;position:relative;z-index:1">
     <div><h1>Every day<br>has a hook.</h1>
-    <p class="lead">${b ? `You're working on <b>${esc(b.name)}</b>${b.sample ? ' (the sample brand)' : ''}: ${st.ideas.filter(i => i.status !== 'rejected').length} ideas planned, ${st.ideas.filter(i => i.status === 'approved').length} approved. Pick up where you left off, or change the brand details below.` : "Tell Hookday about your brand once. It watches Indian festivals, Google and YouTube trends and your industry's news, and tears off a ready post for every day worth posting."}</p>
+    <p class="lead">${b ? `You're working on <b>${esc(b.name)}</b>${b.sample ? ' (the sample brand)' : ''}: ${st.ideas.filter(i => !gone(i)).length} ideas planned, ${st.ideas.filter(i => i.status === 'approved').length} approved. Pick up where you left off, or change the brand details below.` : "Tell Hookday about your brand once. It watches Indian festivals, Google and YouTube trends and your industry's news, and tears off a ready post for every day worth posting."}</p>
     <ul class="legend"><li>Occasions</li><li>Trends</li><li>Industry news</li><li>Your brand</li></ul>
     <div class="actions">${b ? '<button class="btn primary" type="button" data-v="calendar">Open my calendar</button><button class="btn" type="button" data-a="setup">Edit brand details</button><button class="btn" type="button" data-a="newbrand">Start a new brand</button>' : '<button class="btn primary" type="button" data-a="sample">Try a sample brand</button><button class="btn" type="button" data-a="setup">Set up my brand</button>'}</div></div>
     ${demo}</div></section>
@@ -684,7 +718,7 @@ function openEdit(id) {
 }
 async function exportCsv() {
   const rows = [['Date', 'Kind', 'Status', 'Platform', 'Format', 'Hook', 'Caption', 'Hashtags', 'Why now', 'Signal']];
-  st.ideas.filter(i => i.status !== 'rejected' && ym(i.date) === st.month).forEach(i => rows.push([i.date, KINDS[i.kind], i.status, i.platform, i.format, i.hook, i.caption, (i.hashtags || []).join(' '), i.why, i.signal]));
+  st.ideas.filter(i => !gone(i) && ym(i.date) === st.month).forEach(i => rows.push([i.date, KINDS[i.kind], i.status, i.platform, i.format, i.hook, i.caption, (i.hashtags || []).join(' '), i.why, i.signal]));
   const csv = '﻿' + rows.map(r => r.map(c => '"' + String(c ?? '').replace(/"/g, '""') + '"').join(',')).join('\r\n');
   const name = 'hookday-' + st.brand.name.replace(/\W+/g, '-').toLowerCase() + '-' + st.month + '.csv';
   if (DL) { try { await DL.save({filename: name, data: csv}); toast('Saved ' + name); } catch (e) { if (e?.code !== 'cancelled' && e?.code !== 'declined') toast('Could not save the file'); } return; }
@@ -695,7 +729,7 @@ async function exportCsv() {
 function readForm(f) {
   const v = n => f.querySelector(`[name="${n}"]`).value.trim();
   const many = n => [...f.querySelectorAll(`[name="${n}"]:checked`)].map(x => x.value);
-  return {name: v('name'), website: v('website'), industry: v('industry'), product: v('product'), audience: v('audience'), states: many('states'), languages: many('languages'), tone: many('tone'), platforms: many('platforms'), themes: v('themes'), avoid: v('avoid'), ppw: Number(v('ppw')) || 4};
+  return {name: v('name'), website: v('website'), industry: v('industry'), product: v('product'), audience: v('audience'), states: many('states'), languages: many('languages'), tone: many('tone'), platforms: many('platforms'), themes: v('themes'), avoid: v('avoid'), ppw: Math.max(3, Number(v('ppw')) || 4)};
 }
 document.addEventListener('submit', e => {
   if (e.target.id !== 'brandform') return;
@@ -742,8 +776,15 @@ document.addEventListener('click', e => {
     confirmDlg('Start a new brand?', `This clears ${st.brand?.name || 'the current brand'} and its calendar so you can set up another brand.`, 'Start fresh', go);
   }
   else if (idea) {
-    if (a === 'approve') { tearOff(idea.id); FRESH.add(idea.id); idea.status = 'approved'; }
-    if (a === 'unapprove' || a === 'restore') idea.status = 'suggested';
+    if (a === 'approve') {
+      tearOff(idea.id); FRESH.add(idea.id);
+      const others = st.ideas.filter(x => x.id !== idea.id && x.date === idea.date && (x.status === 'suggested' || (idea.status === 'alt' && x.status === 'approved')));
+      others.forEach(x => { x.status = 'alt'; });
+      idea.status = 'approved';
+      if (others.length) toast(`Picked. ${others.length} other option${others.length > 1 ? 's' : ''} tucked away under "Show other options"`);
+    }
+    if (a === 'unapprove') { idea.status = 'suggested'; st.ideas.forEach(x => { if (x.date === idea.date && x.status === 'alt') x.status = 'suggested'; }); }
+    if (a === 'restore') idea.status = 'suggested';
     if (a === 'reject') idea.status = 'rejected';
     if (a === 'edit') return openEdit(idea.id);
     if (a === 'swap') { if (st.busy) return; tearOff(idea.id); FRESH.add(idea.id); return swapIdea(idea.id); }

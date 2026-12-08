@@ -1,5 +1,5 @@
 {
- "source": "DoPT holiday list for 2027 (O.M. No. 12/2/2023-JCA, 16 July 2026) for festival dates; fixed-date days are standard. Moon-dependent dates can shift by a day.",
+ "source": "DoPT holiday list for 2027 (O.M. No. 12/2/2023-JCA, 16 July 2026) for festival dates; fixed-date days are standard. Moon-dependent dates can shift by a day. Additional days, seasons and big-day flags added by Hookday (lunar dates approximate).",
  "occasions": [
   {
    "date": "2026-12-10",
@@ -8,7 +8,24 @@
    "regions": [
     "IN"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "education"
+   ]
+  },
+  {
+   "date": "2026-12-15",
+   "type": "awareness",
+   "regions": [
+    "IN"
+   ],
+   "name": "International Tea Day",
+   "note": "India marks it on 15 Dec; chai content",
+   "industries": [
+    "food",
+    "travel",
+    "health"
+   ]
   },
   {
    "date": "2026-12-16",
@@ -17,7 +34,37 @@
    "regions": [
     "IN"
    ],
-   "note": "1971 war victory"
+   "note": "1971 war victory",
+   "industries": [
+    "education"
+   ]
+  },
+  {
+   "date": "2026-12-19",
+   "type": "national",
+   "regions": [
+    "IN-GA"
+   ],
+   "name": "Goa Liberation Day",
+   "note": "",
+   "industries": [
+    "all"
+   ]
+  },
+  {
+   "date": "2026-12-21",
+   "type": "awareness",
+   "regions": [
+    "IN"
+   ],
+   "name": "Shortest day of the year",
+   "note": "Winter solstice; cosy, winter-care angles",
+   "industries": [
+    "beauty",
+    "food",
+    "fashion",
+    "health"
+   ]
   },
   {
    "date": "2026-12-22",
@@ -26,7 +73,11 @@
    "regions": [
     "IN"
    ],
-   "note": "Ramanujan's birthday"
+   "note": "Ramanujan's birthday",
+   "industries": [
+    "education",
+    "electronics"
+   ]
   },
   {
    "date": "2026-12-23",
@@ -35,7 +86,24 @@
    "regions": [
     "IN"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "food",
+    "finance"
+   ]
+  },
+  {
+   "date": "2026-12-24",
+   "type": "festival",
+   "regions": [
+    "IN"
+   ],
+   "name": "Christmas Eve",
+   "note": "Last-minute gifts, parties, midnight mass",
+   "big": true,
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2026-12-24",
@@ -44,7 +112,13 @@
    "regions": [
     "IN"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "finance",
+    "electronics",
+    "realestate",
+    "auto"
+   ]
   },
   {
    "date": "2026-12-25",
@@ -53,7 +127,11 @@
    "regions": [
     "IN"
    ],
-   "note": "Peak gifting and year-end sales"
+   "note": "Peak gifting and year-end sales",
+   "big": true,
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2026-12-31",
@@ -62,7 +140,11 @@
    "regions": [
     "IN"
    ],
-   "note": "Parties, year-in-review posts"
+   "note": "Parties, year-in-review posts",
+   "big": true,
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-01-01",
@@ -71,7 +153,11 @@
    "regions": [
     "IN"
    ],
-   "note": "Resolutions, fresh starts"
+   "note": "Resolutions, fresh starts",
+   "big": true,
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-01-03",
@@ -80,7 +166,10 @@
    "regions": [
     "IN-MH"
    ],
-   "note": "Women's education"
+   "note": "Women's education",
+   "industries": [
+    "education"
+   ]
   },
   {
    "date": "2027-01-10",
@@ -89,7 +178,10 @@
    "regions": [
     "IN"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "education"
+   ]
   },
   {
    "date": "2027-01-12",
@@ -98,7 +190,13 @@
    "regions": [
     "IN"
    ],
-   "note": "Swami Vivekananda's birthday"
+   "note": "Swami Vivekananda's birthday",
+   "industries": [
+    "education",
+    "fashion",
+    "health",
+    "electronics"
+   ]
   },
   {
    "date": "2027-01-13",
@@ -110,7 +208,25 @@
     "IN-DL",
     "IN-HP"
    ],
-   "note": ""
+   "note": "",
+   "big": true,
+   "industries": [
+    "all"
+   ]
+  },
+  {
+   "date": "2027-01-14",
+   "type": "festival",
+   "regions": [
+    "IN-TN",
+    "IN-AP",
+    "IN-TG"
+   ],
+   "name": "Bhogi",
+   "note": "First day of Pongal and Sankranti",
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-01-14",
@@ -119,7 +235,36 @@
    "regions": [
     "IN"
    ],
-   "note": "Kites, til-gud; Bihu in Assam"
+   "note": "Kites, til-gud; Bihu in Assam",
+   "big": true,
+   "industries": [
+    "all"
+   ]
+  },
+  {
+   "date": "2027-01-14",
+   "type": "festival",
+   "regions": [
+    "IN-GJ"
+   ],
+   "name": "Uttarayan",
+   "note": "Kite festival in Gujarat",
+   "big": true,
+   "industries": [
+    "all"
+   ]
+  },
+  {
+   "date": "2027-01-15",
+   "name": "Army Day",
+   "type": "national",
+   "regions": [
+    "IN"
+   ],
+   "note": "",
+   "industries": [
+    "education"
+   ]
   },
   {
    "date": "2027-01-15",
@@ -129,16 +274,35 @@
     "IN-TN",
     "IN-PY"
    ],
-   "note": "Also Guru Gobind Singh's birthday"
+   "note": "Also Guru Gobind Singh's birthday",
+   "big": true,
+   "industries": [
+    "all"
+   ]
   },
   {
-   "date": "2027-01-15",
-   "name": "Army Day",
+   "date": "2027-01-16",
+   "type": "festival",
+   "regions": [
+    "IN-TN"
+   ],
+   "name": "Mattu Pongal",
+   "note": "",
+   "industries": [
+    "all"
+   ]
+  },
+  {
+   "date": "2027-01-23",
    "type": "national",
    "regions": [
     "IN"
    ],
-   "note": ""
+   "name": "Parakram Diwas",
+   "note": "Netaji Subhas Chandra Bose's birthday",
+   "industries": [
+    "education"
+   ]
   },
   {
    "date": "2027-01-24",
@@ -147,16 +311,12 @@
    "regions": [
     "IN"
    ],
-   "note": ""
-  },
-  {
-   "date": "2027-01-25",
-   "name": "National Voters' Day",
-   "type": "awareness",
-   "regions": [
-    "IN"
-   ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "education",
+    "healthcare",
+    "finance"
+   ]
   },
   {
    "date": "2027-01-25",
@@ -165,7 +325,23 @@
    "regions": [
     "IN"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "travel",
+    "food"
+   ]
+  },
+  {
+   "date": "2027-01-25",
+   "name": "National Voters' Day",
+   "type": "awareness",
+   "regions": [
+    "IN"
+   ],
+   "note": "",
+   "industries": [
+    "education"
+   ]
   },
   {
    "date": "2027-01-26",
@@ -174,7 +350,11 @@
    "regions": [
     "IN"
    ],
-   "note": "Republic Day sales weekend"
+   "note": "Republic Day sales weekend",
+   "big": true,
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-01-30",
@@ -183,7 +363,10 @@
    "regions": [
     "IN"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "education"
+   ]
   },
   {
    "date": "2027-02-01",
@@ -192,7 +375,15 @@
    "regions": [
     "IN"
    ],
-   "note": "Tax, savings, industry announcements"
+   "note": "Tax, savings, industry announcements",
+   "industries": [
+    "finance",
+    "realestate",
+    "auto",
+    "electronics",
+    "education",
+    "healthcare"
+   ]
   },
   {
    "date": "2027-02-04",
@@ -201,16 +392,71 @@
    "regions": [
     "IN"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "health",
+    "healthcare"
+   ]
   },
   {
    "date": "2027-02-07",
-   "name": "Valentine's Week begins",
+   "name": "Rose Day",
    "type": "commerce",
    "regions": [
     "IN"
    ],
-   "note": "Rose Day; gifting runs to 14 Feb"
+   "note": "Valentine's Week begins; gifting runs to 14 Feb",
+   "industries": [
+    "beauty",
+    "food",
+    "fashion",
+    "jewellery",
+    "travel",
+    "electronics"
+   ]
+  },
+  {
+   "date": "2027-02-08",
+   "type": "commerce",
+   "regions": [
+    "IN"
+   ],
+   "name": "Propose Day",
+   "note": "Valentine's Week",
+   "industries": [
+    "beauty",
+    "food",
+    "fashion",
+    "jewellery",
+    "travel"
+   ]
+  },
+  {
+   "date": "2027-02-09",
+   "type": "commerce",
+   "regions": [
+    "IN"
+   ],
+   "name": "Chocolate Day",
+   "note": "Valentine's Week",
+   "industries": [
+    "beauty",
+    "food",
+    "fashion",
+    "jewellery"
+   ]
+  },
+  {
+   "date": "2027-02-09",
+   "type": "festival",
+   "regions": [
+    "IN"
+   ],
+   "name": "Ramadan begins",
+   "note": "Approximate; depends on the moon",
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-02-09",
@@ -219,7 +465,27 @@
    "regions": [
     "IN"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "education",
+    "electronics",
+    "finance"
+   ]
+  },
+  {
+   "date": "2027-02-10",
+   "type": "commerce",
+   "regions": [
+    "IN"
+   ],
+   "name": "Teddy Day",
+   "note": "Valentine's Week",
+   "industries": [
+    "beauty",
+    "food",
+    "fashion",
+    "jewellery"
+   ]
   },
   {
    "date": "2027-02-11",
@@ -228,7 +494,56 @@
    "regions": [
     "IN"
    ],
-   "note": "Saraswati Puja; yellow outfits"
+   "note": "Saraswati Puja; yellow outfits",
+   "industries": [
+    "all"
+   ]
+  },
+  {
+   "date": "2027-02-11",
+   "type": "commerce",
+   "regions": [
+    "IN"
+   ],
+   "name": "Promise Day",
+   "note": "Valentine's Week",
+   "industries": [
+    "beauty",
+    "food",
+    "fashion",
+    "jewellery",
+    "finance"
+   ]
+  },
+  {
+   "date": "2027-02-12",
+   "type": "commerce",
+   "regions": [
+    "IN"
+   ],
+   "name": "Hug Day",
+   "note": "Valentine's Week",
+   "industries": [
+    "beauty",
+    "food",
+    "fashion",
+    "jewellery"
+   ]
+  },
+  {
+   "date": "2027-02-13",
+   "type": "commerce",
+   "regions": [
+    "IN"
+   ],
+   "name": "Kiss Day",
+   "note": "Valentine's Week",
+   "industries": [
+    "beauty",
+    "food",
+    "fashion",
+    "jewellery"
+   ]
   },
   {
    "date": "2027-02-14",
@@ -237,7 +552,11 @@
    "regions": [
     "IN"
    ],
-   "note": ""
+   "note": "",
+   "big": true,
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-02-19",
@@ -246,7 +565,10 @@
    "regions": [
     "IN-MH"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-02-21",
@@ -255,7 +577,10 @@
    "regions": [
     "IN"
    ],
-   "note": "Great for regional-language posts"
+   "note": "Great for regional-language posts",
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-02-28",
@@ -264,7 +589,12 @@
    "regions": [
     "IN"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "education",
+    "electronics",
+    "healthcare"
+   ]
   },
   {
    "date": "2027-03-06",
@@ -273,7 +603,10 @@
    "regions": [
     "IN"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-03-08",
@@ -282,7 +615,11 @@
    "regions": [
     "IN"
    ],
-   "note": "Plan 3 weeks ahead"
+   "note": "Plan 3 weeks ahead",
+   "big": true,
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-03-10",
@@ -291,7 +628,11 @@
    "regions": [
     "IN"
    ],
-   "note": "Date depends on the moon"
+   "note": "Date depends on the moon",
+   "big": true,
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-03-15",
@@ -300,7 +641,13 @@
    "regions": [
     "IN"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "finance",
+    "electronics",
+    "realestate",
+    "auto"
+   ]
   },
   {
    "date": "2027-03-20",
@@ -309,7 +656,23 @@
    "regions": [
     "IN"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "education"
+   ]
+  },
+  {
+   "date": "2027-03-21",
+   "type": "festival",
+   "regions": [
+    "IN-MH",
+    "IN-GJ"
+   ],
+   "name": "Jamshedi Navroz",
+   "note": "Parsi New Year",
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-03-22",
@@ -318,7 +681,10 @@
    "regions": [
     "IN"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-03-22",
@@ -327,7 +693,13 @@
    "regions": [
     "IN"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "food",
+    "health",
+    "realestate",
+    "education"
+   ]
   },
   {
    "date": "2027-03-23",
@@ -336,7 +708,11 @@
    "regions": [
     "IN"
    ],
-   "note": "Colours, sweets, skincare after Holi"
+   "note": "Colours, sweets, skincare after Holi",
+   "big": true,
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-03-26",
@@ -345,7 +721,10 @@
    "regions": [
     "IN"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-03-28",
@@ -354,7 +733,10 @@
    "regions": [
     "IN"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-03-31",
@@ -363,7 +745,13 @@
    "regions": [
     "IN"
    ],
-   "note": "Tax-saving deadline, year-end offers"
+   "note": "Tax-saving deadline, year-end offers",
+   "industries": [
+    "finance",
+    "realestate",
+    "auto",
+    "electronics"
+   ]
   },
   {
    "date": "2027-04-07",
@@ -375,7 +763,11 @@
     "IN-AP",
     "IN-TG"
    ],
-   "note": "New year in Maharashtra, Karnataka, Andhra, Telangana"
+   "note": "New year in Maharashtra, Karnataka, Andhra, Telangana",
+   "industries": [
+    "all"
+   ],
+   "big": true
   },
   {
    "date": "2027-04-07",
@@ -384,7 +776,13 @@
    "regions": [
     "IN"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "health",
+    "healthcare",
+    "food",
+    "beauty"
+   ]
   },
   {
    "date": "2027-04-14",
@@ -393,7 +791,10 @@
    "regions": [
     "IN"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-04-14",
@@ -405,7 +806,11 @@
     "IN-KL",
     "IN-HR"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "all"
+   ],
+   "big": true
   },
   {
    "date": "2027-04-15",
@@ -416,7 +821,11 @@
     "IN-AS",
     "IN-TR"
    ],
-   "note": "Bengali and Assamese new year"
+   "note": "Bengali and Assamese new year",
+   "industries": [
+    "all"
+   ],
+   "big": true
   },
   {
    "date": "2027-04-15",
@@ -425,7 +834,10 @@
    "regions": [
     "IN"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-04-19",
@@ -434,7 +846,10 @@
    "regions": [
     "IN"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-04-22",
@@ -443,7 +858,10 @@
    "regions": [
     "IN"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-05-01",
@@ -452,7 +870,10 @@
    "regions": [
     "IN"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-05-09",
@@ -461,7 +882,11 @@
    "regions": [
     "IN"
    ],
-   "note": "Second Sunday of May"
+   "note": "Second Sunday of May",
+   "big": true,
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-05-09",
@@ -470,7 +895,10 @@
    "regions": [
     "IN-WB"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-05-17",
@@ -479,7 +907,11 @@
    "regions": [
     "IN"
    ],
-   "note": "Date depends on the moon"
+   "note": "Date depends on the moon",
+   "industries": [
+    "all"
+   ],
+   "big": true
   },
   {
    "date": "2027-05-20",
@@ -488,7 +920,10 @@
    "regions": [
     "IN"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-06-05",
@@ -497,7 +932,10 @@
    "regions": [
     "IN"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-06-16",
@@ -506,7 +944,10 @@
    "regions": [
     "IN"
    ],
-   "note": "Date depends on the moon"
+   "note": "Date depends on the moon",
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-06-20",
@@ -515,7 +956,11 @@
    "regions": [
     "IN"
    ],
-   "note": "Third Sunday of June"
+   "note": "Third Sunday of June",
+   "big": true,
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-06-21",
@@ -524,7 +969,16 @@
    "regions": [
     "IN"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "health",
+    "healthcare",
+    "fashion",
+    "food",
+    "beauty",
+    "travel",
+    "education"
+   ]
   },
   {
    "date": "2027-07-01",
@@ -533,7 +987,13 @@
    "regions": [
     "IN"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "healthcare",
+    "health",
+    "finance",
+    "education"
+   ]
   },
   {
    "date": "2027-07-05",
@@ -542,7 +1002,10 @@
    "regions": [
     "IN-OR"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-08-01",
@@ -551,7 +1014,11 @@
    "regions": [
     "IN"
    ],
-   "note": "First Sunday of August"
+   "note": "First Sunday of August",
+   "big": true,
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-08-15",
@@ -560,7 +1027,11 @@
    "regions": [
     "IN"
    ],
-   "note": "Freedom sales"
+   "note": "Freedom sales",
+   "big": true,
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-08-17",
@@ -569,7 +1040,11 @@
    "regions": [
     "IN"
    ],
-   "note": "Gifting for siblings"
+   "note": "Gifting for siblings",
+   "big": true,
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-08-25",
@@ -578,7 +1053,11 @@
    "regions": [
     "IN"
    ],
-   "note": ""
+   "note": "",
+   "big": true,
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-08-29",
@@ -587,7 +1066,13 @@
    "regions": [
     "IN"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "health",
+    "fashion",
+    "education",
+    "food"
+   ]
   },
   {
    "date": "2027-09-04",
@@ -600,7 +1085,11 @@
     "IN-TG",
     "IN-AP"
    ],
-   "note": ""
+   "note": "",
+   "big": true,
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-09-05",
@@ -609,7 +1098,15 @@
    "regions": [
     "IN"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "education",
+    "food",
+    "jewellery",
+    "fashion",
+    "beauty",
+    "electronics"
+   ]
   },
   {
    "date": "2027-09-12",
@@ -618,7 +1115,11 @@
    "regions": [
     "IN-KL"
    ],
-   "note": ""
+   "note": "",
+   "big": true,
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-09-14",
@@ -627,7 +1128,10 @@
    "regions": [
     "IN"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "education"
+   ]
   },
   {
    "date": "2027-09-15",
@@ -636,7 +1140,13 @@
    "regions": [
     "IN"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "education",
+    "electronics",
+    "auto",
+    "realestate"
+   ]
   },
   {
    "date": "2027-10-02",
@@ -645,7 +1155,10 @@
    "regions": [
     "IN"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-10-07",
@@ -657,7 +1170,11 @@
     "IN-OR",
     "IN-TR"
    ],
-   "note": "Durga Puja"
+   "note": "Durga Puja",
+   "industries": [
+    "all"
+   ],
+   "big": true
   },
   {
    "date": "2027-10-09",
@@ -666,7 +1183,11 @@
    "regions": [
     "IN"
    ],
-   "note": ""
+   "note": "",
+   "big": true,
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-10-18",
@@ -679,7 +1200,11 @@
     "IN-RJ",
     "IN-UP"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "all"
+   ],
+   "big": true
   },
   {
    "date": "2027-10-28",
@@ -691,7 +1216,10 @@
     "IN-AP",
     "IN-TG"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-10-29",
@@ -700,7 +1228,11 @@
    "regions": [
     "IN"
    ],
-   "note": "Biggest shopping season of the year"
+   "note": "Biggest shopping season of the year",
+   "big": true,
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-10-30",
@@ -709,7 +1241,10 @@
    "regions": [
     "IN"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-10-31",
@@ -718,7 +1253,11 @@
    "regions": [
     "IN"
    ],
-   "note": ""
+   "note": "",
+   "big": true,
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-11-04",
@@ -729,7 +1268,11 @@
     "IN-JH",
     "IN-UP"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "all"
+   ],
+   "big": true
   },
   {
    "date": "2027-11-14",
@@ -738,7 +1281,10 @@
    "regions": [
     "IN"
    ],
-   "note": ""
+   "note": "",
+   "industries": [
+    "all"
+   ]
   },
   {
    "date": "2027-12-25",
@@ -747,7 +1293,216 @@
    "regions": [
     "IN"
    ],
-   "note": ""
+   "note": "",
+   "big": true,
+   "industries": [
+    "all"
+   ]
+  }
+ ],
+ "seasons": [
+  {
+   "start": "2026-12-01",
+   "end": "2026-12-14",
+   "name": "Wedding season",
+   "regions": [
+    "IN"
+   ],
+   "note": "Shaadi outfits, gifting, guest looks; exact dates vary by community",
+   "industries": [
+    "beauty",
+    "fashion",
+    "jewellery",
+    "food",
+    "travel",
+    "electronics",
+    "finance"
+   ]
+  },
+  {
+   "start": "2026-12-01",
+   "end": "2027-02-15",
+   "name": "Winter",
+   "regions": [
+    "IN"
+   ],
+   "note": "Winter care, comfort food, travel, fog and cold in the north",
+   "industries": [
+    "all"
+   ]
+  },
+  {
+   "start": "2026-12-15",
+   "end": "2026-12-31",
+   "name": "Christmas and New Year gifting",
+   "regions": [
+    "IN"
+   ],
+   "note": "Gift guides, hampers, Secret Santa, party looks, year-end offers",
+   "big": true,
+   "industries": [
+    "all"
+   ]
+  },
+  {
+   "start": "2026-12-20",
+   "end": "2027-01-05",
+   "name": "Year-end sales and holidays",
+   "regions": [
+    "IN"
+   ],
+   "note": "Year-end sales, holiday travel, year-in-review",
+   "industries": [
+    "all"
+   ]
+  },
+  {
+   "start": "2027-01-01",
+   "end": "2027-01-31",
+   "name": "End-of-season sales",
+   "regions": [
+    "IN"
+   ],
+   "note": "Winter clearance, January resolutions",
+   "industries": [
+    "fashion",
+    "beauty",
+    "electronics",
+    "jewellery",
+    "travel",
+    "auto"
+   ]
+  },
+  {
+   "start": "2027-01-16",
+   "end": "2027-03-05",
+   "name": "Wedding season",
+   "regions": [
+    "IN"
+   ],
+   "note": "Resumes after Makar Sankranti; exact dates vary by community",
+   "industries": [
+    "beauty",
+    "fashion",
+    "jewellery",
+    "food",
+    "travel",
+    "electronics",
+    "finance"
+   ]
+  },
+  {
+   "start": "2027-01-17",
+   "end": "2027-01-26",
+   "name": "Republic Day sales",
+   "regions": [
+    "IN"
+   ],
+   "note": "Big online sales around 26 Jan",
+   "big": true,
+   "industries": [
+    "fashion",
+    "beauty",
+    "electronics",
+    "jewellery",
+    "travel",
+    "auto",
+    "food",
+    "realestate"
+   ]
+  },
+  {
+   "start": "2027-01-01",
+   "end": "2027-03-31",
+   "name": "Tax-saving season",
+   "regions": [
+    "IN"
+   ],
+   "note": "80C investments and insurance before 31 March",
+   "industries": [
+    "finance",
+    "realestate",
+    "healthcare"
+   ]
+  },
+  {
+   "start": "2027-02-07",
+   "end": "2027-02-14",
+   "name": "Valentine's Week",
+   "regions": [
+    "IN"
+   ],
+   "note": "A themed day every day; peak gifting",
+   "big": true,
+   "industries": [
+    "beauty",
+    "food",
+    "fashion",
+    "jewellery",
+    "travel",
+    "electronics"
+   ]
+  },
+  {
+   "start": "2027-02-09",
+   "end": "2027-03-09",
+   "name": "Ramadan",
+   "regions": [
+    "IN"
+   ],
+   "note": "Approximate; iftar, family, Eid shopping in the last week",
+   "industries": [
+    "food",
+    "fashion",
+    "beauty",
+    "jewellery",
+    "travel"
+   ]
+  },
+  {
+   "start": "2027-02-15",
+   "end": "2027-03-31",
+   "name": "Board exam season",
+   "regions": [
+    "IN"
+   ],
+   "note": "Exam stress, study tips, parents",
+   "industries": [
+    "education",
+    "health",
+    "food",
+    "electronics",
+    "healthcare"
+   ]
+  },
+  {
+   "start": "2027-03-14",
+   "end": "2027-03-23",
+   "name": "Holi shopping",
+   "regions": [
+    "IN"
+   ],
+   "note": "Colours, sweets, white outfits, skin and hair protection",
+   "big": true,
+   "industries": [
+    "beauty",
+    "food",
+    "fashion",
+    "travel",
+    "health"
+   ]
+  },
+  {
+   "start": "2027-03-15",
+   "end": "2027-04-30",
+   "name": "Summer begins",
+   "regions": [
+    "IN"
+   ],
+   "note": "Sun care, hydration, summer menus, holiday plans",
+   "industries": [
+    "all"
+   ]
   }
  ]
 }
