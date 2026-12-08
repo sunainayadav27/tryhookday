@@ -37,6 +37,16 @@ INDUSTRIES = {
     "electronics": '(smartphone launch OR gadgets OR MeitY) India when:7d',
     "auto": '(SIAM OR "car launch" OR "EV policy" OR "two-wheeler") India when:7d',
     "healthcare": '(hospital OR NMC OR "health insurance" OR clinic) India when:7d',
+    "kids": '(parenting OR "baby products" OR "kids wear" OR "toy industry" OR stroller OR "baby care") India -sex -adult when:7d',
+    "luggage": '(luggage OR suitcase OR "travel gear" OR "travel bags" OR "travel season") India when:7d',
+    "home": '("home decor" OR furniture OR "interior design") India when:7d',
+    "appliances": '("air conditioner" OR refrigerator OR "home appliances" OR "consumer durables") India when:7d',
+    "pets": '("pet care" OR "pet food" OR "pet adoption") India when:7d',
+    "sports": '(cricket OR "sports goods" OR fitness OR marathon) India when:7d',
+    "gifts": '(gifting OR stationery OR "book fair" OR publishing) India when:7d',
+    "grocery": '(FMCG OR "quick commerce" OR grocery OR Blinkit OR Zepto) India when:7d',
+    "software": '(SaaS OR startup OR "AI tools" OR MSME) India when:7d',
+    "events": '(wedding OR "wedding season" OR "event management") India when:7d',
 }
 
 

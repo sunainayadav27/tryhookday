@@ -121,6 +121,12 @@ h2{font-size:20px;letter-spacing:-.02em;margin:0 0 12px}
 .change{margin-top:40px;padding-top:24px;border-top:1px solid var(--line);max-width:900px}
 .change p{color:var(--muted);margin:0 0 14px}
 .confirm p{margin:0;color:var(--muted)}
+details.voice{border:1px solid var(--line);border-radius:14px;padding:0 16px;background:var(--soft)}
+details.voice summary{cursor:pointer;padding:14px 0;font-weight:700}
+details.voice summary small{font-weight:500;color:var(--muted);margin-left:6px}
+.voice-in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;padding:2px 0 18px}
+.voice-in .full{grid-column:1/-1}
+@media (max-width:600px){.voice-in{grid-template-columns:1fr}}
 .optlabel{margin:0;font-size:12px;font-weight:700;color:var(--k)}
 .idea.alt{opacity:.7}
 .idea.rejected{opacity:.5}.idea.rejected .hook{text-decoration:line-through}
@@ -208,9 +214,11 @@ dialog form{padding:22px;display:grid;gap:14px}
 const KINDS = {occasion: 'Occasion', trend: 'Trending', industry: 'Industry news', brand: 'Your brand'};
 const STATES = {"IN-AP":"Andhra Pradesh","IN-AS":"Assam","IN-BR":"Bihar","IN-CT":"Chhattisgarh","IN-DL":"Delhi","IN-GA":"Goa","IN-GJ":"Gujarat","IN-HR":"Haryana","IN-HP":"Himachal Pradesh","IN-JK":"Jammu and Kashmir","IN-JH":"Jharkhand","IN-KA":"Karnataka","IN-KL":"Kerala","IN-MP":"Madhya Pradesh","IN-MH":"Maharashtra","IN-OR":"Odisha","IN-PB":"Punjab","IN-RJ":"Rajasthan","IN-TN":"Tamil Nadu","IN-TG":"Telangana","IN-UP":"Uttar Pradesh","IN-UT":"Uttarakhand","IN-WB":"West Bengal"};
 const LANGS = ['English','Hindi','Tamil','Telugu','Kannada','Malayalam','Marathi','Bengali','Gujarati','Punjabi'];
-const TONES = ['Friendly','Expert','Witty','Premium','Warm','Bold','Calm'];
+const TONES = ['Friendly','Expert','Witty','Premium','Warm','Bold','Calm','Playful','Inspiring','Caring'];
+const STYLES = ['Let Hookday decide', 'Plain English', 'English with a little Hindi (light Hinglish)', 'Mostly Hinglish', 'Formal English'];
+const EMOJI = ['Let Hookday decide', 'No emojis', 'A few emojis', 'Lots of emojis'];
 const PLATFORMS = ['Instagram','YouTube Shorts','LinkedIn','Facebook','X','WhatsApp Status'];
-const SAMPLE = {name:'Glow & Co', website:'glowandco.in', industry:'beauty', product:'Sunscreens, serums and moisturisers made for Indian skin and weather', audience:'Women and men aged 20 to 35 in big cities who care about skincare but have little time', states:['IN-KA','IN-MH','IN-DL','IN-TN'], languages:['English','Hindi','Kannada','Tamil'], tone:['Friendly','Expert','Witty'], platforms:['Instagram','YouTube Shorts'], ppw:4, themes:'Ingredient explainers, routines for Indian weather, customer reviews', avoid:'Fairness or whitening claims, naming competitors, medical promises', sample:true};
+const SAMPLE = {name:'Glow & Co', website:'glowandco.in', industry:'beauty', product:'Sunscreens, serums and moisturisers made for Indian skin and weather', audience:'Women and men aged 20 to 35 in big cities who care about skincare but have little time', states:['IN-KA','IN-MH','IN-DL','IN-TN'], languages:['English','Hindi','Kannada','Tamil'], tone:['Friendly','Expert','Witty'], platforms:['Instagram','YouTube Shorts'], ppw:4, voice:'Like a smart older sister who studied skincare: warm, a little cheeky, never preachy. Explains ingredients simply and never shames anyone for their skin.', style:'English with a little Hindi (light Hinglish)', emoji:'A few emojis', words:'skin-first, glow, no filter needed', themes:'Ingredient explainers, routines for Indian weather, customer reviews', avoid:'Fairness or whitening claims, naming competitors, medical promises', sample:true};
 
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -273,16 +281,23 @@ function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = fal
 
 /* ---------- signals relevant to a brand ---------- */
 function industry(b) { return DATA.industries.find(i => i.id === b.industry) || DATA.industries[0]; }
-function matchWords(text, words) { const t = String(text).toLowerCase(); return words.filter(w => t.includes(w)); }
+function matchWords(text, words) { const t = String(text).toLowerCase(); return [...new Set(words)].filter(w => new RegExp('(^|[^a-z])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^a-z])').test(t)); }
+const STOP = new Set('and the for with from that this your our made make sell sells selling products product brand brands india indian online store shop more best other into they them their'.split(' '));
+// the industry's keywords plus words from the brand's own category and product description
+function brandWords(b) {
+  const own = String((b.category || '') + ' ' + (b.product || '')).toLowerCase().match(/[a-z][a-z-]{3,}/g) || [];
+  return [...industry(b).keywords, ...own.filter(w => !STOP.has(w)).map(w => w.length > 4 ? w.replace(/s$/, '') : w)].filter(w => w.length > 1);
+}
+const indName = b => b.industry === 'other' ? (b.category || 'their category') : industry(b).name + (b.category ? ' (' + b.category + ')' : '');
 function signalsFor(b, days = 14, from = iso(TODAY)) {
-  const ind = industry(b), states = b.states || [];
+  const ind = industry(b), states = b.states || [], kw = brandWords(b);
   const start = from, end = iso(addDays(parseDay(from), days - 1)), fresh = start <= iso(addDays(TODAY, 7));
   const occ = DATA.occasions.filter(o => o.date >= start && o.date <= end && fits(o, b))
     .map((o, n) => ({id: 'OCC' + n, kind: 'occasion', date: o.date, text: o.name, detail: (o.big ? 'BIG DAY. ' : '') + (o.note || ''), regions: o.regions, big: !!o.big}));
   const seas = (DATA.seasons || []).filter(x => x.start <= end && x.end >= start && fits(x, b))
     .map((x, n) => ({id: 'SEAS' + n, kind: 'occasion', text: x.name, detail: fmtDay(x.start, {day: 'numeric', month: 'short'}) + ' to ' + fmtDay(x.end, {day: 'numeric', month: 'short'}) + '. ' + (x.big ? 'BIG SEASON. ' : '') + (x.note || ''), big: !!x.big}));
   const trends = DATA.trends.items.map(t => {
-    const hits = matchWords(t.term + ' ' + (t.news || ''), ind.keywords);
+    const hits = matchWords(t.term + ' ' + (t.news || ''), kw);
     const local = t.geos.filter(g => states.includes(g));
     return {t, hits, local, score: hits.length * 3 + local.length * 2 + (t.geos.includes('IN') ? 2 : 0) + Math.min(t.geos.length, 10) / 5};
   }).sort((a, b) => b.score - a.score).slice(0, 25)
@@ -299,18 +314,30 @@ const sigForMonth = (b, m) => { const r = monthRange(m); return signalsFor(b, r.
 function brandBlock(b) {
   const ind = industry(b);
   return `Brand: ${b.name}${b.website ? ' (' + b.website + ')' : ''}
-Industry: ${ind.name}
+Industry: ${indName(b)}
 What they sell: ${b.product}
 Audience: ${b.audience}
 Where: ${(b.states || []).map(s => STATES[s] || s).join(', ') || 'All India'}
 Languages: ${(b.languages || []).join(', ')}
-Tone: ${(b.tone || []).join(', ')}
 Platforms: ${(b.platforms || []).join(', ')}
 Their own themes: ${b.themes || 'none given'}
-Never: ${b.avoid || 'nothing given'}; also: ${ind.care}`;
+Never: ${b.avoid || 'nothing given'}; also: ${ind.care}${voiceBlock(b)}`;
+}
+// optional voice details; only what the brand filled in goes into the prompt
+function voiceBlock(b) {
+  const pick = x => x && !x.startsWith('Let Hookday') ? x : '';
+  const lines = [
+    (b.tone || []).length && `Tone: ${b.tone.join(', ')}`,
+    b.voice && `Voice and personality: ${b.voice}`,
+    pick(b.style) && `Language style: ${b.style}`,
+    pick(b.emoji) && `Emojis: ${b.emoji}`,
+    b.words && `Words and phrases they like: ${b.words}`,
+    b.example && `A caption in their voice (copy the style, rhythm and attitude, never the words):\n<example>\n${b.example.slice(0, 900)}\n</example>`,
+  ].filter(Boolean);
+  return lines.length ? `\n\nBRAND VOICE (write every hook and caption in this voice)\n${lines.join('\n')}` : `\n\nBRAND VOICE: not given. Use a clear, friendly voice that suits ${indName(b).toLowerCase()} in India.`;
 }
 function sigLines(list) { return list.map(s => `${s.id} | ${s.date ? s.date + ' | ' : ''}${s.text}${s.detail ? ' | ' + s.detail : ''}`).join('\n'); }
-const IDEA_SHAPE = '{"date":"YYYY-MM-DD","kind":"occasion|trend|industry|brand","signal_id":"OCC3 or TR2 or NEWS1 or YT4, or BRAND for the brand\'s own themes","signal":"the signal in under 12 words","hook":"the post\'s opening line or title, under 14 words","format":"Reel|Carousel|Static post|Story|Short|LinkedIn post","platform":"one of the brand\'s platforms","caption":"a ready caption, 40 to 70 words, in the brand\'s tone, in English","hashtags":["3 to 5 tags"],"why":"one sentence: why this, why now, for this audience"}';
+const IDEA_SHAPE = '{"date":"YYYY-MM-DD","kind":"occasion|trend|industry|brand","signal_id":"OCC3 or TR2 or NEWS1 or YT4, or BRAND for the brand\'s own themes","signal":"the signal in under 12 words","hook":"the post\'s opening line or title, under 14 words","format":"Reel|Carousel|Static post|Story|Short|LinkedIn post","platform":"one of the brand\'s platforms","caption":"a ready caption, 40 to 70 words, in the brand\'s voice, in English (or Hinglish if their language style says so)","hashtags":["3 to 5 tags"],"why":"one sentence: why this, why now, for this audience"}';
 // pick posting days in code so every week gets the brand's posts-per-week (at least 3);
 // big days get 3 options to choose from, plus a build-up post about 6 days before
 function planSlots(r, ppw, sig, taken) {
@@ -472,7 +499,7 @@ async function translate(id, lang) {
   const idea = st.ideas.find(i => i.id === id); if (!idea || !AI) return;
   idea.translating = lang; render();
   try {
-    const {text} = await AI(`Translate this Instagram caption into natural, everyday ${lang} (as a ${lang}-speaking social media manager would write it, in ${lang} script; keep brand names, hashtags and emojis as they are). Reply with only the caption.
+    const {text} = await AI(`Translate this Instagram caption into natural, everyday ${lang} (as a ${lang}-speaking social media manager would write it, in ${lang} script; keep brand names, hashtags and emojis as they are). Keep the brand's personality${st.brand.voice ? ': ' + st.brand.voice : ''}. Reply with only the caption.
 
 ${idea.caption}`, {modelTier: 'quick'});
     idea.tr = {...(idea.tr || {}), [lang]: text.trim()};
@@ -644,15 +671,26 @@ function brandForm(b, first) {
     <label class="f">Brand name<input type="text" id="b-name" name="name" required value="${esc(b.name)}" placeholder="e.g. Glow & Co"></label>
     <label class="f">Website <small>optional</small><input type="text" id="b-web" name="website" value="${esc(b.website)}" placeholder="yourbrand.in"></label>
     <label class="f">Industry<select id="b-ind" name="industry">${DATA.industries.map(i => `<option value="${esc(i.id)}" ${b.industry === i.id ? 'selected' : ''}>${esc(i.name)}</option>`).join('')}</select></label>
-    <label class="f">What you sell<input type="text" id="b-prod" name="product" required value="${esc(b.product)}" placeholder="e.g. Sunscreens and serums for Indian skin"></label>
+    <label class="f">Your category in a few words <small>optional; needed if you picked Something else</small><input type="text" id="b-cat" name="category" value="${esc(b.category)}" placeholder="e.g. Strollers and baby gear, or hard-shell luggage"></label>
+    <label class="f full">What you sell<input type="text" id="b-prod" name="product" required value="${esc(b.product)}" placeholder="e.g. Sunscreens and serums for Indian skin"></label>
     <label class="f full">Who you're talking to<input type="text" id="b-aud" name="audience" value="${esc(b.audience)}" placeholder="e.g. Women and men 20 to 35 in big cities"></label>
     <div class="f full"><label class="f">States you sell in <small>none ticked means all of India</small></label>${ch('states', Object.keys(STATES), b.states, STATES)}</div>
     <div class="f"><label class="f">Languages</label>${ch('languages', LANGS, b.languages || ['English'])}</div>
-    <div class="f"><label class="f">Tone</label>${ch('tone', TONES, b.tone)}</div>
     <div class="f"><label class="f">Platforms</label>${ch('platforms', PLATFORMS, b.platforms || ['Instagram'])}</div>
     <label class="f">Posts per week<select id="b-ppw" name="ppw">${[3, 4, 5, 7].map(n => `<option value="${n}" ${(b.ppw || 4) === n ? 'selected' : ''}>${n} a week${n === 4 ? ' (recommended)' : n === 7 ? ' (every day)' : ''}</option>`).join('')}</select></label>
     <label class="f">Your own themes <small>things you like to post about</small><textarea id="b-themes" name="themes">${esc(b.themes)}</textarea></label>
     <label class="f">Never post about<textarea id="b-avoid" name="avoid">${esc(b.avoid)}</textarea></label>
+    <details class="voice full" ${b.voice || b.example || b.words || (b.tone || []).length ? 'open' : ''}>
+      <summary>Brand voice and personality <small>optional · makes every post sound like you</small></summary>
+      <div class="voice-in">
+        <div class="f full"><label class="f">Tone <small>pick any that fit</small></label>${ch('tone', TONES, b.tone)}</div>
+        <label class="f full">If your brand were a person, how would it talk?<textarea id="b-voice" name="voice" placeholder="e.g. Like a smart older sister who studied skincare: warm, a little cheeky, never preachy. Explains science simply and never shames anyone's skin.">${esc(b.voice)}</textarea></label>
+        <label class="f">Language style<select id="b-style" name="style">${STYLES.map(o => `<option ${b.style === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>
+        <label class="f">Emojis<select id="b-emoji" name="emoji">${EMOJI.map(o => `<option ${b.emoji === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>
+        <label class="f full">Words and phrases you like to use <small>optional</small><input type="text" id="b-words" name="words" value="${esc(b.words)}" placeholder="e.g. glow-up, skin-first, no filter needed"></label>
+        <label class="f full">A caption that sounds like you <small>optional; paste one of your best posts</small><textarea id="b-example" name="example" placeholder="Paste a past caption. Hookday copies the style, not the words.">${esc(b.example)}</textarea></label>
+      </div>
+    </details>
     <div class="full actions"><button class="btn primary" type="submit">${first ? 'Save and build my calendar' : 'Save brand'}</button></div>
     ${b.website ? '<p class="note full">Coming next: Hookday reads your website and fills this in for you.</p>' : ''}
   </form>`;
@@ -729,13 +767,14 @@ async function exportCsv() {
 function readForm(f) {
   const v = n => f.querySelector(`[name="${n}"]`).value.trim();
   const many = n => [...f.querySelectorAll(`[name="${n}"]:checked`)].map(x => x.value);
-  return {name: v('name'), website: v('website'), industry: v('industry'), product: v('product'), audience: v('audience'), states: many('states'), languages: many('languages'), tone: many('tone'), platforms: many('platforms'), themes: v('themes'), avoid: v('avoid'), ppw: Math.max(3, Number(v('ppw')) || 4)};
+  return {name: v('name'), website: v('website'), industry: v('industry'), category: v('category'), product: v('product'), audience: v('audience'), states: many('states'), languages: many('languages'), tone: many('tone'), platforms: many('platforms'), themes: v('themes'), avoid: v('avoid'), voice: v('voice'), style: v('style'), emoji: v('emoji'), words: v('words'), example: v('example'), ppw: Math.max(3, Number(v('ppw')) || 4)};
 }
 document.addEventListener('submit', e => {
   if (e.target.id !== 'brandform') return;
   e.preventDefault();
   const first = !st.brand, b = readForm(e.target);
   if (!b.name || !b.product) { toast('Add a brand name and what you sell'); return; }
+  if (b.industry === 'other' && !b.category) { toast('Describe your category in a few words'); $('#b-cat')?.focus(); return; }
   const changed = st.brand && JSON.stringify({...st.brand, sample: 0}) !== JSON.stringify({...b, sample: 0});
   if (st.brand?.sample && !changed) b.sample = true;
   st.brand = b; save();

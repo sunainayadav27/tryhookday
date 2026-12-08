@@ -259,5 +259,248 @@
    "25"
   ],
   "care": "NMC advertising rules; patient privacy"
+ },
+ {
+  "id": "kids",
+  "name": "Baby, kids and parenting",
+  "keywords": [
+   "baby",
+   "kids",
+   "child",
+   "children",
+   "toddler",
+   "parenting",
+   "stroller",
+   "diaper",
+   "toys",
+   "school",
+   "newborn",
+   "mom",
+   "winter"
+  ],
+  "yt_categories": [
+   "26",
+   "27",
+   "1",
+   "22"
+  ],
+  "care": "Child safety first: never show unsafe use; no claims about growth, health or development without proof; get consent for any child's photo"
+ },
+ {
+  "id": "luggage",
+  "name": "Luggage, bags and travel gear",
+  "keywords": [
+   "luggage",
+   "travel",
+   "trolley",
+   "backpack",
+   "bag",
+   "airport",
+   "trip",
+   "vacation",
+   "holiday",
+   "flight",
+   "packing",
+   "goa",
+   "manali"
+  ],
+  "yt_categories": [
+   "19",
+   "26",
+   "22"
+  ],
+  "care": "Don't promise durability or warranty terms you can't back; don't state airline baggage rules without checking"
+ },
+ {
+  "id": "home",
+  "name": "Home, furniture and decor",
+  "keywords": [
+   "home",
+   "decor",
+   "furniture",
+   "sofa",
+   "interior",
+   "bedroom",
+   "living room",
+   "makeover",
+   "cleaning",
+   "winter"
+  ],
+  "yt_categories": [
+   "26",
+   "22"
+  ],
+  "care": "Show real products; be clear about sizes, delivery times and assembly"
+ },
+ {
+  "id": "appliances",
+  "name": "Home appliances and kitchen",
+  "keywords": [
+   "appliance",
+   "ac",
+   "air conditioner",
+   "fridge",
+   "refrigerator",
+   "washing machine",
+   "mixer",
+   "purifier",
+   "geyser",
+   "heater",
+   "kitchen",
+   "smog",
+   "aqi",
+   "winter"
+  ],
+  "yt_categories": [
+   "28",
+   "26"
+  ],
+  "care": "No energy-saving, air-quality or health claims without proof; follow BIS and BEE labelling rules"
+ },
+ {
+  "id": "pets",
+  "name": "Pet care",
+  "keywords": [
+   "pet",
+   "dog",
+   "cat",
+   "puppy",
+   "kitten",
+   "vet",
+   "pet food",
+   "animal"
+  ],
+  "yt_categories": [
+   "15",
+   "22"
+  ],
+  "care": "No medical claims; always show safe handling; be adoption-friendly"
+ },
+ {
+  "id": "sports",
+  "name": "Sports, fitness gear and activewear",
+  "keywords": [
+   "cricket",
+   "football",
+   "sports",
+   "fitness",
+   "gym",
+   "running",
+   "marathon",
+   "yoga",
+   "activewear",
+   "ipl",
+   "match",
+   "world cup",
+   "kabaddi"
+  ],
+  "yt_categories": [
+   "17",
+   "26"
+  ],
+  "care": "No body-shaming; realistic fitness claims only"
+ },
+ {
+  "id": "gifts",
+  "name": "Gifts, stationery and books",
+  "keywords": [
+   "gift",
+   "gifting",
+   "hamper",
+   "book",
+   "stationery",
+   "notebook",
+   "pen",
+   "author",
+   "reading",
+   "diary",
+   "calendar"
+  ],
+  "yt_categories": [
+   "27",
+   "26",
+   "22"
+  ],
+  "care": "State clear delivery cut-off dates before festivals"
+ },
+ {
+  "id": "grocery",
+  "name": "Grocery, FMCG and household",
+  "keywords": [
+   "grocery",
+   "masala",
+   "tea",
+   "chai",
+   "snacks",
+   "household",
+   "cleaning",
+   "atta",
+   "oil",
+   "quick commerce",
+   "blinkit",
+   "zepto",
+   "festive",
+   "sweets"
+  ],
+  "yt_categories": [
+   "26",
+   "22"
+  ],
+  "care": "Follow FSSAI labelling; no health claims without approval"
+ },
+ {
+  "id": "software",
+  "name": "Software, apps and B2B services",
+  "keywords": [
+   "ai",
+   "app",
+   "software",
+   "startup",
+   "saas",
+   "tech",
+   "productivity",
+   "business",
+   "msme",
+   "founder",
+   "budget"
+  ],
+  "yt_categories": [
+   "28",
+   "27"
+  ],
+  "care": "No guaranteed results; respect data-privacy rules (DPDP Act); no fake testimonials"
+ },
+ {
+  "id": "events",
+  "name": "Weddings and events",
+  "keywords": [
+   "wedding",
+   "shaadi",
+   "sangeet",
+   "mehendi",
+   "haldi",
+   "bride",
+   "groom",
+   "event",
+   "party",
+   "venue",
+   "decor"
+  ],
+  "yt_categories": [
+   "26",
+   "19",
+   "24"
+  ],
+  "care": "Respect every community's customs; use real photos with consent"
+ },
+ {
+  "id": "other",
+  "name": "Something else (describe it below)",
+  "keywords": [],
+  "yt_categories": [
+   "26",
+   "22"
+  ],
+  "care": "Be accurate; no claims you can't back"
  }
 ]

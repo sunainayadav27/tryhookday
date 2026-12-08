@@ -23,8 +23,10 @@
    "note": "India marks it on 15 Dec; chai content",
    "industries": [
     "food",
-    "travel",
-    "health"
+    "gifts",
+    "grocery",
+    "health",
+    "travel"
    ]
   },
   {
@@ -60,10 +62,12 @@
    "name": "Shortest day of the year",
    "note": "Winter solstice; cosy, winter-care angles",
    "industries": [
+    "appliances",
     "beauty",
-    "food",
     "fashion",
-    "health"
+    "food",
+    "health",
+    "home"
    ]
   },
   {
@@ -76,7 +80,9 @@
    "note": "Ramanujan's birthday",
    "industries": [
     "education",
-    "electronics"
+    "electronics",
+    "gifts",
+    "kids"
    ]
   },
   {
@@ -88,8 +94,9 @@
    ],
    "note": "",
    "industries": [
+    "finance",
     "food",
-    "finance"
+    "grocery"
    ]
   },
   {
@@ -114,10 +121,14 @@
    ],
    "note": "",
    "industries": [
-    "finance",
+    "appliances",
+    "auto",
     "electronics",
+    "finance",
+    "grocery",
+    "home",
     "realestate",
-    "auto"
+    "software"
    ]
   },
   {
@@ -168,7 +179,9 @@
    ],
    "note": "Women's education",
    "industries": [
-    "education"
+    "education",
+    "gifts",
+    "kids"
    ]
   },
   {
@@ -193,9 +206,11 @@
    "note": "Swami Vivekananda's birthday",
    "industries": [
     "education",
+    "electronics",
     "fashion",
     "health",
-    "electronics"
+    "software",
+    "sports"
    ]
   },
   {
@@ -314,8 +329,9 @@
    "note": "",
    "industries": [
     "education",
+    "finance",
     "healthcare",
-    "finance"
+    "kids"
    ]
   },
   {
@@ -327,8 +343,9 @@
    ],
    "note": "",
    "industries": [
-    "travel",
-    "food"
+    "food",
+    "luggage",
+    "travel"
    ]
   },
   {
@@ -377,12 +394,15 @@
    ],
    "note": "Tax, savings, industry announcements",
    "industries": [
-    "finance",
-    "realestate",
+    "appliances",
     "auto",
-    "electronics",
     "education",
-    "healthcare"
+    "electronics",
+    "finance",
+    "grocery",
+    "healthcare",
+    "realestate",
+    "software"
    ]
   },
   {
@@ -408,11 +428,12 @@
    "note": "Valentine's Week begins; gifting runs to 14 Feb",
    "industries": [
     "beauty",
-    "food",
+    "electronics",
     "fashion",
+    "food",
+    "gifts",
     "jewellery",
-    "travel",
-    "electronics"
+    "travel"
    ]
   },
   {
@@ -425,8 +446,10 @@
    "note": "Valentine's Week",
    "industries": [
     "beauty",
-    "food",
+    "events",
     "fashion",
+    "food",
+    "gifts",
     "jewellery",
     "travel"
    ]
@@ -441,8 +464,10 @@
    "note": "Valentine's Week",
    "industries": [
     "beauty",
-    "food",
     "fashion",
+    "food",
+    "gifts",
+    "grocery",
     "jewellery"
    ]
   },
@@ -469,7 +494,9 @@
    "industries": [
     "education",
     "electronics",
-    "finance"
+    "finance",
+    "kids",
+    "software"
    ]
   },
   {
@@ -482,9 +509,11 @@
    "note": "Valentine's Week",
    "industries": [
     "beauty",
-    "food",
     "fashion",
-    "jewellery"
+    "food",
+    "gifts",
+    "jewellery",
+    "kids"
    ]
   },
   {
@@ -509,10 +538,11 @@
    "note": "Valentine's Week",
    "industries": [
     "beauty",
-    "food",
     "fashion",
-    "jewellery",
-    "finance"
+    "finance",
+    "food",
+    "gifts",
+    "jewellery"
    ]
   },
   {
@@ -525,8 +555,9 @@
    "note": "Valentine's Week",
    "industries": [
     "beauty",
-    "food",
     "fashion",
+    "food",
+    "gifts",
     "jewellery"
    ]
   },
@@ -540,8 +571,9 @@
    "note": "Valentine's Week",
    "industries": [
     "beauty",
-    "food",
     "fashion",
+    "food",
+    "gifts",
     "jewellery"
    ]
   },
@@ -593,7 +625,10 @@
    "industries": [
     "education",
     "electronics",
-    "healthcare"
+    "gifts",
+    "healthcare",
+    "kids",
+    "software"
    ]
   },
   {
@@ -643,10 +678,13 @@
    ],
    "note": "",
    "industries": [
-    "finance",
+    "appliances",
+    "auto",
     "electronics",
-    "realestate",
-    "auto"
+    "finance",
+    "grocery",
+    "home",
+    "realestate"
    ]
   },
   {
@@ -658,7 +696,9 @@
    ],
    "note": "",
    "industries": [
-    "education"
+    "education",
+    "kids",
+    "pets"
    ]
   },
   {
@@ -695,10 +735,14 @@
    ],
    "note": "",
    "industries": [
+    "appliances",
+    "education",
     "food",
+    "grocery",
     "health",
-    "realestate",
-    "education"
+    "home",
+    "kids",
+    "realestate"
    ]
   },
   {
@@ -747,10 +791,12 @@
    ],
    "note": "Tax-saving deadline, year-end offers",
    "industries": [
+    "appliances",
+    "auto",
+    "electronics",
     "finance",
     "realestate",
-    "auto",
-    "electronics"
+    "software"
    ]
   },
   {
@@ -778,10 +824,12 @@
    ],
    "note": "",
    "industries": [
+    "beauty",
+    "food",
     "health",
     "healthcare",
-    "food",
-    "beauty"
+    "pets",
+    "sports"
    ]
   },
   {
@@ -971,13 +1019,14 @@
    ],
    "note": "",
    "industries": [
-    "health",
-    "healthcare",
+    "beauty",
+    "education",
     "fashion",
     "food",
-    "beauty",
-    "travel",
-    "education"
+    "health",
+    "healthcare",
+    "sports",
+    "travel"
    ]
   },
   {
@@ -1068,10 +1117,12 @@
    ],
    "note": "",
    "industries": [
-    "health",
-    "fashion",
     "education",
-    "food"
+    "fashion",
+    "food",
+    "health",
+    "kids",
+    "sports"
    ]
   },
   {
@@ -1100,12 +1151,14 @@
    ],
    "note": "",
    "industries": [
-    "education",
-    "food",
-    "jewellery",
-    "fashion",
     "beauty",
-    "electronics"
+    "education",
+    "electronics",
+    "fashion",
+    "food",
+    "gifts",
+    "jewellery",
+    "kids"
    ]
   },
   {
@@ -1142,10 +1195,11 @@
    ],
    "note": "",
    "industries": [
+    "auto",
     "education",
     "electronics",
-    "auto",
-    "realestate"
+    "realestate",
+    "software"
    ]
   },
   {
@@ -1310,13 +1364,18 @@
    ],
    "note": "Shaadi outfits, gifting, guest looks; exact dates vary by community",
    "industries": [
+    "appliances",
     "beauty",
-    "fashion",
-    "jewellery",
-    "food",
-    "travel",
     "electronics",
-    "finance"
+    "events",
+    "fashion",
+    "finance",
+    "food",
+    "gifts",
+    "home",
+    "jewellery",
+    "luggage",
+    "travel"
    ]
   },
   {
@@ -1365,12 +1424,18 @@
    ],
    "note": "Winter clearance, January resolutions",
    "industries": [
-    "fashion",
+    "appliances",
+    "auto",
     "beauty",
     "electronics",
+    "fashion",
+    "home",
     "jewellery",
-    "travel",
-    "auto"
+    "kids",
+    "luggage",
+    "pets",
+    "sports",
+    "travel"
    ]
   },
   {
@@ -1382,13 +1447,18 @@
    ],
    "note": "Resumes after Makar Sankranti; exact dates vary by community",
    "industries": [
+    "appliances",
     "beauty",
-    "fashion",
-    "jewellery",
-    "food",
-    "travel",
     "electronics",
-    "finance"
+    "events",
+    "fashion",
+    "finance",
+    "food",
+    "gifts",
+    "home",
+    "jewellery",
+    "luggage",
+    "travel"
    ]
   },
   {
@@ -1401,14 +1471,22 @@
    "note": "Big online sales around 26 Jan",
    "big": true,
    "industries": [
-    "fashion",
+    "appliances",
+    "auto",
     "beauty",
     "electronics",
-    "jewellery",
-    "travel",
-    "auto",
+    "fashion",
     "food",
-    "realestate"
+    "gifts",
+    "grocery",
+    "home",
+    "jewellery",
+    "kids",
+    "luggage",
+    "pets",
+    "realestate",
+    "sports",
+    "travel"
    ]
   },
   {
@@ -1421,8 +1499,9 @@
    "note": "80C investments and insurance before 31 March",
    "industries": [
     "finance",
+    "healthcare",
     "realestate",
-    "healthcare"
+    "software"
    ]
   },
   {
@@ -1436,11 +1515,13 @@
    "big": true,
    "industries": [
     "beauty",
-    "food",
+    "electronics",
+    "events",
     "fashion",
+    "food",
+    "gifts",
     "jewellery",
-    "travel",
-    "electronics"
+    "travel"
    ]
   },
   {
@@ -1452,9 +1533,12 @@
    ],
    "note": "Approximate; iftar, family, Eid shopping in the last week",
    "industries": [
-    "food",
-    "fashion",
     "beauty",
+    "fashion",
+    "food",
+    "gifts",
+    "grocery",
+    "home",
     "jewellery",
     "travel"
    ]
@@ -1469,10 +1553,12 @@
    "note": "Exam stress, study tips, parents",
    "industries": [
     "education",
-    "health",
-    "food",
     "electronics",
-    "healthcare"
+    "food",
+    "gifts",
+    "health",
+    "healthcare",
+    "kids"
    ]
   },
   {
@@ -1486,10 +1572,14 @@
    "big": true,
    "industries": [
     "beauty",
-    "food",
     "fashion",
-    "travel",
-    "health"
+    "food",
+    "gifts",
+    "grocery",
+    "health",
+    "home",
+    "kids",
+    "travel"
    ]
   },
   {
@@ -1502,6 +1592,54 @@
    "note": "Sun care, hydration, summer menus, holiday plans",
    "industries": [
     "all"
+   ]
+  },
+  {
+   "start": "2026-12-24",
+   "end": "2027-01-05",
+   "name": "Winter school holidays",
+   "regions": [
+    "IN"
+   ],
+   "note": "Kids at home, family trips, holiday activities; dates vary by state and school",
+   "industries": [
+    "kids",
+    "travel",
+    "luggage",
+    "education",
+    "food",
+    "gifts",
+    "electronics"
+   ]
+  },
+  {
+   "start": "2027-01-01",
+   "end": "2027-03-31",
+   "name": "School admission season",
+   "regions": [
+    "IN"
+   ],
+   "note": "Nursery and school admissions, uniforms, school bags",
+   "industries": [
+    "education",
+    "kids",
+    "gifts",
+    "luggage"
+   ]
+  },
+  {
+   "start": "2027-03-01",
+   "end": "2027-04-30",
+   "name": "Summer holiday planning",
+   "regions": [
+    "IN"
+   ],
+   "note": "Families book summer trips; packing, travel gear and kids' camps",
+   "industries": [
+    "travel",
+    "luggage",
+    "kids",
+    "finance"
    ]
   }
  ]
