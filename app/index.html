@@ -414,13 +414,16 @@ const st = {studioId: null, month: MONTHS[0], stale: false, brand: null, ideas: 
 function loadLocal() { try { const s = JSON.parse(localStorage.getItem('hookday') || 'null'); if (s) { st.brand = s.brand || null; st.ideas = (s.ideas || []).map(({making, swapping, translating, ...x}) => x); st.reviews = s.reviews || {}; } } catch {} }
 let saveTimer = null;
 const DIRTY = new Set(); // ideas whose content changed since the last save
+let SAVEDLOGO = null;
 function save() {
   try { localStorage.setItem('hookday', JSON.stringify({brand: st.brand, ideas: st.ideas, reviews: st.reviews})); } catch {}
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
     if (!COL) return;
     try {
-      await COL.doc('brand').set({brand: st.brand});
+      const {logo = '', ...rest} = st.brand || {};
+      await COL.doc('brand').set({brand: st.brand ? rest : null, hasLogo: !!logo});
+      if (logo !== SAVEDLOGO) { try { await COL.doc('logo').set({data: logo}); SAVEDLOGO = logo; } catch (e) { console.warn('logo save failed', e); toast('Could not save the logo. Try a smaller image.'); } }
       await COL.doc('ideas').set({items: st.ideas.map(({content, making, ...rest}) => rest)});
       await COL.doc('reviews').set({items: st.reviews});
       for (const id of [...DIRTY]) { const i = st.ideas.find(x => x.id === id); DIRTY.delete(id); if (i?.content) await COL.doc('c_' + id).set({type: 'content', id, content: i.content}); }
@@ -442,7 +445,11 @@ async function connect() {
   if (!got) return;
   const [b, i, rvs] = got;
   if (rvs.exists && rvs.data().items) st.reviews = JSON.parse(JSON.stringify(rvs.data().items));
-  if (b.exists && b.data().brand) st.brand = b.data().brand;
+  if (b.exists && b.data().brand) {
+    const keep = st.brand?.logo || '', nb = JSON.parse(JSON.stringify(b.data().brand));
+    if (!nb.logo) { try { const lg = await Promise.race([col.doc('logo').get(), new Promise(r => setTimeout(() => r(null), 8000))]); if (lg?.exists && lg.data().data) { nb.logo = lg.data().data; SAVEDLOGO = nb.logo; } } catch {} }
+    if (!nb.logo && keep && st.brand?.name === nb.name) { nb.logo = keep; st.brand = nb; save(); } else st.brand = nb; // a logo that never reached the database
+  }
   if (i.exists && Array.isArray(i.data().items)) {
     const local = Object.fromEntries(st.ideas.filter(x => x.content).map(x => [x.id, x.content]));
     st.ideas = i.data().items.map(x => ({...x, content: local[x.id]}));
@@ -1127,6 +1134,16 @@ function lookSection(b) {
     </div></details>`;
 }
 const first_open = b => b.colors || b.logo || b.fonts?.h || b.fonts?.b || !b.name ? 'open' : '';
+// logos keep their transparency and stay well under the database's size limit for one record
+async function logoData(file) {
+  let url = '';
+  for (const m of [400, 320, 240, 180, 128]) {
+    const cv = await shrinkImage(file, m);
+    url = cv.toDataURL('image/png'); if (url.length <= 120000) return url;
+    const w = cv.toDataURL('image/webp', .9); if (w.startsWith('data:image/webp') && w.length <= 120000) return w;
+  }
+  return url;
+}
 async function shrinkImage(file, max, type = 'image/png', q) {
   const url = URL.createObjectURL(file);
   try { const im = await new Promise((ok, bad) => { const x = new Image(); x.onload = () => ok(x); x.onerror = bad; x.src = url; });
@@ -1190,8 +1207,9 @@ List up to 6 colours, most important first. Use the hex codes printed in the gui
 }
 async function readLogo(file) {
   if (!file || !/^image\//.test(file.type)) { toast('Pick an image file for the logo'); return; }
-  try { let cv = await shrinkImage(file, 400), url = cv.toDataURL('image/png'); if (url.length > 150000) { cv = await shrinkImage(file, 220); url = cv.toDataURL('image/png'); }
-    refreshForm({logo: url}); lookPreview(); toast('Logo added. Save to use it on your designs.');
+  try { const url = await logoData(file);
+    refreshForm({logo: url}); lookPreview();
+    if (st.brand) { st.brand = {...st.brand, logo: url}; save(); toast('Logo saved. It now shows on your designs.'); } else toast('Logo added. It is saved with your brand.');
   } catch { toast('Could not read that image'); }
 }
 
@@ -1370,8 +1388,8 @@ function dzPanel(i) {
     <div class="dz-row" role="group" aria-label="Colour mix"><span>Colour mix</span>${mixes().map(m => `<button type="button" class="dz-mix" data-a="dz-mix" data-mix="${[m.a, m.b, m.x].join()}" aria-pressed="${[mx.a, mx.b, mx.x].join() === [m.a, m.b, m.x].join()}" aria-label="Background ${m.a}, second ${m.b}, accent ${m.x}"><i style="background:${m.a}"></i><i style="background:${m.b}"></i><i style="background:${m.x}"></i></button>`).join('')}</div>
     <div class="dz-row"><span>Logo</span>${logoImg() || st.brand.logo ? `<span class="dz-seg" role="group" aria-label="Logo position">${[['auto', 'Template'], ['tl', 'Top left'], ['tr', 'Top right'], ['bl', 'Bottom left'], ['br', 'Bottom right'], ['bc', 'Bottom centre'], ['off', 'Off']].map(([k, v]) => `<button type="button" data-a="dz-logo" data-lv="${k}" aria-pressed="${(i.design?.logo || 'auto') === k}">${v}</button>`).join('')}</span>
       ${['auto', 'off'].includes(i.design?.logo || 'auto') ? '' : `<span class="dz-seg" role="group" aria-label="Logo size">${[['s', 'S'], ['m', 'M'], ['l', 'L']].map(([k, v]) => `<button type="button" data-a="dz-lsize" data-lv="${k}" aria-pressed="${(i.design?.logoSize || 'm') === k}" aria-label="Size ${v}">${v}</button>`).join('')}</span><label><input type="checkbox" data-a="dz-badge" ${i.design?.badge ? 'checked' : ''}> White badge</label>`}
-      <span class="btn small dz-file">Change logo<input type="file" accept="image/*" id="dz-logo" aria-label="Change logo"></span>` : `<span class="btn small dz-file">Add your logo<input type="file" accept="image/*" id="dz-logo" aria-label="Add your logo"></span><small style="font-weight:500;color:#6b645d">Saved with your brand</small>`}</div>
-    <div class="dz-opts"><span class="btn small dz-file">${photo ? 'Change photo' : 'Add your photo'}<input type="file" accept="image/*" id="dz-photo" aria-label="Add your photo"></span>${photo ? '<button type="button" class="btn small" data-a="dz-nophoto">Remove photo</button>' : ''}
+      <span class="btn small dz-file">Change logo<input type="file" accept="image/*" id="dz-logo" title="" aria-label="Change logo"></span>` : `<span class="btn small dz-file">Add your logo<input type="file" accept="image/*" id="dz-logo" title="" aria-label="Add your logo"></span><small style="font-weight:500;color:#6b645d">No logo saved for ${esc(st.brand.name || 'this brand')} yet. Add it once and it goes on every design.</small>`}</div>
+    <div class="dz-opts"><span class="btn small dz-file">${photo ? 'Change photo' : 'Add your photo'}<input type="file" accept="image/*" id="dz-photo" title="" aria-label="Add your photo"></span>${photo ? '<button type="button" class="btn small" data-a="dz-nophoto">Remove photo</button>' : ''}
       ${z.key === 'reel' ? `<label>Size <select data-a="dz-size"><option value="tall">Reel or Short cover (9:16)</option><option value="wide" ${i.design?.size === 'wide' ? 'selected' : ''}>YouTube thumbnail (16:9)</option></select></label>` : ''}</div>
     <div class="dz-grid ${grid}">${z.frames.map((f, n) => `<figure class="dz-fig"><div class="dz-frame"><canvas data-dz-n="${n}" width="${W}" height="${H}" aria-label="${esc((z.frames.length > 1 ? (z.name === 'story' ? 'Frame ' : 'Slide ') + (n + 1) + ': ' : '') + f.h)}" role="img"></canvas>
       ${H / W > 1.5 ? '<div class="dz-zone" style="top:0;height:13%" title="Instagram covers this area"></div><div class="dz-zone" style="bottom:0;height:17%" title="Instagram covers this area"></div>' : ''}
@@ -1825,7 +1843,7 @@ document.addEventListener('change', e => {
   if (e.target.matches('select[data-a=fontsel]')) { lookPreview(); return; }
   if (e.target.id === 'dz-photo') { loadPhoto(e.target.files?.[0], st.studioId); return; }
   if (e.target.id === 'dz-logo') { const fl = e.target.files?.[0]; if (!fl || !/^image\//.test(fl.type)) { toast('Pick an image file for the logo'); return; }
-    shrinkImage(fl, 400).then(cv => { let url = cv.toDataURL('image/png'); if (url.length > 150000) return shrinkImage(fl, 220).then(c2 => c2.toDataURL('image/png')); return url; }).then(url => { st.brand.logo = url; const i = st.ideas.find(x => x.id === st.studioId); if (i && (!i.design?.logo || i.design.logo === 'off')) i.design = {...(i.design || {}), logo: 'auto'}; save(); render(); toast('Logo added to your brand'); }).catch(() => toast('Could not read that image')); return; }
+    logoData(fl).then(url => { st.brand.logo = url; const i = st.ideas.find(x => x.id === st.studioId); if (i && (!i.design?.logo || i.design.logo === 'off')) i.design = {...(i.design || {}), logo: 'auto'}; save(); render(); toast('Logo added to your brand'); }).catch(() => toast('Could not read that image')); return; }
   if (e.target.matches('[data-a=dz-badge]')) { const i = st.ideas.find(x => x.id === st.studioId); if (i) { i.design = {...(i.design || {}), badge: e.target.checked}; save(); render(); } return; }
   if (e.target.matches('select[data-a=dz-size]')) { const i = st.ideas.find(x => x.id === st.studioId); if (i) { i.design = {...(i.design || {}), size: e.target.value}; save(); render(); } return; }
   if (e.target.matches('select[data-a=fmt]') && st.studioId) { const cur = st.ideas.find(i => i.id === st.studioId); if (cur) { cur.content = cur.content ? {...cur.content, key: e.target.value} : null; if (!cur.content) cur.format = {reel: 'Reel', carousel: 'Carousel', static: 'Static post', story: 'Story', linkedin: 'LinkedIn post'}[e.target.value]; else cur.format = {reel: 'Reel', carousel: 'Carousel', static: 'Static post', story: 'Story', linkedin: 'LinkedIn post'}[e.target.value]; save(); makeContent(cur.id); } return; }
@@ -1843,7 +1861,7 @@ document.addEventListener('click', e => {
     else { delete cur[t.dataset.k]; if (t.dataset.k === 'c' && cur.d) { cur.c = cur.d; delete cur.d; } }
     refreshForm({colors: cur}); lookPreview(); return;
   }
-  if (t.dataset.a === 'nologo') { refreshForm({logo: ''}); lookPreview(); return; }
+  if (t.dataset.a === 'nologo') { refreshForm({logo: ''}); lookPreview(); if (st.brand) { st.brand = {...st.brand, logo: ''}; save(); toast('Logo removed'); } return; }
   if (t.dataset.v) { st.view = t.dataset.v; render(); scrollTo(0, 0); return; }
   if (t.dataset.f) { st.filter = t.dataset.f; render(); return; }
   if (t.dataset.m) { st.month = t.dataset.m; st.filter = 'all'; render(); return; }
