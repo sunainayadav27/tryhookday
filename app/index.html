@@ -256,6 +256,24 @@ details.voice summary small{font-weight:500;color:var(--muted);margin-left:6px}
 .cp-more{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600}
 .cp-more input{width:40px;height:30px;padding:0;border:0;background:none}
 .dz-opts .cpick{font-weight:600}
+.dz-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;font-weight:600}
+.dz-row>span:first-child{min-width:92px}
+.dz-mix{border:1.5px solid var(--paper-line);background:#fff;border-radius:10px;padding:4px;display:flex;gap:0;cursor:pointer;min-height:40px;align-items:stretch}
+.dz-mix[aria-pressed=true]{border-color:#1a1714;box-shadow:0 0 0 1px #1a1714}
+.dz-mix i{width:14px;display:block}.dz-mix i:first-child{width:26px;border-radius:6px 0 0 6px}.dz-mix i:last-child{border-radius:0 6px 6px 0}
+.dz-seg{display:inline-flex;border:1px solid var(--paper-line);border-radius:999px;overflow:hidden;background:#fff}
+.dz-seg button{border:0;background:none;padding:7px 11px;font-weight:600;font-size:13px;cursor:pointer;color:#1a1714;min-height:36px}
+.dz-seg button[aria-pressed=true]{background:#1a1714;color:#fff}
+.dz-row label{display:flex;gap:6px;align-items:center}
+.acc-add{min-height:36px}
+.rv-quick{background:var(--card);color:var(--ink);border-radius:16px;padding:16px 18px;display:grid;gap:10px;max-width:520px;box-shadow:0 8px 28px #0003;margin-top:20px}
+.rv-quick h2{margin:0;font-size:18px}
+.rv-quick form{display:flex;gap:8px;flex-wrap:wrap}
+.rv-quick input{flex:1;min-width:160px;text-transform:uppercase;font:600 17px ui-monospace,Menlo,monospace;letter-spacing:.06em}
+.rv-quick p{margin:0;font-size:13px;color:var(--muted)}
+.ways{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.ways li{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
+.ways b{display:block;margin-bottom:2px}
 .optlabel{margin:0;font-size:12px;font-weight:700;color:var(--k)}
 .idea.alt{opacity:.7}
 /* approved: the lower-right corner folds over, showing the next page in the pad */
@@ -482,7 +500,7 @@ Where: ${(b.states || []).map(s => STATES[s] || s).join(', ') || 'All India'}
 Languages: ${(b.languages || []).join(', ')}
 Platforms: ${(b.platforms || []).join(', ')}
 Their own themes: ${b.themes || 'none given'}
-Never: ${b.avoid || 'nothing given'}; also: ${ind.care}${voiceBlock(b)}${b.colors || b.fonts?.h ? `\nBrand look: main colour ${b.colors?.a || ''}, second colour ${b.colors?.b || ''}${b.fonts?.h ? ', heading font ' + b.fonts.h : ''}${b.fonts?.b ? ', body font ' + b.fonts.b : ''}${b.lookNotes ? '. ' + b.lookNotes : ''}` : ''}`;
+Never: ${b.avoid || 'nothing given'}; also: ${ind.care}${voiceBlock(b)}${b.colors || b.fonts?.h ? `\nBrand look: main colour ${b.colors?.a || ''}, second colour ${b.colors?.b || ''}${b.colors?.c ? ', accents ' + [b.colors.c, b.colors.d].filter(Boolean).join(' and ') : ''}${b.fonts?.h ? ', heading font ' + b.fonts.h : ''}${b.fonts?.b ? ', body font ' + b.fonts.b : ''}${b.lookNotes ? '. ' + b.lookNotes : ''}` : ''}`;
 }
 // optional voice details; only what the brand filled in goes into the prompt
 function voiceBlock(b) {
@@ -862,7 +880,7 @@ async function sendForReview() {
 }
 function shareText(m) {
   const r = st.reviews[m];
-  return `Hi! Our ${monthName(m, {month: 'long'})} social posts for ${st.brand.name} are ready for your approval.\n\n1. Open ${APP_URL}\n2. Tap "Review posts"\n3. Enter the code ${r.code}\n\nApprove each post or tell us what to change. Thank you!`;
+  return `Hi! Our ${monthName(m, {month: 'long'})} social posts for ${st.brand.name} are ready for your approval.\n\n1. Open ${APP_URL}#review=${r.code}\n2. Sign in to Claude if it asks (free is fine)\n3. On the Hookday page, enter the code ${r.code} under "Here to approve a brand's posts?" (or tap Review posts)\n\nApprove each post or tell us what to change. If the page says it can't save your answers, tap "Copy my answers" at the end and send them back to us here. Thank you!`;
 }
 function shareDlg(m, updated) {
   const r = st.reviews[m], d = $('#dlg');
@@ -870,8 +888,10 @@ function shareDlg(m, updated) {
     <p>${updated ? 'Your reviewer now sees the latest version of every post. Their earlier notes stay.' : `Send this to whoever signs off on your posts: a founder, client or manager. They review all ${r.n} posts for ${esc(monthName(m, {month: 'long'}))} and you see their answers here.`}</p>
     <div class="codebox">${esc(r.code)}</div>
     <textarea class="msg" id="sharemsg" readonly aria-label="Message to send">${esc(shareText(m))}</textarea>
-    <p class="rv-note">They need to be signed in to Claude, and you need to share this page with them as a Contributor so they can reply. On hookday.in this will be a plain link that needs no sign-in.</p>
-    <div class="actions"><button class="btn primary" type="button" data-a="copymsg">Copy message</button><button class="btn" value="ok">Done</button></div></form>`;
+    <ul class="ways"><li><b>Answers show up here by themselves</b>if you invite the reviewer by email as an Editor, from this page's Share menu.</li>
+      <li><b>Anyone else with the link</b>can still review every post, then sends you their answers as a message. Paste it with “Paste a reply”.</li></ul>
+    <p class="rv-note">Reviewers need a Claude sign-in (a free account works). On hookday.in this will be a plain link with no sign-in.</p>
+    <div class="actions"><button class="btn primary" type="button" data-a="copymsg">Copy message</button><button class="btn" type="button" data-a="rv-preview" data-code="${esc(r.code)}">Preview as reviewer</button><button class="btn" type="button" data-a="pastereply">Paste a reply</button><button class="btn" value="ok">Done</button></div></form>`;
   d.onclose = null; d.returnValue = ''; d.showModal();
 }
 const fbFor = i => { const f = st.feedback[i.id]; return f && f.code === st.reviews[ym(i.date)]?.code ? f : null; };
@@ -888,7 +908,37 @@ function reviewBar(list) {
   const r = st.reviews[st.month]; if (!r || !list.length) return '';
   const got = list.filter(fbFor), ok = got.filter(i => fbFor(i).status === 'approved').length, back = got.filter(i => resent(i, fbFor(i))).length, ch = got.length - ok - back;
   const changed = list.length !== r.n || list.some(i => (i.content?.v || 0) !== (r.vs?.[i.id] ?? -1));
-  return `<div class="sentbar" role="status"><span>Sent for approval · code <b>${esc(r.code)}</b></span><span>${got.length ? `${ok} approved · ${ch} need changes · ${list.length - got.length + back} waiting` : 'Waiting for their review'}</span>${changed ? '<span><b style="font-family:inherit;letter-spacing:0">Posts changed since you sent them.</b> Update the approval link so your reviewer sees them.</span>' : ''}<button class="btn small" data-a="sharemsg">Copy message</button></div>`;
+  return `<div class="sentbar" role="status"><span>Sent for approval · code <b>${esc(r.code)}</b></span><span>${got.length ? `${ok} approved · ${ch} need changes · ${list.length - got.length + back} waiting` : 'Waiting for their review'}</span>${changed ? '<span><b style="font-family:inherit;letter-spacing:0">Posts changed since you sent them.</b> Update the approval link so your reviewer sees them.</span>' : ''}<button class="btn small" data-a="pastereply">Paste a reply</button><button class="btn small" data-a="sharemsg">Copy message</button></div>`;
+}
+// reviewers who can't save on this page send their answers back as a message
+const b64e = str => btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const b64d = str => decodeURIComponent(escape(atob(str.replace(/-/g, '+').replace(/_/g, '/'))));
+function replyText(rv) {
+  const posts = L(rv.pack.posts), name = reviewer() || 'Reviewer', lines = [`${name}'s review of ${rv.pack.brand} · ${monthName(rv.pack.month, {month: 'long'})} posts`, ''];
+  posts.forEach(p => { const n = rv.notes[p.id]; lines.push(`${fmtDay(p.date, {day: 'numeric', month: 'short'})} · ${p.data?.title || p.hook}: ${!n ? 'not reviewed' : n.status === 'approved' ? 'APPROVED' + (n.note ? ' (' + n.note + ')' : '') : 'CHANGES: ' + n.note}`); });
+  const code = {c: rv.code, n: name, r: Object.entries(rv.notes).map(([i, n]) => [i, n.status === 'approved' ? 'a' : 'c', n.note || '', n.v || 0])};
+  return lines.join('\n') + '\n\nPaste this in Hookday (Create > Paste a reply):\nHOOKDAY-REPLY:' + b64e(JSON.stringify(code));
+}
+function pasteDlg() {
+  const d = $('#dlg');
+  d.innerHTML = `<form method="dialog" class="confirm" id="pasteform"><h2>Paste a reviewer's reply</h2><p>Paste the whole message they sent you. Hookday reads the answers from the HOOKDAY-REPLY line at the end.</p>
+    <textarea class="msg" id="pastebox" aria-label="Reviewer's reply" placeholder="…HOOKDAY-REPLY:eyJj…"></textarea>
+    <div class="actions"><button class="btn primary" type="submit">Add their answers</button><button class="btn" type="button" data-a="dlgclose">Cancel</button></div></form>`;
+  d.onclose = null; d.returnValue = ''; if (!d.open) d.showModal(); setTimeout(() => $('#pastebox')?.focus(), 30);
+}
+async function applyReply(text) {
+  const m = /HOOKDAY-REPLY:([A-Za-z0-9_-]+)/.exec(text || ''); if (!m) { toast('No HOOKDAY-REPLY line found in that message'); return false; }
+  let o; try { o = JSON.parse(b64d(m[1])); } catch { toast('That reply looks cut off. Ask them to copy it again.'); return false; }
+  const month = Object.keys(st.reviews).find(k => st.reviews[k].code === o.c);
+  if (!month) { toast(`That reply is for code ${o.c}, which isn't one of your approval links`); return false; }
+  const at = new Date().toISOString(); let n = 0;
+  for (const [id, s, note, v] of L(o.r)) {
+    if (!st.ideas.some(i => i.id === id)) continue;
+    const body = {status: s === 'a' ? 'approved' : 'changes', note: String(note || ''), name: String(o.n || 'Reviewer').slice(0, 60), v: Number(v) || 0, at};
+    st.feedback[id] = {...body, code: o.c}; n++;
+    if (DB) try { await DB.doc(`reviews/${o.c}/notes/${id}`).set(body); } catch {}
+  }
+  st.month = month; st.view = 'studio'; render(); toast(n ? `Added ${o.n || 'their'} answers for ${n} post${n > 1 ? 's' : ''}` : 'No answers matched your posts'); return true;
 }
 
 /* reviewer side */
@@ -905,7 +955,9 @@ async function openReview(code) {
   if (!snap.exists) { Object.assign(st.rv, {loading: false, err: 'No posts found for this code. Check it with the brand.'}); render(); return; }
   st.rv.pack = JSON.parse(JSON.stringify(snap.data())); st.rv.loading = false;
   try { localStorage.setItem('hookday-lastcode', code); } catch {}
-  RV_SUB?.(); RV_SUB = DB.collection(`reviews/${code}/notes`).onSnapshot(q => { if (!st.rv || st.rv.code !== code) return; q.docs.forEach(d => { st.rv.notes[d.id] = d.data(); }); render(); }, () => {});
+  try { const mine = JSON.parse(localStorage.getItem('hookday-rv-' + code) || '{}'); if (Object.keys(mine).length) { st.rv.notes = {...mine}; st.rv.local = true; } } catch {}
+  if (CANWRITE === false) st.rv.local = true;
+  RV_SUB?.(); RV_SUB = DB.collection(`reviews/${code}/notes`).onSnapshot(q => { if (!st.rv || st.rv.code !== code) return; q.docs.forEach(d => { if (!st.rv.notes[d.id]?.local) st.rv.notes[d.id] = d.data(); }); render(); }, () => {});
   render();
 }
 async function sendNote(id, status, note) {
@@ -914,9 +966,12 @@ async function sendNote(id, status, note) {
   if (!name) { toast('Add your name first, so the brand knows who replied'); $('#rv-name')?.focus(); return; }
   try { localStorage.setItem('hookday-reviewer', name); } catch {}
   const body = {status, note: note || '', name, v: p.v || 0, at: new Date().toISOString()};
-  rv.notes[id] = body; rv.open = null; render();
+  rv.notes[id] = body; rv.open = null;
+  const keepLocal = () => { try { localStorage.setItem('hookday-rv-' + rv.code, JSON.stringify(Object.fromEntries(Object.entries(rv.notes).filter(([, n]) => n.local)))); } catch {} };
+  if (rv.local || CANWRITE === false) { rv.local = true; body.local = true; keepLocal(); render(); toast(status === 'approved' ? 'Approved' : 'Note saved'); return; }
+  render();
   try { await DB.doc(`reviews/${rv.code}/notes/${id}`).set(body); toast(status === 'approved' ? 'Approved' : 'Sent to the brand'); }
-  catch (e) { delete rv.notes[id]; rv.cantWrite = true; render(); toast('You can read these posts but not reply here. Ask the brand to share the page with you as a Contributor.'); }
+  catch (e) { rv.local = true; body.local = true; keepLocal(); render(); toast('Saved on this device. Send your answers to the brand when you finish.'); }
 }
 function viewReview() {
   const rv = st.rv;
@@ -938,7 +993,7 @@ function viewReview() {
     const state = n ? (n.status === 'approved' ? `<div class="fb ok"><small>${fresh ? 'You approved this' : 'Updated since you approved it'}</small>${n.note ? `<p>“${esc(n.note)}”</p>` : ''}</div>` : `<div class="fb ch"><small>${fresh ? 'You asked for changes' : 'Updated since your note. Check it again.'}</small><p>“${esc(n.note)}”</p></div>`) : '';
     const acts = rv.open === p.id
       ? `<form class="rv-acts" data-note="${esc(p.id)}"><textarea id="rv-txt" placeholder="What should change? e.g. use our new product photo, make the hook shorter" aria-label="What should change"></textarea><button class="btn small primary" type="submit">Send note</button><button class="btn small" type="button" data-a="rv-cancel">Cancel</button></form>`
-      : `<div class="rv-acts"><button class="btn small primary" data-a="rv-ok" data-pid="${esc(p.id)}" ${rv.cantWrite ? 'disabled' : ''}>${n?.status === 'approved' && fresh ? 'Approved ✓' : 'Approve'}</button><button class="btn small" data-a="rv-ch" data-pid="${esc(p.id)}" ${rv.cantWrite ? 'disabled' : ''}>Ask for changes</button></div>`;
+      : `<div class="rv-acts"><button class="btn small primary" data-a="rv-ok" data-pid="${esc(p.id)}">${n?.status === 'approved' && fresh ? 'Approved ✓' : 'Approve'}</button><button class="btn small" data-a="rv-ch" data-pid="${esc(p.id)}">Ask for changes</button></div>`;
     return `<article class="idea approved k-${esc(p.kind)} cs-sheet" aria-label="${esc(fmtDay(p.date, {day: 'numeric', month: 'long'}))}"><div class="sheet">
       <div class="idea-top"><span class="kchip">${esc(KINDS[p.kind] || 'Post')}</span><span class="fmt">${esc(FORMATS[key].split(' (')[0])} · ${esc(p.platform)}</span></div>
       <div class="pdate"><b>${parseDay(p.date).getDate()}</b><span>${esc(fmtDay(p.date, {month: 'short'}))}<br>${esc(fmtDay(p.date, {weekday: 'short'}))}</span></div>
@@ -946,8 +1001,9 @@ function viewReview() {
   };
   return head(`${esc(pk.brand)} · ${esc(monthName(pk.month, {month: 'long'}))} posts`, `${posts.length} posts to review · ${done.length} reviewed · ${ok} approved`) + `<div class="wrap pad rv">
     <div class="rv-who"><label for="rv-name"><b>Your name</b></label><input type="text" id="rv-name" value="${esc(reviewer())}" placeholder="So the brand knows who replied" autocomplete="name"><button class="btn small" data-a="rv-exit">Use another code</button></div>
-    ${rv.cantWrite ? '<p class="err" role="alert">You can read these posts but not reply on this page. Ask the brand to share it with you as a Contributor, or send them your notes directly.</p>' : ''}
-    ${done.length === posts.length && posts.length ? `<div class="fb ok" role="status"><small>All done</small><p>You've reviewed every post. The brand sees your answers straight away.</p></div>` : ''}
+    ${rv.local ? `<div class="fb" role="status"><small>Your answers stay on this device</small><p>This page can't send answers to the brand from your account, so when you finish, copy your answers and send them to the brand on WhatsApp or email.</p><div class="row-actions"><button class="btn small primary" data-a="rv-copy" ${Object.keys(notes).length ? '' : 'disabled'}>Copy my answers</button></div><textarea class="msg" id="rv-reply" hidden readonly aria-label="Your answers"></textarea></div>` : ''}
+    ${done.length === posts.length && posts.length ? `<div class="fb ok" role="status"><small>All done</small><p>${rv.local ? 'You\'ve reviewed every post. Tap Copy my answers and send them to the brand.' : 'You\'ve reviewed every post. The brand sees your answers straight away.'}</p>${rv.local ? '<div class="row-actions"><button class="btn small primary" data-a="rv-copy">Copy my answers</button></div>' : ''}</div>` : ''}
+    ${pk.by === ME ? '<p class="rv-note">You are previewing your own approval link. Answers you give here count as the reviewer\'s.</p>' : ''}
     <div class="rv-list">${posts.map(card).join('')}</div></div>`;
 }
 
@@ -1034,7 +1090,8 @@ function setCp(box, hex, from) {
   box.querySelectorAll('[data-a=cp-pick]').forEach(b => b.setAttribute('aria-pressed', b.dataset.hex === hex));
   const key = box.dataset.cpk;
   if (key.startsWith('dz-')) {
-    st.brand.colors = {...colorsOf(), [key.slice(3)]: hex}; paintDesigns();
+    const old = colorsOf()[key.slice(3)]; st.brand.colors = {...colorsOf(), [key.slice(3)]: hex};
+    st.ideas.forEach(i => { if (i.design?.mix && old) i.design.mix = i.design.mix.split(',').map(h => h === old ? hex : h).join(); }); paintDesigns();
     clearTimeout(COMMIT_T); COMMIT_T = setTimeout(() => { save(); if (!document.querySelector('.cp-pop:not([hidden])') && document.activeElement?.className !== 'cp-hex') render(); }, 500);
   } else { const h = document.querySelector(`#brandform input[name="${key}"]`); if (h) h.value = hex; lookPreview(); }
 }
@@ -1059,8 +1116,11 @@ function lookSection(b) {
         <div class="look-up"><input type="file" id="b-guide" accept="image/*,application/pdf" aria-describedby="guide-status"><p class="note" id="guide-status" role="status">${b.lookNotes ? 'From your guidelines: ' + esc(b.lookNotes) : ''}</p></div></div>
       <div class="f"><label class="f" for="b-logo">Logo <small>PNG with a clear background works best</small></label>
         <div class="look-up">${b.logo ? `<img class="logo-prev" src="${esc(b.logo)}" alt="Your logo"><button type="button" class="btn small" data-a="nologo">Remove</button>` : ''}<input type="file" id="b-logo" accept="image/*"></div></div>
-      <div class="f"><span class="f" style="font-weight:600;font-size:14px">Colours</span><div class="look-up">${cpick('color_a', col.a, 'Main colour', [...pal, col.a, col.b])}${cpick('color_b', col.b, 'Second colour', [...pal, col.a, col.b])}</div>
-        <input type="hidden" name="color_a" value="${esc(col.a)}"><input type="hidden" name="color_b" value="${esc(col.b)}">
+      <div class="f"><span class="f" style="font-weight:600;font-size:14px">Colours <small>main, second, and up to 2 accents</small></span>
+        <div class="look-up">${cpick('color_a', col.a, 'Main colour', [...pal, col.a, col.b])}${cpick('color_b', col.b, 'Second colour', [...pal, col.a, col.b])}</div>
+        <div class="look-up">${['c', 'd'].filter(k => isHex(col[k])).map((k, n) => cpick('color_' + k, col[k], 'Accent colour ' + (n + 1), [...pal, col.a, col.b]) + `<button type="button" class="btn small" data-a="acc-del" data-k="${k}" aria-label="Remove accent colour ${n + 1}">Remove</button>`).join('')}
+          ${isHex(col.c) && isHex(col.d) ? '' : `<button type="button" class="btn small acc-add" data-a="acc-add">+ Add accent colour</button>`}</div>
+        <input type="hidden" name="color_a" value="${esc(col.a)}"><input type="hidden" name="color_b" value="${esc(col.b)}"><input type="hidden" name="color_c" value="${esc(isHex(col.c) ? col.c : '')}"><input type="hidden" name="color_d" value="${esc(isHex(col.d) ? col.d : '')}">
         ${pal.length ? `<div class="chips-pal">From your guidelines: ${pal.map(h => `<span class="cp-sw" style="width:22px;height:22px;display:inline-block;background:${esc(h)}" title="${esc(h)}"></span>`).join('')}</div>` : ''}</div>
       ${fsel('font_h', fo.h, 'Heading font')}${fsel('font_b', fo.b, 'Body font')}
       <div class="look-prev full" id="look-prev" aria-label="Preview"><b>Your headline looks like this</b><span>And this is how smaller text reads on your designs.</span><em>Shop now</em></div>
@@ -1119,7 +1179,8 @@ List up to 6 colours, most important first. Use the hex codes printed in the gui
       const pal = L(o?.colors).map(c => String(c?.hex || '')).filter(isHex);
       const a = isHex(o?.primary) ? o.primary : pal[0] || local[0], b2 = isHex(o?.secondary) ? o.secondary : pal.find(x => x !== a) || local.find(x => x !== a);
       const fh = String(o?.heading_font || '').replace(/["']/g, '').trim().slice(0, 40), fb = String(o?.body_font || '').replace(/["']/g, '').trim().slice(0, 40);
-      refreshForm({colors: {a: a || '#ff5a1f', b: b2 || '#1a1714'}, palette: [...new Set([...pal, ...local])].slice(0, 8), fonts: {h: fh, b: fb}, lookNotes: String(o?.notes || '').slice(0, 200)});
+      const rest = [...new Set([...pal, ...local])].filter(h => h.toLowerCase() !== (a || '').toLowerCase() && h.toLowerCase() !== (b2 || '').toLowerCase());
+      refreshForm({colors: {a: a || '#ff5a1f', b: b2 || '#1a1714', ...(rest[0] ? {c: rest[0]} : {}), ...(rest[1] && pal.length > 3 ? {d: rest[1]} : {})}, palette: [...new Set([...pal, ...local])].slice(0, 8), fonts: {h: fh, b: fb}, lookNotes: String(o?.notes || '').slice(0, 200)});
       lookPreview(); $('#guide-status').textContent = `Found ${pal.length || local.length} colours${fh || fb ? ' and your fonts (' + [fh, fb].filter(Boolean).join(', ') + ')' : ''}. Check them below, then save.`;
       return;
     } catch (e) { if (e?.code === 'rate_limited') { say('Claude usage limit reached for now. Colours were picked from the file instead.'); } }
@@ -1138,6 +1199,16 @@ async function readLogo(file) {
 const TPLS = {bold: 'Bold', calendar: 'Calendar page', photo: 'Photo', minimal: 'Minimal'};
 const PHOTOS = {};
 const colorsOf = () => ({a: '#ff5a1f', b: '#1a1714', ...(st.brand?.colors || {})});
+const paletteOf = () => { const c = colorsOf(); return [...new Set([c.a, c.b, c.c, c.d].filter(isHex).map(h => h.toLowerCase()))]; };
+// colour mixes: which brand colour is the background, the second colour, and the accent (buttons, labels)
+function mixes() {
+  const P = paletteOf(), out = [], seen = new Set();
+  const add = (a, b, x) => { const k = [a, b, x].join(); if (!seen.has(k) && a !== b) { seen.add(k); out.push({a, b, x}); } };
+  if (P.length < 3) { add(P[0], P[1], P[1]); add(P[1], P[0], P[0]); }
+  else { for (const a of P) for (const b of P) if (b !== a) { const x = P.find(z => z !== a && z !== b); add(a, b, x); } }
+  return out.slice(0, 8);
+}
+function mixFor(i) { const all = mixes(), k = i.design?.mix; return all.find(m => [m.a, m.b, m.x].join() === k) || all[0]; }
 const lum = hex => { const n = parseInt(hex.slice(1), 16), c = [n >> 16, n >> 8 & 255, n & 255].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
 const inkOn = hex => lum(hex) > .4 ? '#1a1714' : '#ffffff';
 const SANS = 'Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', SERIF = 'Fraunces, Georgia, "Times New Roman", serif';
@@ -1178,12 +1249,15 @@ function pill(ctx, text, x, y, size, bg, fg, alignRight) {
 function coverImg(ctx, img, x, y, w, h) { const r = Math.max(w / img.width, h / img.height), iw = img.width * r, ih = img.height * r; ctx.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); }
 // one frame: {h headline, s sub, c cta, no "2/5", label, date, brand}
 let PFONT = SANS;
+let LOGOMODE = {};
 function drawBrand(ctx, name, x, y, size, color, align, font, weight = 800) {
-  const lg = logoImg();
+  const pos = LOGOMODE.pos || 'auto', lg = pos === 'off' ? null : logoImg();
+  if (lg && pos !== 'auto') return; // the logo goes in its own corner instead
   if (lg) { const h = size * 1.7, w = Math.min(ctx.canvas.width * .32, lg.width * h / lg.height), hh = w * lg.height / lg.width; ctx.drawImage(lg, align === 'center' ? x - w / 2 : x, y - (hh - size) / 2, w, hh); return; }
   ctx.font = `${weight} ${size}px ${font}`; ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'top'; ctx.fillText(name, x, y); ctx.textAlign = 'left';
 }
-function paint(cv, tpl, f, col, photo, fonts = {}) {
+function paint(cv, tpl, f, col, photo, fonts = {}, logo = {}) {
+  const X = isHex(col.x) ? col.x : col.b; LOGOMODE = logo;
   const HEAD = fam(fonts.h, SANS), BODY = fam(fonts.b, SANS), SER = fonts.h ? HEAD : SERIF; PFONT = BODY;
   const ctx = cv.getContext('2d'), W = cv.width, H = cv.height, A = col.a, B = col.b;
   const tall = H / W > 1.5, wide = W > H, pad = Math.round(W * (wide ? .06 : .08));
@@ -1202,13 +1276,13 @@ function paint(cv, tpl, f, col, photo, fonts = {}) {
     const dn = f.date ? String(parseDay(f.date).getDate()) : '';
     if (dn) { ctx.font = `800 ${260 * u}px ${HEAD}`; ctx.fillStyle = A; ctx.fillText(dn, ix - 8 * u, y); const dw = ctx.measureText(dn).width;
       ctx.font = `800 ${46 * u}px ${BODY}`; ctx.fillText(fmtDay(f.date, {month: 'short'}).toUpperCase(), ix + dw + 18 * u, y + 70 * u); ctx.fillText(fmtDay(f.date, {weekday: 'short'}).toUpperCase(), ix + dw + 18 * u, y + 124 * u); y += 250 * u; }
-    if (f.label) { ctx.font = `700 ${38 * u}px ${BODY}`; ctx.fillStyle = A; const lf = fitText(ctx, f.label, iw, 50 * u, 38 * u, 26 * u, 700, BODY); drawLines(ctx, lf, ix, y); y += lf.h + 22 * u; }
+    if (f.label) { ctx.font = `700 ${38 * u}px ${BODY}`; ctx.fillStyle = X === B ? A : X; const lf = fitText(ctx, f.label, iw, 50 * u, 38 * u, 26 * u, 700, BODY); drawLines(ctx, lf, ix, y); y += lf.h + 22 * u; }
     if (f.no) { ctx.font = `700 ${32 * u}px ${BODY}`; ctx.fillStyle = '#8a817a'; ctx.textAlign = 'right'; ctx.fillText(f.no, px + pw - pad * .8, py + bh * .9 + 30 * u); ctx.textAlign = 'left'; }
     const footH = 110 * u, avail = py + ph - footH - y - (f.s ? 40 * u : 0);
     const hf = fitText(ctx, f.h, iw, avail * (f.s ? .62 : 1), 108 * u, 40 * u, 800, HEAD, 1.06); ctx.fillStyle = '#1a1714'; drawLines(ctx, hf, ix, y); y += hf.h + 24 * u;
     if (f.s) { const sf = fitText(ctx, f.s, iw, py + ph - footH - y, 44 * u, 26 * u, 500, BODY, 1.3); ctx.fillStyle = '#6b645d'; drawLines(ctx, sf, ix, y); }
     drawBrand(ctx, f.brand, ix, py + ph - footH + 30 * u, 36 * u, '#1a1714', 'left', BODY);
-    if (f.c) pill(ctx, f.c.slice(0, 36), px + pw - 150 * u, py + ph - footH + 14 * u, 30 * u, A, inkOn(A), true);
+    if (f.c) pill(ctx, f.c.slice(0, 36), px + pw - 150 * u, py + ph - footH + 14 * u, 30 * u, X === B ? A : X, inkOn(X === B ? A : X), true);
     return;
   }
   if (tpl === 'photo') {
@@ -1216,9 +1290,9 @@ function paint(cv, tpl, f, col, photo, fonts = {}) {
     else { const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, A); g.addColorStop(1, B); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
       ctx.globalAlpha = .12; ctx.fillStyle = '#fff'; [[.8, .25, .38], [.15, .6, .22], [.7, .78, .14]].forEach(([x, y, r]) => { ctx.beginPath(); ctx.arc(W * x, H * y, W * r, 0, 7); ctx.fill(); }); ctx.globalAlpha = 1; }
     const g2 = ctx.createLinearGradient(0, H * (wide ? .2 : .38), 0, H); g2.addColorStop(0, 'rgba(0,0,0,0)'); g2.addColorStop(1, 'rgba(0,0,0,.78)'); ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
-    if (logoImg()) { const lg = logoImg(), lh = 64 * u, lw = Math.min(W * .34, lg.width * lh / lg.height); rrect(ctx, pad, top, lw + 36 * u, lh + 24 * u, 18 * u); ctx.fillStyle = '#ffffffee'; ctx.fill(); ctx.drawImage(lg, pad + 18 * u, top + 12 * u, lw, lw * lg.height / lg.width > lh ? lh : lw * lg.height / lg.width); } else pill(ctx, f.brand, pad, top, 30 * u, '#ffffffee', '#1a1714');
+    if (logoImg() && (LOGOMODE.pos || 'auto') !== 'auto') { if (LOGOMODE.pos === 'off') pill(ctx, f.brand, pad, top, 30 * u, '#ffffffee', '#1a1714'); } else if (logoImg()) { const lg = logoImg(), lh = 64 * u, lw = Math.min(W * .34, lg.width * lh / lg.height); rrect(ctx, pad, top, lw + 36 * u, lh + 24 * u, 18 * u); ctx.fillStyle = '#ffffffee'; ctx.fill(); ctx.drawImage(lg, pad + 18 * u, top + 12 * u, lw, lw * lg.height / lg.width > lh ? lh : lw * lg.height / lg.width); } else pill(ctx, f.brand, pad, top, 30 * u, '#ffffffee', '#1a1714');
     if (f.no) { ctx.font = `700 ${32 * u}px ${BODY}`; ctx.fillStyle = '#fff'; ctx.textAlign = 'right'; ctx.fillText(f.no, W - pad, top + 14 * u); ctx.textAlign = 'left'; }
-    let yb = H - bot; if (f.c) { yb -= 70 * u; pill(ctx, f.c.slice(0, 36), pad, yb, 30 * u, A, inkOn(A)); yb -= 34 * u; }
+    let yb = H - bot; if (f.c) { yb -= 70 * u; pill(ctx, f.c.slice(0, 36), pad, yb, 30 * u, X, inkOn(X)); yb -= 34 * u; }
     if (f.s) { const sf = fitText(ctx, f.s, textW, H * .16, 44 * u, 26 * u, 500, BODY, 1.3); yb -= sf.h; ctx.fillStyle = '#ffffffe6'; drawLines(ctx, sf, pad, yb); yb -= 26 * u; }
     const hf = fitText(ctx, f.h, textW, yb - top - 120 * u, (wide ? 120 : 112) * u, 40 * u, 800, HEAD, 1.04); yb -= hf.h; ctx.fillStyle = '#fff'; drawLines(ctx, hf, pad, yb);
     if (f.label) { const lf = fitText(ctx, f.label.toUpperCase(), textW, 44 * u, 30 * u, 22 * u, 800, BODY); ctx.fillStyle = A === '#ffffff' ? '#fff' : lum(A) < .05 ? '#fff' : A; drawLines(ctx, lf, pad, yb - lf.h - 14 * u); }
@@ -1228,7 +1302,7 @@ function paint(cv, tpl, f, col, photo, fonts = {}) {
     ctx.fillStyle = '#f7f1e8'; ctx.fillRect(0, 0, W, H);
     const m = pad * .5; ctx.strokeStyle = B; ctx.lineWidth = 3 * u; ctx.strokeRect(m, m + (tall ? top * .5 : 0), W - 2 * m, H - 2 * m - (tall ? top * .5 + bot * .4 : 0));
     let y = top + 30 * u; const iw = W - 2 * pad * 1.2, ix = pad * 1.2;
-    if (f.label) { const lf = fitText(ctx, f.label.toUpperCase(), iw, 44 * u, 30 * u, 22 * u, 700, BODY); ctx.fillStyle = A; drawLines(ctx, lf, ix, y, 'center', iw); y += lf.h + 30 * u; }
+    if (f.label) { const lf = fitText(ctx, f.label.toUpperCase(), iw, 44 * u, 30 * u, 22 * u, 700, BODY); ctx.fillStyle = X === B ? A : X; drawLines(ctx, lf, ix, y, 'center', iw); y += lf.h + 30 * u; }
     if (f.no) { ctx.font = `600 ${30 * u}px ${BODY}`; ctx.fillStyle = '#8a817a'; ctx.textAlign = 'center'; ctx.fillText(f.no, W / 2, H - bot - 10 * u); ctx.textAlign = 'left'; }
     const foot = 140 * u, area = H - bot - foot - y;
     const hf = fitText(ctx, f.h, iw, area * (f.s ? .68 : .9), (wide ? 110 : 104) * u, 40 * u, 600, SER, 1.12);
@@ -1236,14 +1310,14 @@ function paint(cv, tpl, f, col, photo, fonts = {}) {
     let yy = y + (area - hf.h - (sf ? sf.h + 30 * u : 0)) / 2; ctx.fillStyle = B; drawLines(ctx, hf, ix, yy, 'center', iw); yy += hf.h + 30 * u;
     if (sf) { ctx.fillStyle = '#6b645d'; drawLines(ctx, sf, ix + iw * .05, yy, 'center', iw * .9); }
     let fy = H - bot - foot + 20 * u;
-    if (f.c) { ctx.font = `700 ${34 * u}px ${BODY}`; ctx.fillStyle = A; ctx.textAlign = 'center'; const c = f.c.slice(0, 40) + ' →'; ctx.fillText(c, W / 2, fy); const cw = ctx.measureText(c).width; ctx.fillRect(W / 2 - cw / 2, fy + 44 * u, cw, 3 * u); ctx.textAlign = 'left'; fy += 70 * u; }
+    if (f.c) { ctx.font = `700 ${34 * u}px ${BODY}`; ctx.fillStyle = X === B ? A : X; ctx.textAlign = 'center'; const c = f.c.slice(0, 40) + ' →'; ctx.fillText(c, W / 2, fy); const cw = ctx.measureText(c).width; ctx.fillRect(W / 2 - cw / 2, fy + 44 * u, cw, 3 * u); ctx.textAlign = 'left'; fy += 70 * u; }
     drawBrand(ctx, f.brand.toUpperCase(), W / 2, fy, 28 * u, B, 'center', BODY, 700);
     return;
   }
   // bold
   ctx.fillStyle = A; ctx.fillRect(0, 0, W, H); const ink = inkOn(A);
   ctx.globalAlpha = .13; ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(W * .92, top * .9, W * (wide ? .3 : .42), 0, 7); ctx.fill();
-  ctx.globalAlpha = .9; ctx.fillStyle = B; ctx.beginPath(); ctx.arc(W * .96, H - bot * .2, W * .12, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+  ctx.globalAlpha = .9; ctx.fillStyle = X; ctx.beginPath(); ctx.arc(W * .96, H - bot * .2, W * .12, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
   let y = top;
   if (f.label) { const lf = fitText(ctx, f.label.toUpperCase(), textW, 44 * u, 30 * u, 22 * u, 800, BODY); ctx.fillStyle = ink; ctx.globalAlpha = .85; drawLines(ctx, lf, pad, y); ctx.globalAlpha = 1; y += lf.h + 26 * u; }
   if (f.no) { ctx.font = `800 ${34 * u}px ${BODY}`; ctx.fillStyle = ink; ctx.textAlign = 'right'; ctx.fillText(f.no, W - pad, top); ctx.textAlign = 'left'; }
@@ -1254,7 +1328,16 @@ function paint(cv, tpl, f, col, photo, fonts = {}) {
   if (sf) { ctx.globalAlpha = .9; drawLines(ctx, sf, pad, yy); ctx.globalAlpha = 1; }
   const fy = H - bot - foot + 40 * u;
   drawBrand(ctx, f.brand, pad, fy + 12 * u, 36 * u, ink, 'left', BODY);
-  if (f.c) pill(ctx, f.c.slice(0, 36), W - pad - (tall ? 0 : W * .06), fy, 30 * u, ink, A, true);
+  if (f.c) pill(ctx, f.c.slice(0, 36), W - pad - (tall ? 0 : W * .06), fy, 30 * u, X !== A && X !== B ? X : ink, X !== A && X !== B ? inkOn(X) : A, true);
+}
+function logoOverlay(cv, logo) {
+  const lg = logoImg(); if (!lg || !logo.pos || logo.pos === 'auto' || logo.pos === 'off') return;
+  const ctx = cv.getContext('2d'), W = cv.width, H = cv.height, tall = H / W > 1.5, wide = W > H, u = wide ? H / 1350 * 1.25 : W / 1080;
+  const h = {s: 70, m: 100, l: 150}[logo.size || 'm'] * u, w = Math.min(W * .4, lg.width * h / lg.height), hh = w * lg.height / lg.width;
+  const pad = W * (wide ? .05 : .07), top = tall ? H * .13 : pad, bot = tall ? H * .17 : pad, bp = logo.badge ? 18 * u : 0;
+  const x = logo.pos.endsWith('l') ? pad : logo.pos === 'bc' ? (W - w) / 2 : W - pad - w, y = logo.pos.startsWith('t') ? top : H - bot - hh;
+  if (logo.badge) { rrect(ctx, x - bp, y - bp, w + 2 * bp, hh + 2 * bp, 18 * u); ctx.fillStyle = '#ffffffee'; ctx.fill(); }
+  ctx.drawImage(lg, x, y, w, hh);
 }
 function designFor(i) {
   const c = i.content; if (!c) return null;
@@ -1277,14 +1360,18 @@ function photoFor(id) {
 }
 function dzPanel(i) {
   const z = designFor(i); if (!z || !z.frames.length) return '';
-  const col = colorsOf(), [W, H] = z.size, photo = photoFor(i.id);
-  const sw = (t) => ({bold: `background:${col.a}`, calendar: `background:linear-gradient(${col.b} 0 18%,#fffaf3 18%);border:3px solid ${col.b}`, photo: `background:linear-gradient(160deg,${col.a},${col.b})`, minimal: `background:#f7f1e8;border:2px solid ${col.b}`})[t];
+  const col = colorsOf(), mx = mixFor(i), [W, H] = z.size, photo = photoFor(i.id);
+  const sw = (t) => ({bold: `background:${mx.a}`, calendar: `background:linear-gradient(${mx.b} 0 18%,#fffaf3 18%);border:3px solid ${mx.b}`, photo: `background:linear-gradient(160deg,${mx.a},${mx.b})`, minimal: `background:#f7f1e8;border:2px solid ${mx.b}`})[t];
   const grid = z.frames.length === 1 ? (W > H ? 'wide' : 'one') : '';
   return `<section class="dz" aria-label="Design">
     <div class="dz-head"><h3>Design</h3><small>${esc(z.what)}</small></div>
     <div class="dz-tpls" role="group" aria-label="Template">${Object.entries(TPLS).map(([k, v]) => `<button type="button" class="dz-tpl" data-a="dz-tpl" data-tpl="${k}" aria-pressed="${k === z.tpl}"><i style="${sw(k)}"></i>${v}</button>`).join('')}</div>
-    <div class="dz-opts"><span class="cpick-l">Main colour</span>${cpick('dz-a', col.a, 'Main colour', [...(st.brand.palette || []), col.a, col.b])}<span class="cpick-l">Second colour</span>${cpick('dz-b', col.b, 'Second colour', [...(st.brand.palette || []), col.a, col.b])}
-      <span class="btn small dz-file">${photo ? 'Change photo' : 'Add your photo'}<input type="file" accept="image/*" id="dz-photo" aria-label="Add your photo"></span>${photo ? '<button type="button" class="btn small" data-a="dz-nophoto">Remove photo</button>' : ''}
+    <div class="dz-row"><span>Brand colours</span>${['a', 'b', 'c', 'd'].filter(k => isHex(col[k])).map(k => cpick('dz-' + k, col[k], {a: 'Main colour', b: 'Second colour', c: 'Accent colour 1', d: 'Accent colour 2'}[k], [...(st.brand.palette || []), ...paletteOf()])).join('')}${isHex(col.d) ? '' : '<button type="button" class="btn small acc-add" data-a="dz-acc">+ Accent</button>'}</div>
+    <div class="dz-row" role="group" aria-label="Colour mix"><span>Colour mix</span>${mixes().map(m => `<button type="button" class="dz-mix" data-a="dz-mix" data-mix="${[m.a, m.b, m.x].join()}" aria-pressed="${[mx.a, mx.b, mx.x].join() === [m.a, m.b, m.x].join()}" aria-label="Background ${m.a}, second ${m.b}, accent ${m.x}"><i style="background:${m.a}"></i><i style="background:${m.b}"></i><i style="background:${m.x}"></i></button>`).join('')}</div>
+    <div class="dz-row"><span>Logo</span>${logoImg() || st.brand.logo ? `<span class="dz-seg" role="group" aria-label="Logo position">${[['auto', 'Template'], ['tl', 'Top left'], ['tr', 'Top right'], ['bl', 'Bottom left'], ['br', 'Bottom right'], ['bc', 'Bottom centre'], ['off', 'Off']].map(([k, v]) => `<button type="button" data-a="dz-logo" data-lv="${k}" aria-pressed="${(i.design?.logo || 'auto') === k}">${v}</button>`).join('')}</span>
+      ${['auto', 'off'].includes(i.design?.logo || 'auto') ? '' : `<span class="dz-seg" role="group" aria-label="Logo size">${[['s', 'S'], ['m', 'M'], ['l', 'L']].map(([k, v]) => `<button type="button" data-a="dz-lsize" data-lv="${k}" aria-pressed="${(i.design?.logoSize || 'm') === k}" aria-label="Size ${v}">${v}</button>`).join('')}</span><label><input type="checkbox" data-a="dz-badge" ${i.design?.badge ? 'checked' : ''}> White badge</label>`}
+      <span class="btn small dz-file">Change logo<input type="file" accept="image/*" id="dz-logo" aria-label="Change logo"></span>` : `<span class="btn small dz-file">Add your logo<input type="file" accept="image/*" id="dz-logo" aria-label="Add your logo"></span><small style="font-weight:500;color:#6b645d">Saved with your brand</small>`}</div>
+    <div class="dz-opts"><span class="btn small dz-file">${photo ? 'Change photo' : 'Add your photo'}<input type="file" accept="image/*" id="dz-photo" aria-label="Add your photo"></span>${photo ? '<button type="button" class="btn small" data-a="dz-nophoto">Remove photo</button>' : ''}
       ${z.key === 'reel' ? `<label>Size <select data-a="dz-size"><option value="tall">Reel or Short cover (9:16)</option><option value="wide" ${i.design?.size === 'wide' ? 'selected' : ''}>YouTube thumbnail (16:9)</option></select></label>` : ''}</div>
     <div class="dz-grid ${grid}">${z.frames.map((f, n) => `<figure class="dz-fig"><div class="dz-frame"><canvas data-dz-n="${n}" width="${W}" height="${H}" aria-label="${esc((z.frames.length > 1 ? (z.name === 'story' ? 'Frame ' : 'Slide ') + (n + 1) + ': ' : '') + f.h)}" role="img"></canvas>
       ${H / W > 1.5 ? '<div class="dz-zone" style="top:0;height:13%" title="Instagram covers this area"></div><div class="dz-zone" style="bottom:0;height:17%" title="Instagram covers this area"></div>' : ''}
@@ -1299,9 +1386,9 @@ let paintFonts = false;
 function paintDesigns() {
   if (st.view !== 'studio') return;
   const i = st.ideas.find(x => x.id === st.studioId), z = i && designFor(i); if (!z) return;
-  const col = colorsOf(), ph = PHOTOS[i.id] || null, fo = fontsOf();
+  const col = mixFor(i), ph = PHOTOS[i.id] || null, fo = fontsOf(), lo = {pos: i.design?.logo || 'auto', size: i.design?.logoSize || 'm', badge: !!i.design?.badge};
   [fo.h, fo.b].forEach(n => n && !FONT_ON.has(n) && ensureFont(n).then(() => paintDesigns()));
-  document.querySelectorAll('canvas[data-dz-n]').forEach(cv => { const f = z.frames[+cv.dataset.dzN]; if (f) try { paint(cv, z.tpl, f, col, ph, fo); } catch (e) { console.warn(e); } });
+  document.querySelectorAll('canvas[data-dz-n]').forEach(cv => { const f = z.frames[+cv.dataset.dzN]; if (f) try { paint(cv, z.tpl, f, col, ph, fo, lo); logoOverlay(cv, lo); } catch (e) { console.warn(e); } });
   if (!paintFonts && document.fonts) { paintFonts = true; Promise.all([document.fonts.load(`800 40px Inter`), document.fonts.load(`600 40px Fraunces`)]).then(() => paintDesigns(), () => {}); }
 }
 const canvasBlob = cv => new Promise(r => cv.toBlob(r, 'image/png'));
@@ -1629,6 +1716,11 @@ function confirmDlg(title, text, ok, fn) {
   d.onclose = () => { if (d.returnValue === 'ok') fn(); d.onclose = null; };
   d.returnValue = ''; d.showModal();
 }
+function reviewQuick() {
+  let last = ''; try { last = localStorage.getItem('hookday-lastcode') || ''; } catch {}
+  return `<div class="rv-quick"><h2>Here to approve a brand's posts?</h2><p>Enter the review code they sent you. No setup needed.</p>
+    <form id="rvquick"><input type="text" id="rvq-code" autocomplete="off" spellcheck="false" placeholder="GLOW-7K2PQ" value="${esc(last)}" aria-label="Review code"><button class="btn primary" type="submit">Review posts</button></form></div>`;
+}
 function viewWelcome() {
   const b = st.brand;
   const demo = `<div class="demo-wrap" aria-hidden="true"><div class="demo k-occasion"><div class="sheet">${motif('occasion')}
@@ -1642,6 +1734,7 @@ function viewWelcome() {
     <div><h1>Every day<br>has a hook.</h1>
     <p class="lead">${b ? `You're working on <b>${esc(b.name)}</b>${b.sample ? ' (the sample brand)' : ''}: ${st.ideas.filter(i => !gone(i)).length} ideas planned, ${st.ideas.filter(i => i.status === 'approved').length} approved. Pick up where you left off, or change the brand details below.` : "Tell Hookday about your brand once. It watches Indian festivals, Google and YouTube trends and your industry's news, and tears off a ready post for every day worth posting."}</p>
     <ul class="legend"><li>Occasions</li><li>Trends</li><li>Industry news</li><li>Your brand</li></ul>
+    ${b ? '' : reviewQuick()}
     <div class="actions">${b ? '<button class="btn primary" type="button" data-v="calendar">Open my calendar</button><button class="btn" type="button" data-a="setup">Edit brand details</button><button class="btn" type="button" data-a="newbrand">Start a new brand</button>' : '<button class="btn primary" type="button" data-a="sample">Try a sample brand</button><button class="btn" type="button" data-a="setup">Set up my brand</button>'}<button class="btn" type="button" data-a="review">Review posts</button></div></div>
     ${demo}</div></section>
     <div class="wrap pad"><div class="welcome"><div class="intro"><h1>${b ? 'Your brand' : 'Set up your brand'}</h1><p>${b ? 'Change anything here and save. Hookday offers to rebuild the calendar with the new details, and keeps the pages you approved.' : 'Two minutes, once. Every idea follows these details.'}</p>
@@ -1694,13 +1787,15 @@ function readForm(f) {
   const v = n => f.querySelector(`[name="${n}"]`).value.trim();
   const many = n => [...f.querySelectorAll(`[name="${n}"]:checked`)].map(x => x.value);
   return {name: v('name'), website: v('website'), industry: v('industry'), category: v('category'), product: v('product'), audience: v('audience'), states: many('states'), languages: many('languages'), tone: many('tone'), platforms: many('platforms'), themes: v('themes'), avoid: v('avoid'), voice: v('voice'), style: v('style'), emoji: v('emoji'), words: v('words'), example: v('example'), ppw: Math.max(3, Number(v('ppw')) || 4), spw: Number(v('spw')) || 0,
-    colors: {a: isHex(v('color_a')) ? v('color_a').toLowerCase() : '#ff5a1f', b: isHex(v('color_b')) ? v('color_b').toLowerCase() : '#1a1714'}, fonts: {h: v('font_h'), b: v('font_b')},
+    colors: {a: isHex(v('color_a')) ? v('color_a').toLowerCase() : '#ff5a1f', b: isHex(v('color_b')) ? v('color_b').toLowerCase() : '#1a1714', ...(isHex(v('color_c')) ? {c: v('color_c').toLowerCase()} : {}), ...(isHex(v('color_d')) ? {d: v('color_d').toLowerCase()} : {})}, fonts: {h: v('font_h'), b: v('font_b')},
     ...(() => { const cur = DRAFT_SRC(); return {logo: cur.logo || '', palette: cur.palette || [], lookNotes: cur.lookNotes || ''}; })()};
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.cp-pop:not([hidden])')) { const p = document.querySelector('.cp-pop:not([hidden])'); closePops(); p.parentElement.querySelector('.cp-sw').focus(); } });
 document.addEventListener('submit', e => {
+  if (e.target.id === 'pasteform') { e.preventDefault(); applyReply($('#pastebox').value).then(ok => ok && $('#dlg').close()); return; }
   if (e.target.id === 'addform') { e.preventDefault(); submitAdd(); return; }
   if (e.target.id === 'editcontent') { e.preventDefault(); saveEdit(); return; }
+  if (e.target.id === 'rvquick') { e.preventDefault(); const v = $('#rvq-code').value.trim(); if (!v) { toast('Enter the code from the brand'); return; } openReview(v); scrollTo(0, 0); return; }
   if (e.target.id === 'rvform') { e.preventDefault(); openReview($('#rv-code').value); return; }
   if (e.target.dataset.note) { e.preventDefault(); const v = $('#rv-txt').value.trim(); if (!v) { toast('Say what should change'); return; } sendNote(e.target.dataset.note, 'changes', v); return; }
   if (e.target.id === 'changeform') { e.preventDefault(); const v = $('#cs-change').value.trim(); if (v && st.studioId) makeContent(st.studioId, v); return; }
@@ -1729,6 +1824,9 @@ document.addEventListener('change', e => {
   if (e.target.id === 'b-logo') { readLogo(e.target.files?.[0]); return; }
   if (e.target.matches('select[data-a=fontsel]')) { lookPreview(); return; }
   if (e.target.id === 'dz-photo') { loadPhoto(e.target.files?.[0], st.studioId); return; }
+  if (e.target.id === 'dz-logo') { const fl = e.target.files?.[0]; if (!fl || !/^image\//.test(fl.type)) { toast('Pick an image file for the logo'); return; }
+    shrinkImage(fl, 400).then(cv => { let url = cv.toDataURL('image/png'); if (url.length > 150000) return shrinkImage(fl, 220).then(c2 => c2.toDataURL('image/png')); return url; }).then(url => { st.brand.logo = url; const i = st.ideas.find(x => x.id === st.studioId); if (i && (!i.design?.logo || i.design.logo === 'off')) i.design = {...(i.design || {}), logo: 'auto'}; save(); render(); toast('Logo added to your brand'); }).catch(() => toast('Could not read that image')); return; }
+  if (e.target.matches('[data-a=dz-badge]')) { const i = st.ideas.find(x => x.id === st.studioId); if (i) { i.design = {...(i.design || {}), badge: e.target.checked}; save(); render(); } return; }
   if (e.target.matches('select[data-a=dz-size]')) { const i = st.ideas.find(x => x.id === st.studioId); if (i) { i.design = {...(i.design || {}), size: e.target.value}; save(); render(); } return; }
   if (e.target.matches('select[data-a=fmt]') && st.studioId) { const cur = st.ideas.find(i => i.id === st.studioId); if (cur) { cur.content = cur.content ? {...cur.content, key: e.target.value} : null; if (!cur.content) cur.format = {reel: 'Reel', carousel: 'Carousel', static: 'Static post', story: 'Story', linkedin: 'LinkedIn post'}[e.target.value]; else cur.format = {reel: 'Reel', carousel: 'Carousel', static: 'Static post', story: 'Story', linkedin: 'LinkedIn post'}[e.target.value]; save(); makeContent(cur.id); } return; }
   const sel = e.target.closest('select[data-a="tr"]'); if (!sel || !sel.value) return;
@@ -1739,6 +1837,12 @@ document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.a === 'cp-open') { const pop = t.parentElement.querySelector('.cp-pop'), open = pop.hidden; closePops(pop); pop.hidden = !open; t.setAttribute('aria-expanded', open); if (open) pop.querySelector('[aria-pressed=true], button')?.focus(); return; }
   if (t.dataset.a === 'cp-pick') { const box = t.closest('.cpick'); setCp(box, t.dataset.hex); closePops(); box.querySelector('.cp-sw').focus(); if (box.dataset.cpk.startsWith('dz-')) { clearTimeout(COMMIT_T); save(); render(); } return; }
+  if (t.dataset.a === 'acc-add' || t.dataset.a === 'acc-del') {
+    const f = $('#brandform'), cur = readForm(f).colors, pal = [...(DRAFT_SRC().palette || []), ...PRESETS];
+    if (t.dataset.a === 'acc-add') { const k = isHex(cur.c) ? 'd' : 'c'; cur[k] = pal.find(h => !Object.values(cur).includes(h.toLowerCase())) || '#f59e0b'; }
+    else { delete cur[t.dataset.k]; if (t.dataset.k === 'c' && cur.d) { cur.c = cur.d; delete cur.d; } }
+    refreshForm({colors: cur}); lookPreview(); return;
+  }
   if (t.dataset.a === 'nologo') { refreshForm({logo: ''}); lookPreview(); return; }
   if (t.dataset.v) { st.view = t.dataset.v; render(); scrollTo(0, 0); return; }
   if (t.dataset.f) { st.filter = t.dataset.f; render(); return; }
@@ -1755,6 +1859,14 @@ document.addEventListener('click', e => {
   const a = t.dataset.a; if (!a) return;
   const card = t.closest('.idea'), idea = card && st.ideas.find(i => i.id === card.dataset.id);
   if (a === 'generate') generate();
+  else if (['dz-mix', 'dz-logo', 'dz-lsize', 'dz-acc'].includes(a)) {
+    const i = st.ideas.find(x => x.id === st.studioId); if (!i) return;
+    if (a === 'dz-mix') i.design = {...(i.design || {}), mix: t.dataset.mix};
+    if (a === 'dz-logo') i.design = {...(i.design || {}), logo: t.dataset.lv};
+    if (a === 'dz-lsize') i.design = {...(i.design || {}), logoSize: t.dataset.lv};
+    if (a === 'dz-acc') { const c = colorsOf(), k = isHex(c.c) ? 'd' : 'c'; c[k] = [...(st.brand.palette || []), ...PRESETS].find(h => !paletteOf().includes(h.toLowerCase())) || '#f59e0b'; st.brand.colors = c; }
+    save(); render();
+  }
   else if (a === 'dz-tpl' || a === 'dz-nophoto' || a === 'dz-dl' || a === 'dz-zip') {
     const i = st.ideas.find(x => x.id === st.studioId); if (!i) return;
     if (a === 'dz-tpl') { i.design = {...(i.design || {}), tpl: t.dataset.tpl}; save(); render(); }
@@ -1776,6 +1888,9 @@ document.addEventListener('click', e => {
   else if (a === 'rv-ch') { st.rv.open = t.dataset.pid; render(); setTimeout(() => $('#rv-txt')?.focus(), 30); }
   else if (a === 'rv-cancel') { st.rv.open = null; render(); }
   else if (a === 'send-review') sendForReview();
+  else if (a === 'pastereply') pasteDlg();
+  else if (a === 'rv-preview') { $('#dlg').close(); openReview(t.dataset.code); scrollTo(0, 0); }
+  else if (a === 'rv-copy') { const txt = replyText(st.rv); navigator.clipboard?.writeText(txt).then(() => toast('Copied. Send it to the brand on WhatsApp or email.'), () => { const ta = $('#rv-reply'); ta.hidden = false; ta.value = txt; ta.select(); toast('Select the text and copy it'); }); }
   else if (a === 'sharemsg') shareDlg(st.month, false);
   else if (a === 'copymsg') navigator.clipboard?.writeText($('#sharemsg').value).then(() => toast('Message copied'), () => { $('#sharemsg').select(); toast('Select the message and copy it'); });
   else if (a === 'fixnote') { const cur = st.ideas.find(i => i.id === st.studioId), f = cur && fbFor(cur); if (f) makeContent(cur.id, f.note, f.at); }
@@ -1826,5 +1941,8 @@ fetch('data.json').then(r => r.json()).then(d => {
   render();
 }).catch(() => { $('#main').innerHTML = '<div class="err">Could not load Hookday\'s signals. Reload the page to try again.</div>'; });
 connect();
+// a review link may carry its code: …#review=GLOW-7K2PQ
+(() => { let c = ''; try { c = (location.hash.match(/review=([A-Za-z0-9-]+)/) || [])[1] || new URLSearchParams(location.search).get('review') || ''; } catch {}
+  if (c) { st.view = 'review'; st.rv = {code: c.toUpperCase(), pack: null, notes: {}, loading: true, err: ''}; const go = () => DB ? openReview(c) : setTimeout(go, 400); setTimeout(go, 300); } })();
 }
 </script>
