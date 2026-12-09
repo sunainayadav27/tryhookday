@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
 <style>
 /* VOICE work: a planning tool for social media teams
    IDEA a desk calendar where every day carries a ready post
@@ -82,6 +82,8 @@ h2{font-size:20px;letter-spacing:-.02em;margin:0 0 12px}
 .blank-day{border:0;background:none}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--brand)}
 .dot.k-occasion{background:var(--occasion)}.dot.k-trend{background:var(--trend)}.dot.k-industry{background:var(--industry)}
+.dot.st{background:none!important;border:2px solid currentColor;width:9px;height:9px}.dot.st.k-occasion{color:var(--occasion)}.dot.st.k-trend{color:var(--trend)}.dot.st.k-industry{color:var(--industry)}.dot.st.k-brand{color:var(--brand)}
+.storytag{font-style:normal;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:3px 8px;border-radius:999px;background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af);color:#fff}
 .dot.ok{box-shadow:0 0 0 2px var(--card),0 0 0 3.5px var(--ok)}
 .idea.flash .sheet{animation:flash 1.2s ease-out}
 @keyframes flash{0%,30%{box-shadow:inset 0 0 0 3px var(--accent)}100%{box-shadow:inset 0 0 0 3px transparent}}
@@ -203,6 +205,31 @@ body:has(.floatbar) .toast{bottom:96px}
 .cs-sheet .ed input,.cs-sheet .ed textarea,.cs-sheet .ed select{background:#fff;color:#1a1714;border-color:var(--paper-line)}
 .ed .btn.small{min-height:34px}
 .ed-acts{display:flex;gap:8px;flex-wrap:wrap}
+.dz{border-top:1px solid var(--paper-line);margin-top:8px;padding-top:14px;display:grid;gap:12px;color:#1a1714}
+.dz-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.dz-head h3{margin:0;font-size:18px}
+.dz-head small{color:#6b645d}
+.dz-tpls{display:flex;gap:8px;flex-wrap:wrap}
+.dz-tpl{border:1.5px solid var(--paper-line);background:#fff;border-radius:12px;padding:6px 10px 6px 6px;display:flex;gap:8px;align-items:center;font-weight:600;font-size:13px;cursor:pointer;color:#1a1714;min-height:40px}
+.dz-tpl[aria-pressed=true]{border-color:#1a1714;box-shadow:0 0 0 1px #1a1714}
+.dz-tpl i{width:26px;height:32px;border-radius:5px;display:block;flex:none}
+.dz-opts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px;font-weight:600}
+.dz-opts label{display:flex;gap:6px;align-items:center}
+.dz-opts input[type=color]{width:38px;height:32px;border:1px solid var(--paper-line);border-radius:8px;padding:2px;background:#fff;cursor:pointer}
+.dz-opts select{width:auto;font-size:14px;padding:6px 10px;background:#fff;color:#1a1714}
+.dz-file{position:relative;overflow:hidden}
+.dz-file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.dz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.dz-grid.one{grid-template-columns:minmax(0,340px)}
+.dz-grid.wide{grid-template-columns:minmax(0,1fr)}
+.dz-fig{margin:0;display:grid;gap:6px}
+.dz-frame{position:relative;border-radius:10px;overflow:hidden;box-shadow:0 2px 10px #0002;background:#eee}
+.dz-frame canvas{display:block;width:100%;height:auto}
+.dz-fig figcaption{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;color:#6b645d}
+.dz-sticker{position:absolute;left:14%;right:14%;top:58%;border:2px dashed #fff;border-radius:12px;background:#0006;color:#fff;font:600 11px/1.3 Inter,system-ui,sans-serif;padding:6px 8px;text-align:center}
+.dz-crop{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);aspect-ratio:3/4;border:2px dashed #fffc;box-shadow:0 0 0 999px #0005;pointer-events:none}
+.dz-crop span{position:absolute;bottom:4px;left:0;right:0;text-align:center;color:#fff;font:600 10px Inter,system-ui,sans-serif}
+.dz-zone{position:absolute;left:0;right:0;background:repeating-linear-gradient(45deg,#ffffff22 0 6px,transparent 6px 12px);pointer-events:none}
 @media (max-width:900px){.studio{grid-template-columns:1fr}.cs-list{position:static;max-height:none;flex-direction:row;overflow-x:auto}.cs-item{flex:0 0 240px}.cs-row{grid-template-columns:1fr;gap:2px}}
 details.voice{border:1px solid var(--line);border-radius:14px;padding:0 16px;background:var(--soft)}
 details.voice summary{cursor:pointer;padding:14px 0;font-weight:700}
@@ -316,7 +343,7 @@ const TONES = ['Friendly','Expert','Witty','Premium','Warm','Bold','Calm','Playf
 const STYLES = ['Let Hookday decide', 'Plain English', 'English with a little Hindi (light Hinglish)', 'Mostly Hinglish', 'Formal English'];
 const EMOJI = ['Let Hookday decide', 'No emojis', 'A few emojis', 'Lots of emojis'];
 const PLATFORMS = ['Instagram','YouTube Shorts','LinkedIn','Facebook','X','WhatsApp Status'];
-const SAMPLE = {name:'Glow & Co', website:'glowandco.in', industry:'beauty', product:'Sunscreens, serums and moisturisers made for Indian skin and weather', audience:'Women and men aged 20 to 35 in big cities who care about skincare but have little time', states:['IN-KA','IN-MH','IN-DL','IN-TN'], languages:['English','Hindi','Kannada','Tamil'], tone:['Friendly','Expert','Witty'], platforms:['Instagram','YouTube Shorts'], ppw:4, voice:'Like a smart older sister who studied skincare: warm, a little cheeky, never preachy. Explains ingredients simply and never shames anyone for their skin.', style:'English with a little Hindi (light Hinglish)', emoji:'A few emojis', words:'skin-first, glow, no filter needed', themes:'Ingredient explainers, routines for Indian weather, customer reviews', avoid:'Fairness or whitening claims, naming competitors, medical promises', sample:true};
+const SAMPLE = {name:'Glow & Co', website:'glowandco.in', industry:'beauty', product:'Sunscreens, serums and moisturisers made for Indian skin and weather', audience:'Women and men aged 20 to 35 in big cities who care about skincare but have little time', states:['IN-KA','IN-MH','IN-DL','IN-TN'], languages:['English','Hindi','Kannada','Tamil'], tone:['Friendly','Expert','Witty'], platforms:['Instagram','YouTube Shorts'], ppw:4, voice:'Like a smart older sister who studied skincare: warm, a little cheeky, never preachy. Explains ingredients simply and never shames anyone for their skin.', style:'English with a little Hindi (light Hinglish)', emoji:'A few emojis', words:'skin-first, glow, no filter needed', themes:'Ingredient explainers, routines for Indian weather, customer reviews', avoid:'Fairness or whitening claims, naming competitors, medical promises', colors:{a:'#e5603f', b:'#2b1d18'}, spw:2, sample:true};
 
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -490,7 +517,27 @@ function planSlots(r, ppw, sig, taken) {
   return out.sort((a, c) => a.date.localeCompare(c.date));
 }
 const slotCount = slots => slots.reduce((n, s) => n + s.n, 0);
-function calendarPrompt(b, sig, r, approved, slots) {
+const isStory = i => fmtKey(i.format) === 'story';
+const storiesPerWeek = b => (b.platforms || []).some(p => /instagram|facebook/i.test(p)) || !(b.platforms || []).length ? (b.spw ?? 2) : 0;
+// Instagram Stories are a second, lighter layer: countdowns before big days, polls and quizzes on quiet days
+function storySlots(r, spw, sig, postDays, taken) {
+  if (!spw) return [];
+  const days = [...Array(r.days)].map((_, n) => iso(addDays(parseDay(r.start), n)));
+  const weeks = {}; days.forEach(d => (weeks[monday(d)] ||= []).push(d));
+  const big = sig.occ.filter(o => o.big), out = [];
+  for (const wd of Object.values(weeks)) {
+    const want = Math.min(wd.length, Math.max(wd.length >= 3 ? 1 : 0, Math.round(spw * wd.length / 7)));
+    const pick = new Map(wd.filter(d => taken.has(d)).map(d => [d, null]));
+    for (const o of big) { const eve = iso(addDays(parseDay(o.date), -1)); if (wd.includes(eve) && pick.size < want && !pick.has(eve)) pick.set(eve, `countdown: ${o.text} is tomorrow`); }
+    for (const o of big) if (wd.includes(o.date) && pick.size < want && !pick.has(o.date)) pick.set(o.date, `on the day of ${o.text}`);
+    const quiet = wd.filter(d => !postDays.has(d) && !pick.has(d)), rest = wd.filter(d => postDays.has(d) && !pick.has(d));
+    const spread = list => { while (pick.size < want && list.length) { const fixed = [...pick.keys()].map(d => parseDay(d).getTime()); let k = 0, gap = -1; list.forEach((d, n) => { const g = fixed.length ? Math.min(...fixed.map(x => Math.abs(x - parseDay(d).getTime()))) : 0; if (g > gap) { gap = g; k = n; } }); pick.set(list.splice(k, 1)[0], ''); } };
+    spread(quiet); spread(rest);
+    for (const [d, note] of pick) if (!taken.has(d)) out.push({date: d, n: 1, story: true, note: note || ''});
+  }
+  return out.sort((a, c) => a.date.localeCompare(c.date));
+}
+function calendarPrompt(b, sig, r, approved, slots, sslots = []) {
   const live = sig.fresh ? `Google searches trending in India now:
 ${sigLines(sig.trends) || 'none'}
 Trending on YouTube India now:
@@ -514,9 +561,12 @@ ${sigLines(sig.seas || []) || 'none'}
 ${live}
 ${approved.length ? `\nALREADY APPROVED for this month (keep these days free, do not repeat these topics):\n${approved.map(i => '- ' + i.date + ': ' + i.hook).join('\n')}\n` : ''}
 RULES
-- Write exactly ${slotCount(slots)} ideas, for these dates and no others (the number says how many ideas that date gets; several ideas on one date are options to choose from, so make them clearly different):
+- Write exactly ${slotCount(slots)} feed post ideas${sslots.length ? ` plus ${sslots.length} Stories (${slotCount(slots) + sslots.length} lines in all)` : ''}, for these dates and no others (the number says how many ideas that date gets; several ideas on one date are options to choose from, so make them clearly different):
 ${slots.map(x => `  ${x.date}: ${x.n} idea${x.n > 1 ? 's' : ''}${x.note ? ' (' + x.note + ')' : ''}`).join('\n')}
-- Ordinary dates in a BIG SEASON should still lean into it (for Christmas and New Year: gifting, hampers, party looks, offers, year-end recaps).
+${sslots.length ? `- Also write exactly ${sslots.length} Instagram Story ideas, one for each of these dates, with format "Story" and platform "Instagram". Stories are quick, casual and interactive, in addition to the feed posts: polls, quizzes, "this or that", countdowns, behind the scenes, a question box, or an offer with a link sticker. Make the hook the first frame's text.
+${sslots.map(x => `  ${x.date}: 1 Story${x.note ? ' (' + x.note + ')' : ''}`).join('\n')}
+- Every idea that is not one of these Stories uses a feed format (Reel, Carousel, Static post, Short or LinkedIn post), never "Story".
+` : ''}- Ordinary dates in a BIG SEASON should still lean into it (for Christmas and New Year: gifting, hampers, party looks, offers, year-end recaps).
 ${mix}
 - Use a signal only if a real follower of this brand would find the link natural. Skip politics, tragedies, crime, religion-baiting and anything in the "Never" list.
 - Occasion ideas go on the occasion's date or a planned date 1 to 3 days before it.
@@ -559,16 +609,25 @@ async function generate(m = st.month) {
   const inMonth = i => ym(i.date) === m;
   const keep = st.ideas.filter(i => !inMonth(i) || i.status === 'approved');
   const approved = keep.filter(inMonth);
-  const slots = planSlots(r, b.ppw, sig, new Set(approved.map(i => i.date))), count = slotCount(slots), open = slots.flatMap(x => Array(x.n).fill(x.date));
-  // keep the model to the planned dates: an idea on an unplanned or used date moves to the nearest open one
-  const place = o => { if (!open.length) return o; let k = open.indexOf(o.date); if (k < 0) { const t = parseDay(o.date).getTime(); k = open.reduce((bi, d, i) => Math.abs(parseDay(d) - t) < Math.abs(parseDay(open[bi]) - t) ? i : bi, 0); } o.date = open.splice(k, 1)[0]; return o; };
+  const slots = planSlots(r, b.ppw, sig, new Set(approved.filter(i => !isStory(i)).map(i => i.date)));
+  const sslots = storySlots(r, storiesPerWeek(b), sig, new Set([...slots.map(x => x.date), ...approved.filter(i => !isStory(i)).map(i => i.date)]), new Set(approved.filter(isStory).map(i => i.date)));
+  const count = slotCount(slots) + sslots.length, open = slots.flatMap(x => Array(x.n).fill(x.date)), sopen = sslots.map(x => x.date);
+  // keep the model to the planned dates: an idea on an unplanned or used date moves to the nearest open one; Stories fill story days
+  const near = (list, d) => { let k = list.indexOf(d); if (k < 0) { const t = parseDay(d).getTime(); k = list.reduce((bi, x, i) => Math.abs(parseDay(x) - t) < Math.abs(parseDay(list[bi]) - t) ? i : bi, 0); } return list.splice(k, 1)[0]; };
+  const place = o => {
+    let story = isStory(o);
+    if (story && !sopen.length) story = false; else if (!story && !open.length && sopen.length) story = true;
+    if (story) { o.format = 'Story'; o.platform = (b.platforms || []).find(p => /instagram/i.test(p)) || 'Instagram'; if (sopen.length) o.date = near(sopen, o.date); }
+    else { if (isStory(o)) o.format = 'Static post'; if (open.length) o.date = near(open, o.date); }
+    return o;
+  };
   if (!AI) { st.ideas = [...keep, ...templateIdeas(b, sig, keep, r)].sort((a, c) => a.date.localeCompare(c.date)); save(); toast(monthName(m, {month: 'long'}) + ' ready (template mode)'); render(); return; }
   st.busy = {m, label: sig.fresh ? `Reading ${sig.trends.length + sig.yt.length} trends, ${sig.news.length} headlines and ${sig.occ.length} occasions for ${b.name}…` : `Planning ${monthName(m, {month: 'long'})} around ${sig.occ.length} occasions and the season for ${b.name}…`, n: 0};
   st.ideas = keep; render();
   let pending = '';
   const add = line => { try { const o = normIdea(JSON.parse(line.trim().replace(/,$/, '')), sig, r); if (o) { place(o); st.ideas.push(o); st.busy.n++; st.busy.label = `Writing ${monthName(m, {month: 'long'})}… ${st.busy.n} of ${count} ideas`; render(); } } catch {} };
   try {
-    await AI(calendarPrompt(b, sig, r, approved, slots), {cache: false, onText: ({delta}) => { const lines = (pending + delta).split('\n'); pending = lines.pop(); lines.forEach(l => l.trim().startsWith('{') && add(l)); }});
+    await AI(calendarPrompt(b, sig, r, approved, slots, sslots), {cache: false, onText: ({delta}) => { const lines = (pending + delta).split('\n'); pending = lines.pop(); lines.forEach(l => l.trim().startsWith('{') && add(l)); }});
     if (pending.trim().startsWith('{')) add(pending);
     if (!st.busy.n) throw {code: 'empty'};
     toast(`${st.busy.n} ideas ready for ${monthName(m, {month: 'long'})}`);
@@ -585,14 +644,14 @@ async function swapIdea(id) {
   idea.swapping = true; render();
   try {
     const others = st.ideas.filter(i => i.id !== id).map(i => '- ' + i.date + ': ' + i.hook).join('\n');
-    const o = await AI.json(onePrompt(b, sig, `Write ONE new post idea for ${idea.date} to replace "${idea.hook}" (${KINDS[idea.kind]}). Make it clearly different from these planned posts:
+    const o = await AI.json(onePrompt(b, sig, `Write ONE new ${isStory(idea) ? 'Instagram Story idea (format "Story")' : 'feed post idea (not a Story)'} for ${idea.date} to replace "${idea.hook}" (${KINDS[idea.kind]}). Make it clearly different from these planned posts:
 ${others}
 
 Signals you may use (id | date | what | detail):
 ${sigLines([...sig.occ, ...sig.trends.slice(0, 12), ...sig.yt.slice(0, 8), ...sig.news])}
 Use date ${idea.date}.`), {cache: false});
     const n = normIdea(o, sig);
-    if (n) { Object.assign(idea, n, {id: idea.id}); FRESH.add(idea.id); }
+    if (n) { if (isStory(idea)) { n.format = 'Story'; n.platform = idea.platform || 'Instagram'; } else if (isStory(n)) n.format = idea.format; Object.assign(idea, n, {id: idea.id, date: idea.date}); FRESH.add(idea.id); }
   } catch (e) { toast(errText(e)); }
   delete idea.swapping; save(); render();
 }
@@ -742,6 +801,7 @@ function viewStudio() {
       <div class="cs-tools">${fmtSel}</div>
       ${fbBox(cur)}
       ${st.edit?.id === cur.id ? editForm(cur) : cur.making ? `<div class="blank"><span class="spin"></span>${esc(cur.making)}</div>` : cur.content ? contentBody(cur) + `
+      ${dzPanel(cur)}
       <form class="cs-change" id="changeform"><input type="text" id="cs-change" placeholder="Ask for a change: shorter, funnier, add a Hindi line, use a customer review…" aria-label="Change request"><button class="btn small" type="submit">Rewrite</button></form>
       <div class="row-actions"><button class="btn small primary" data-a="ready">${cur.content.ready ? 'Ready to post ✓' : 'Mark ready to post'}</button><button class="btn small" data-a="edit-content">Edit</button><button class="btn small" data-a="copy">Copy</button><button class="btn small" data-a="dl1">Download</button><button class="btn small" data-a="remake">Write a new version</button></div>`
       : `<div class="blank"><p>${AI ? `Hookday will write the ${esc(FORMATS[key].toLowerCase())} in ${esc(st.brand.name)}'s voice.` : 'Open this page in Claude to write content.'}</p><div class="actions" style="justify-content:center"><button class="btn primary" data-a="make" ${AI ? '' : 'disabled'}>Create content</button><button class="btn" data-a="edit-content">Write it myself</button></div></div>`}
@@ -917,6 +977,205 @@ function saveEdit() {
   st.edit = null; DIRTY.add(i.id); save(); render(); toast('Changes saved');
 }
 
+/* ---------- designs: ready-to-post images drawn in the browser ---------- */
+const TPLS = {bold: 'Bold', calendar: 'Calendar page', photo: 'Photo', minimal: 'Minimal'};
+const PHOTOS = {};
+const colorsOf = () => ({a: '#ff5a1f', b: '#1a1714', ...(st.brand?.colors || {})});
+const lum = hex => { const n = parseInt(hex.slice(1), 16), c = [n >> 16, n >> 8 & 255, n & 255].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+const inkOn = hex => lum(hex) > .4 ? '#1a1714' : '#ffffff';
+const SANS = 'Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', SERIF = 'Fraunces, Georgia, "Times New Roman", serif';
+function wrapLines(ctx, text, w) {
+  const out = [];
+  for (const para of String(text || '').split(/\n+/)) {
+    let line = '';
+    for (const word of para.split(/\s+/).filter(Boolean)) {
+      const t = line ? line + ' ' + word : word;
+      if (ctx.measureText(t).width <= w || !line) { line = t; if (ctx.measureText(line).width > w) { let cut = line; while (cut.length > 1 && ctx.measureText(cut + '-').width > w) cut = cut.slice(0, -1); out.push(cut + '-'); line = line.slice(cut.length); } }
+      else { out.push(line); line = word; }
+    }
+    if (line) out.push(line);
+  }
+  return out;
+}
+function fitText(ctx, text, w, h, max, min, weight, fam, lh = 1.08) {
+  for (let size = max; size >= min; size -= 2) {
+    ctx.font = `${weight} ${size}px ${fam}`; const lines = wrapLines(ctx, text, w);
+    if (lines.length * size * lh <= h) return {lines, size, lh: size * lh, h: lines.length * size * lh, font: ctx.font};
+  }
+  ctx.font = `${weight} ${min}px ${fam}`; let lines = wrapLines(ctx, text, w); const k = Math.max(1, Math.floor(h / (min * lh)));
+  if (lines.length > k) { lines = lines.slice(0, k); lines[k - 1] = lines[k - 1].replace(/\s*\S*$/, '') + '…'; }
+  return {lines, size: min, lh: min * lh, h: lines.length * min * lh, font: ctx.font};
+}
+function drawLines(ctx, f, x, y, align = 'left', w = 0) {
+  ctx.font = f.font; ctx.textAlign = align; ctx.textBaseline = 'top';
+  const ax = align === 'center' ? x + w / 2 : x;
+  f.lines.forEach((l, n) => ctx.fillText(l, ax, y + n * f.lh + (f.lh - f.size) / 2));
+  ctx.textAlign = 'left';
+}
+function rrect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+function pill(ctx, text, x, y, size, bg, fg, alignRight) {
+  ctx.font = `700 ${size}px ${SANS}`; const tw = ctx.measureText(text).width, ph = size * 2.1, pw = tw + size * 1.8;
+  const px = alignRight ? x - pw : x; rrect(ctx, px, y, pw, ph, ph / 2); ctx.fillStyle = bg; ctx.fill();
+  ctx.fillStyle = fg; ctx.textBaseline = 'middle'; ctx.fillText(text, px + size * .9, y + ph / 2 + size * .04); ctx.textBaseline = 'top'; return ph;
+}
+function coverImg(ctx, img, x, y, w, h) { const r = Math.max(w / img.width, h / img.height), iw = img.width * r, ih = img.height * r; ctx.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); }
+// one frame: {h headline, s sub, c cta, no "2/5", label, date, brand}
+function paint(cv, tpl, f, col, photo) {
+  const ctx = cv.getContext('2d'), W = cv.width, H = cv.height, A = col.a, B = col.b;
+  const tall = H / W > 1.5, wide = W > H, pad = Math.round(W * (wide ? .06 : .08));
+  const top = tall ? H * .13 : pad, bot = tall ? H * .17 : pad, u = wide ? H / 1350 * 1.25 : W / 1080;
+  ctx.clearRect(0, 0, W, H); ctx.textBaseline = 'top';
+  const textW = wide ? W * .58 : W - 2 * pad;
+  if (tpl === 'calendar') {
+    ctx.fillStyle = B; ctx.fillRect(0, 0, W, H);
+    const m = pad * .55, px = m, py = top - (tall ? H * .03 : 0) + m * .4, pw = W - 2 * m, ph = H - py - (tall ? bot * .7 : m);
+    ctx.save(); ctx.shadowColor = '#0006'; ctx.shadowBlur = 30 * u; ctx.shadowOffsetY = 12 * u; rrect(ctx, px, py, pw, ph, 26 * u); ctx.fillStyle = '#fffaf3'; ctx.fill(); ctx.restore();
+    const bh = 64 * u; rrect(ctx, px - 8 * u, py - bh * .45, pw + 16 * u, bh, 16 * u); ctx.fillStyle = '#1a1714'; ctx.fill();
+    ctx.fillStyle = '#8a817a'; [.25, .75].forEach(t => { ctx.beginPath(); ctx.arc(px + pw * t, py + bh * .05, 11 * u, 0, 7); ctx.fill(); });
+    ctx.save(); ctx.beginPath(); ctx.moveTo(px + pw - 120 * u, py + ph); ctx.lineTo(px + pw, py + ph - 120 * u); ctx.lineTo(px + pw, py + ph); ctx.closePath(); ctx.fillStyle = B; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(px + pw - 120 * u, py + ph); ctx.lineTo(px + pw, py + ph - 120 * u); ctx.lineTo(px + pw - 120 * u, py + ph - 120 * u); ctx.closePath(); ctx.fillStyle = '#eadfd2'; ctx.fill(); ctx.restore();
+    const ix = px + pad * .8, iw = (wide ? pw * .62 : pw - pad * 1.6); let y = py + bh * .9 + 20 * u;
+    const dn = f.date ? String(parseDay(f.date).getDate()) : '';
+    if (dn) { ctx.font = `800 ${260 * u}px ${SANS}`; ctx.fillStyle = A; ctx.fillText(dn, ix - 8 * u, y); const dw = ctx.measureText(dn).width;
+      ctx.font = `800 ${46 * u}px ${SANS}`; ctx.fillText(fmtDay(f.date, {month: 'short'}).toUpperCase(), ix + dw + 18 * u, y + 70 * u); ctx.fillText(fmtDay(f.date, {weekday: 'short'}).toUpperCase(), ix + dw + 18 * u, y + 124 * u); y += 250 * u; }
+    if (f.label) { ctx.font = `700 ${38 * u}px ${SANS}`; ctx.fillStyle = A; const lf = fitText(ctx, f.label, iw, 50 * u, 38 * u, 26 * u, 700, SANS); drawLines(ctx, lf, ix, y); y += lf.h + 22 * u; }
+    if (f.no) { ctx.font = `700 ${32 * u}px ${SANS}`; ctx.fillStyle = '#8a817a'; ctx.textAlign = 'right'; ctx.fillText(f.no, px + pw - pad * .8, py + bh * .9 + 30 * u); ctx.textAlign = 'left'; }
+    const footH = 110 * u, avail = py + ph - footH - y - (f.s ? 40 * u : 0);
+    const hf = fitText(ctx, f.h, iw, avail * (f.s ? .62 : 1), 108 * u, 40 * u, 800, SANS, 1.06); ctx.fillStyle = '#1a1714'; drawLines(ctx, hf, ix, y); y += hf.h + 24 * u;
+    if (f.s) { const sf = fitText(ctx, f.s, iw, py + ph - footH - y, 44 * u, 26 * u, 500, SANS, 1.3); ctx.fillStyle = '#6b645d'; drawLines(ctx, sf, ix, y); }
+    ctx.font = `800 ${36 * u}px ${SANS}`; ctx.fillStyle = '#1a1714'; ctx.fillText(f.brand, ix, py + ph - footH + 30 * u);
+    if (f.c) pill(ctx, f.c.slice(0, 36), px + pw - 150 * u, py + ph - footH + 14 * u, 30 * u, A, inkOn(A), true);
+    return;
+  }
+  if (tpl === 'photo') {
+    if (photo) coverImg(ctx, photo, 0, 0, W, H);
+    else { const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, A); g.addColorStop(1, B); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.globalAlpha = .12; ctx.fillStyle = '#fff'; [[.8, .25, .38], [.15, .6, .22], [.7, .78, .14]].forEach(([x, y, r]) => { ctx.beginPath(); ctx.arc(W * x, H * y, W * r, 0, 7); ctx.fill(); }); ctx.globalAlpha = 1; }
+    const g2 = ctx.createLinearGradient(0, H * (wide ? .2 : .38), 0, H); g2.addColorStop(0, 'rgba(0,0,0,0)'); g2.addColorStop(1, 'rgba(0,0,0,.78)'); ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
+    pill(ctx, f.brand, pad, top, 30 * u, '#ffffffee', '#1a1714');
+    if (f.no) { ctx.font = `700 ${32 * u}px ${SANS}`; ctx.fillStyle = '#fff'; ctx.textAlign = 'right'; ctx.fillText(f.no, W - pad, top + 14 * u); ctx.textAlign = 'left'; }
+    let yb = H - bot; if (f.c) { yb -= 70 * u; pill(ctx, f.c.slice(0, 36), pad, yb, 30 * u, A, inkOn(A)); yb -= 34 * u; }
+    if (f.s) { const sf = fitText(ctx, f.s, textW, H * .16, 44 * u, 26 * u, 500, SANS, 1.3); yb -= sf.h; ctx.fillStyle = '#ffffffe6'; drawLines(ctx, sf, pad, yb); yb -= 26 * u; }
+    const hf = fitText(ctx, f.h, textW, yb - top - 120 * u, (wide ? 120 : 112) * u, 40 * u, 800, SANS, 1.04); yb -= hf.h; ctx.fillStyle = '#fff'; drawLines(ctx, hf, pad, yb);
+    if (f.label) { const lf = fitText(ctx, f.label.toUpperCase(), textW, 44 * u, 30 * u, 22 * u, 800, SANS); ctx.fillStyle = A === '#ffffff' ? '#fff' : lum(A) < .05 ? '#fff' : A; drawLines(ctx, lf, pad, yb - lf.h - 14 * u); }
+    return;
+  }
+  if (tpl === 'minimal') {
+    ctx.fillStyle = '#f7f1e8'; ctx.fillRect(0, 0, W, H);
+    const m = pad * .5; ctx.strokeStyle = B; ctx.lineWidth = 3 * u; ctx.strokeRect(m, m + (tall ? top * .5 : 0), W - 2 * m, H - 2 * m - (tall ? top * .5 + bot * .4 : 0));
+    let y = top + 30 * u; const iw = W - 2 * pad * 1.2, ix = pad * 1.2;
+    if (f.label) { const lf = fitText(ctx, f.label.toUpperCase(), iw, 44 * u, 30 * u, 22 * u, 700, SANS); ctx.fillStyle = A; drawLines(ctx, lf, ix, y, 'center', iw); y += lf.h + 30 * u; }
+    if (f.no) { ctx.font = `600 ${30 * u}px ${SANS}`; ctx.fillStyle = '#8a817a'; ctx.textAlign = 'center'; ctx.fillText(f.no, W / 2, H - bot - 10 * u); ctx.textAlign = 'left'; }
+    const foot = 140 * u, area = H - bot - foot - y;
+    const hf = fitText(ctx, f.h, iw, area * (f.s ? .68 : .9), (wide ? 110 : 104) * u, 40 * u, 600, SERIF, 1.12);
+    const sf = f.s ? fitText(ctx, f.s, iw * .9, area * .3, 40 * u, 24 * u, 500, SANS, 1.35) : null;
+    let yy = y + (area - hf.h - (sf ? sf.h + 30 * u : 0)) / 2; ctx.fillStyle = B; drawLines(ctx, hf, ix, yy, 'center', iw); yy += hf.h + 30 * u;
+    if (sf) { ctx.fillStyle = '#6b645d'; drawLines(ctx, sf, ix + iw * .05, yy, 'center', iw * .9); }
+    let fy = H - bot - foot + 20 * u;
+    if (f.c) { ctx.font = `700 ${34 * u}px ${SANS}`; ctx.fillStyle = A; ctx.textAlign = 'center'; const c = f.c.slice(0, 40) + ' →'; ctx.fillText(c, W / 2, fy); const cw = ctx.measureText(c).width; ctx.fillRect(W / 2 - cw / 2, fy + 44 * u, cw, 3 * u); ctx.textAlign = 'left'; fy += 70 * u; }
+    ctx.font = `700 ${28 * u}px ${SANS}`; ctx.fillStyle = B; ctx.textAlign = 'center'; ctx.fillText(f.brand.toUpperCase(), W / 2, fy); ctx.textAlign = 'left';
+    return;
+  }
+  // bold
+  ctx.fillStyle = A; ctx.fillRect(0, 0, W, H); const ink = inkOn(A);
+  ctx.globalAlpha = .13; ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(W * .92, top * .9, W * (wide ? .3 : .42), 0, 7); ctx.fill();
+  ctx.globalAlpha = .9; ctx.fillStyle = B; ctx.beginPath(); ctx.arc(W * .96, H - bot * .2, W * .12, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+  let y = top;
+  if (f.label) { const lf = fitText(ctx, f.label.toUpperCase(), textW, 44 * u, 30 * u, 22 * u, 800, SANS); ctx.fillStyle = ink; ctx.globalAlpha = .85; drawLines(ctx, lf, pad, y); ctx.globalAlpha = 1; y += lf.h + 26 * u; }
+  if (f.no) { ctx.font = `800 ${34 * u}px ${SANS}`; ctx.fillStyle = ink; ctx.textAlign = 'right'; ctx.fillText(f.no, W - pad, top); ctx.textAlign = 'left'; }
+  const foot = 130 * u, area = H - bot - foot - y;
+  const hf = fitText(ctx, f.h, textW, area * (f.s ? .7 : .92), (wide ? 128 : 124) * u, 44 * u, 800, SANS, 1.02);
+  const sf = f.s ? fitText(ctx, f.s, textW, area * .28, 44 * u, 26 * u, 500, SANS, 1.3) : null;
+  let yy = y + (area - hf.h - (sf ? sf.h + 34 * u : 0)) * .45; ctx.fillStyle = ink; drawLines(ctx, hf, pad, yy); yy += hf.h + 34 * u;
+  if (sf) { ctx.globalAlpha = .9; drawLines(ctx, sf, pad, yy); ctx.globalAlpha = 1; }
+  const fy = H - bot - foot + 40 * u;
+  ctx.font = `800 ${36 * u}px ${SANS}`; ctx.fillStyle = ink; ctx.fillText(f.brand, pad, fy + 12 * u);
+  if (f.c) pill(ctx, f.c.slice(0, 36), W - pad - (tall ? 0 : W * .06), fy, 30 * u, ink, A, true);
+}
+function designFor(i) {
+  const c = i.content; if (!c) return null;
+  const d = c.data, k = c.key, dz = i.design || {}, occ = occOn(i.date).map(o => o.name)[0] || '';
+  const tpl = TPLS[dz.tpl] ? dz.tpl : i.kind === 'occasion' || occ ? 'calendar' : 'bold';
+  const base = {date: i.date, brand: st.brand.name, label: occ || (i.kind === 'trend' ? 'Trending now' : '')};
+  let size = [1080, 1350], frames, what = 'Post · 1080 × 1350 (4:5 feed)', name = 'post';
+  if (k === 'static') frames = [{...base, h: d.headline || d.title || i.hook, s: d.subtext, c: d.cta}];
+  else if (k === 'carousel') { const sl = L(d.slides); frames = sl.map((x, n) => ({...base, label: n ? '' : base.label, h: x.headline || '', s: x.body, c: n === sl.length - 1 ? d.cta : '', no: `${n + 1}/${sl.length}`})); what = `${sl.length} slides · 1080 × 1350 (4:5)`; name = 'slide'; }
+  else if (k === 'story') { const fr = L(d.frames); size = [1080, 1920]; frames = fr.map((x, n) => ({...base, label: n ? '' : base.label, h: x.text || x.visual || '', c: n === fr.length - 1 ? d.cta : '', sticker: x.sticker && !/^none/i.test(x.sticker) ? x.sticker : ''})); what = `${fr.length} story frames · 1080 × 1920 (9:16)`; name = 'story'; }
+  else if (k === 'reel') { const wideOn = dz.size === 'wide'; size = wideOn ? [1280, 720] : [1080, 1920]; frames = [{...base, h: d.cover_text || d.hook || d.title || i.hook}]; what = wideOn ? 'YouTube thumbnail · 1280 × 720 (16:9)' : 'Reel or Short cover · 1080 × 1920 (9:16)'; name = wideOn ? 'thumbnail' : 'cover'; }
+  else frames = [{...base, h: d.title || i.hook}];
+  return {tpl, size, frames: frames.filter(f => f.h), what, name, key: k};
+}
+function photoFor(id) {
+  if (PHOTOS[id] !== undefined) return PHOTOS[id];
+  PHOTOS[id] = null;
+  try { const u = localStorage.getItem('hookday-photo-' + id); if (u) { const im = new Image(); im.onload = () => { PHOTOS[id] = im; paintDesigns(); }; im.src = u; } } catch {}
+  return null;
+}
+function dzPanel(i) {
+  const z = designFor(i); if (!z || !z.frames.length) return '';
+  const col = colorsOf(), [W, H] = z.size, photo = photoFor(i.id);
+  const sw = (t) => ({bold: `background:${col.a}`, calendar: `background:linear-gradient(${col.b} 0 18%,#fffaf3 18%);border:3px solid ${col.b}`, photo: `background:linear-gradient(160deg,${col.a},${col.b})`, minimal: `background:#f7f1e8;border:2px solid ${col.b}`})[t];
+  const grid = z.frames.length === 1 ? (W > H ? 'wide' : 'one') : '';
+  return `<section class="dz" aria-label="Design">
+    <div class="dz-head"><h3>Design</h3><small>${esc(z.what)}</small></div>
+    <div class="dz-tpls" role="group" aria-label="Template">${Object.entries(TPLS).map(([k, v]) => `<button type="button" class="dz-tpl" data-a="dz-tpl" data-tpl="${k}" aria-pressed="${k === z.tpl}"><i style="${sw(k)}"></i>${v}</button>`).join('')}</div>
+    <div class="dz-opts"><label>Main colour <input type="color" data-dz="a" value="${esc(col.a)}"></label><label>Second colour <input type="color" data-dz="b" value="${esc(col.b)}"></label>
+      <span class="btn small dz-file">${photo ? 'Change photo' : 'Add your photo'}<input type="file" accept="image/*" id="dz-photo" aria-label="Add your photo"></span>${photo ? '<button type="button" class="btn small" data-a="dz-nophoto">Remove photo</button>' : ''}
+      ${z.key === 'reel' ? `<label>Size <select data-a="dz-size"><option value="tall">Reel or Short cover (9:16)</option><option value="wide" ${i.design?.size === 'wide' ? 'selected' : ''}>YouTube thumbnail (16:9)</option></select></label>` : ''}</div>
+    <div class="dz-grid ${grid}">${z.frames.map((f, n) => `<figure class="dz-fig"><div class="dz-frame"><canvas data-dz-n="${n}" width="${W}" height="${H}" aria-label="${esc((z.frames.length > 1 ? (z.name === 'story' ? 'Frame ' : 'Slide ') + (n + 1) + ': ' : '') + f.h)}" role="img"></canvas>
+      ${H / W > 1.5 ? '<div class="dz-zone" style="top:0;height:13%" title="Instagram covers this area"></div><div class="dz-zone" style="bottom:0;height:17%" title="Instagram covers this area"></div>' : ''}
+      ${f.sticker ? `<div class="dz-sticker">${esc(f.sticker)}<br><small>Add this sticker in Instagram</small></div>` : ''}
+      ${z.key === 'reel' && W < H ? '<div class="dz-crop"><span>Profile grid shows this part</span></div>' : ''}</div>
+      <figcaption>${z.frames.length > 1 ? (z.name === 'story' ? 'Frame ' : 'Slide ') + (n + 1) : esc(z.name[0].toUpperCase() + z.name.slice(1))}<button type="button" class="btn small" data-a="dz-dl" data-n="${n}">Download PNG</button></figcaption></figure>`).join('')}</div>
+    <div class="row-actions">${z.frames.length > 1 ? `<button type="button" class="btn small primary" data-a="dz-zip">Download all ${z.frames.length} (ZIP)</button>` : ''}</div>
+    <p class="rv-note">Full-size PNGs, ready to upload. ${H / W > 1.5 ? 'Striped areas are covered by Instagram\'s buttons, so text stays clear of them. ' : ''}${photo ? 'Your photo stays in this browser only.' : 'Add your own product photo for the Photo template.'} Edit the text above and the design follows.</p>
+  </section>`;
+}
+let paintFonts = false;
+function paintDesigns() {
+  if (st.view !== 'studio') return;
+  const i = st.ideas.find(x => x.id === st.studioId), z = i && designFor(i); if (!z) return;
+  const col = colorsOf(), ph = PHOTOS[i.id] || null;
+  document.querySelectorAll('canvas[data-dz-n]').forEach(cv => { const f = z.frames[+cv.dataset.dzN]; if (f) try { paint(cv, z.tpl, f, col, ph); } catch (e) { console.warn(e); } });
+  if (!paintFonts && document.fonts) { paintFonts = true; Promise.all([document.fonts.load(`800 40px Inter`), document.fonts.load(`600 40px Fraunces`)]).then(() => paintDesigns(), () => {}); }
+}
+const canvasBlob = cv => new Promise(r => cv.toBlob(r, 'image/png'));
+async function saveBlob(name, blob) {
+  if (DL) { try { await DL.save({filename: name, data: blob}); toast('Saved ' + name); } catch (e) { if (e?.code !== 'cancelled' && e?.code !== 'declined') toast('Could not save the file'); } return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+}
+// a small "stored" zip (PNGs are already compressed)
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = b => { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+function zip(files) {
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  const now = new Date(), dt = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xffff, dd = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xffff;
+  for (const f of files) {
+    const nm = enc.encode(f.name), c = crc32(f.data), h = new DataView(new ArrayBuffer(30));
+    [[0, 0x04034b50, 4], [4, 20, 2], [6, 0, 2], [8, 0, 2], [10, dt, 2], [12, dd, 2], [14, c, 4], [18, f.data.length, 4], [22, f.data.length, 4], [26, nm.length, 2], [28, 0, 2]].forEach(([o, v, n]) => n === 4 ? h.setUint32(o, v, true) : h.setUint16(o, v, true));
+    parts.push(new Uint8Array(h.buffer), nm, f.data);
+    const e = new DataView(new ArrayBuffer(46));
+    [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0, 2], [10, 0, 2], [12, dt, 2], [14, dd, 2], [16, c, 4], [20, f.data.length, 4], [24, f.data.length, 4], [28, nm.length, 2], [30, 0, 2], [32, 0, 2], [34, 0, 2], [36, 0, 2], [38, 0, 4], [42, off, 4]].forEach(([o, v, n]) => n === 4 ? e.setUint32(o, v, true) : e.setUint16(o, v, true));
+    cen.push(new Uint8Array(e.buffer), nm); off += 30 + nm.length + f.data.length;
+  }
+  const size = cen.reduce((n, x) => n + x.length, 0), end = new DataView(new ArrayBuffer(22));
+  [[0, 0x06054b50, 4], [4, 0, 2], [6, 0, 2], [8, files.length, 2], [10, files.length, 2], [12, size, 4], [16, off, 4], [20, 0, 2]].forEach(([o, v, n]) => n === 4 ? end.setUint32(o, v, true) : end.setUint16(o, v, true));
+  return new Blob([...parts, ...cen, new Uint8Array(end.buffer)], {type: 'application/zip'});
+}
+async function loadPhoto(file, id) {
+  if (!file || !/^image\//.test(file.type)) { toast('Pick an image file'); return; }
+  try {
+    const url = URL.createObjectURL(file), im = await new Promise((ok, bad) => { const x = new Image(); x.onload = () => ok(x); x.onerror = bad; x.src = url; });
+    const k = Math.min(1, 1600 / Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
+    cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+    const data = cv.toDataURL('image/jpeg', .85), small = new Image(); small.src = data; await small.decode();
+    PHOTOS[id] = small;
+    try { localStorage.setItem('hookday-photo-' + id, data); } catch { toast('Photo added. It will not be kept after you close this page (browser storage is full).'); }
+    const i = st.ideas.find(x => x.id === id); if (i) { i.design = {...(i.design || {}), tpl: 'photo'}; save(); }
+    render();
+  } catch { toast('Could not read that image'); }
+}
+
 async function saveFile(name, text) {
   if (DL) { try { await DL.save({filename: name, data: text}); toast('Saved ' + name); } catch (e) { if (e?.code !== 'cancelled' && e?.code !== 'declined') toast('Could not save the file'); } return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type: 'text/plain'})); a.download = name; a.click();
@@ -935,7 +1194,7 @@ function templateFor(b, s, date, v) {
   return {id: uid(), date, kind: s.kind, signal: s.text, url: s.url || '', hook: T[v === undefined ? Math.floor(Math.random() * T.length) : v % T.length], format: s.kind === 'trend' ? 'Reel' : 'Carousel', platform: (b.platforms || [])[0] || 'Instagram', caption: `${s.text} is on everyone's mind. Here's how ${b.name} sees it, and what it means for anyone who wants ${what}. Save this for later and share it with a friend.`, hashtags: ['#' + b.name.replace(/\W/g, ''), '#India'], why: s.detail || 'Timely for your audience.', status: 'suggested', ai: false, tr: {}};
 }
 function templateIdeas(b, sig, keep, r = monthRange(MONTHS[0])) {
-  const slots = planSlots(r, b.ppw, sig, new Set(keep.filter(i => ym(i.date) === r.m && i.status === 'approved').map(i => i.date)));
+  const slots = planSlots(r, b.ppw, sig, new Set(keep.filter(i => ym(i.date) === r.m && i.status === 'approved' && !isStory(i)).map(i => i.date)));
   const trends = sig.fresh ? [...sig.trends.filter(t => t.hits.length), ...sig.yt.filter(v => !v.detail.startsWith('Trending on YouTube India,'))].slice(0, 3) : [];
   const news = sig.fresh ? sig.news.slice(0, 2) : [];
   const themes = (b.themes || 'Behind the scenes').split(',').map(x => x.trim()).filter(Boolean), out = [];
@@ -946,6 +1205,12 @@ function templateIdeas(b, sig, keep, r = monthRange(MONTHS[0])) {
     const src = o || (sl.date <= iso(addDays(TODAY, 3)) && trends.shift()) || (sl.date <= iso(addDays(TODAY, 10)) && news.shift()) || bigSeason(sl.date) || {kind: 'brand', text: themes[k++ % themes.length]};
     out.push(templateFor(b, src, sl.date, j + (sl.note.startsWith('build-up') ? 2 : 0)));
   }
+  const postDays = new Set(slots.map(x => x.date)), taken = new Set(keep.filter(i => ym(i.date) === r.m && i.status === 'approved' && isStory(i)).map(i => i.date));
+  storySlots(r, storiesPerWeek(b), sig, postDays, taken).forEach((sl, n) => {
+    const o = sig.occ.find(x => sl.note.includes(x.text)), what = (b.product || '').split(/[,.]/)[0].toLowerCase();
+    const hook = o ? (sl.note.startsWith('countdown') ? `${o.text} is tomorrow! Ready?` : `Happy ${o.text} from ${b.name}`) : [`Poll: what's your ${b.name} must-have this week?`, `This or that? Vote now`, `Behind the scenes at ${b.name} today`, `Ask us anything about ${what || 'our products'}`][n % 4];
+    out.push({...templateFor(b, o || {kind: 'brand', text: 'Story'}, sl.date, 0), hook, format: 'Story', platform: 'Instagram', caption: 'Frame 1: ' + hook + '. Frame 2: add a poll or question sticker. Frame 3: a link sticker to the product.'});
+  });
   return out;
 }
 
@@ -984,7 +1249,7 @@ function ideaCard(i) {
   const langs = (st.brand.languages || []).filter(l => l !== 'English');
   const tr = Object.entries(i.tr || {}).map(([l, t]) => `<p class="trans"><small>${esc(l)}</small>${esc(t)}</p>`).join('');
   const kind = KINDS[i.kind] ? i.kind : 'brand', occ = occOn(i.date);
-  const sibs = st.ideas.filter(x => x.date === i.date && x.status !== 'rejected'), opt = sibs.length > 1 && !sibs.some(x => x.status === 'approved') ? sibs.indexOf(i) + 1 : 0;
+  const sibs = st.ideas.filter(x => x.date === i.date && x.status !== 'rejected' && isStory(x) === isStory(i)), opt = sibs.length > 1 && !sibs.some(x => x.status === 'approved') ? sibs.indexOf(i) + 1 : 0;
   const head = `${motif(kind)}
     <div class="idea-top"><span class="kchip">${esc(KINDS[kind])}</span>${i.date === iso(TODAY) ? '<em class="todaytag">Today</em>' : ''}<span class="fmt">${esc(i.format)}${i.platform ? ' · ' + esc(i.platform) : ''}</span></div>
     <div class="pdate"><b>${parseDay(i.date).getDate()}</b><span>${esc(fmtDay(i.date, {month: 'short'}))}<br>${esc(fmtDay(i.date, {weekday: 'short'}))}</span></div>`;
@@ -993,9 +1258,9 @@ function ideaCard(i) {
     <div class="idea-top"><span class="stubtag">Torn off · ${esc(fmtDay(i.date, {day: 'numeric', month: 'short'}))}</span><button class="btn small" data-a="restore">Restore</button></div>
     <p class="hook">${esc(i.hook)}</p></div></article>`;
   if (i.swapping) return `<article class="${cls}" data-id="${esc(i.id)}"><div class="sheet">${head}<div class="blank"><span class="spin"></span>Writing a fresh page for this day…</div></div></article>`;
-  return `<article class="${cls}" data-id="${esc(i.id)}" data-date="${esc(i.date)}"><div class="sheet">
+  return `<article class="${cls}${isStory(i) ? ' is-story' : ''}" data-id="${esc(i.id)}" data-date="${esc(i.date)}"><div class="sheet">
     ${motif(kind)}
-    <div class="idea-top"><span class="kchip">${esc(KINDS[kind])}</span>${i.date === iso(TODAY) ? '<em class="todaytag">Today</em>' : ''}<span class="fmt">${esc(i.format)}${i.platform ? ' · ' + esc(i.platform) : ''}</span></div>
+    <div class="idea-top"><span class="kchip">${esc(KINDS[kind])}</span>${isStory(i) ? '<em class="storytag">Story</em>' : ''}${i.date === iso(TODAY) ? '<em class="todaytag">Today</em>' : ''}<span class="fmt">${esc(i.format)}${i.platform ? ' · ' + esc(i.platform) : ''}</span></div>
     <div class="pdate"><b>${parseDay(i.date).getDate()}</b><span>${esc(fmtDay(i.date, {month: 'short'}))}<br>${esc(fmtDay(i.date, {weekday: 'short'}))}</span></div>
     ${occ.length && i.kind !== 'occasion' ? `<p class="pocc">${esc(occ.map(o => o.name).join(', '))}</p>` : ''}
     ${opt && i.status !== 'approved' ? `<p class="optlabel">Option ${opt} of ${sibs.length} for this day</p>` : i.status === 'alt' ? '<p class="optlabel">Other option for this day</p>' : ''}
@@ -1026,7 +1291,7 @@ function monthGrid(r, items) {
     const day = r.m + '-' + String(d).padStart(2, '0'), its = items.filter(i => i.date === day), occ = occOn(day);
     const label = fmtDay(day, {weekday: 'long', day: 'numeric', month: 'long'}) + (occ.length ? ', ' + occ.map(o => o.name).join(', ') : '') + ', ' + (its.length ? its.length + ' post' + (its.length > 1 ? 's' : '') : 'nothing planned');
     const canAdd = !its.length && day >= t;
-    cells.push(`<button class="mday${day < t ? ' past' : ''}${day === t ? ' today' : ''}${its.length ? ' has' : ''}${canAdd ? ' add' : ''}" ${its.length ? `data-day="${day}"` : canAdd ? `data-a="add" data-date="${day}"` : ''} ${its.length || canAdd ? '' : 'disabled'} aria-label="${esc(label + (canAdd ? '. Add a post' : ''))}"><b>${d}</b><i>${its.map(i => `<span class="dot k-${esc(i.kind)}${i.status === 'approved' ? ' ok' : ''}"></span>`).join('')}</i>${occ.length ? `<small>${esc(occ[0].name)}</small>` : ''}</button>`);
+    cells.push(`<button class="mday${day < t ? ' past' : ''}${day === t ? ' today' : ''}${its.length ? ' has' : ''}${canAdd ? ' add' : ''}" ${its.length ? `data-day="${day}"` : canAdd ? `data-a="add" data-date="${day}"` : ''} ${its.length || canAdd ? '' : 'disabled'} aria-label="${esc(label + (canAdd ? '. Add a post' : ''))}"><b>${d}</b><i>${its.map(i => `<span class="dot k-${esc(i.kind)}${i.status === 'approved' ? ' ok' : ''}${isStory(i) ? ' st' : ''}"></span>`).join('')}</i>${occ.length ? `<small>${esc(occ[0].name)}</small>` : ''}</button>`);
   }
   return `<div class="mgrid" role="group" aria-label="${esc(monthName(r.m))} at a glance">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(w => `<span class="wd">${w}</span>`).join('')}${cells.join('')}</div>`;
 }
@@ -1034,9 +1299,9 @@ function viewCalendar() {
   if (!MONTHS.includes(st.month)) st.month = MONTHS[0];
   const m = st.month, r = monthRange(m), mon = monthName(m, {month: 'long'});
   const month = st.ideas.filter(i => ym(i.date) === m);
-  const list = month.filter(i => (st.filter === 'all' || i.kind === st.filter) && (st.showRejected || i.status !== 'alt'));
+  const list = month.filter(i => (st.filter === 'all' || (st.filter === 'story' ? isStory(i) : i.kind === st.filter)) && (st.showRejected || i.status !== 'alt'));
   const live = month.filter(i => !gone(i)).length, approved = month.filter(i => i.status === 'approved').length;
-  const counts = k => month.filter(i => i.kind === k && !gone(i)).length;
+  const counts = k => month.filter(i => (k === 'story' ? isStory(i) : i.kind === k) && !gone(i)).length;
   const busyHere = st.busy && st.busy.m === m;
   const tabs = `<div class="months" role="tablist" aria-label="Months">${MONTHS.map(x => { const c = st.ideas.filter(i => ym(i.date) === x && !gone(i)).length; return `<button role="tab" aria-selected="${x === m}" class="mtab${x === m ? ' on' : ''}" data-m="${x}"><b>${esc(monthName(x, {month: 'long'}))}</b><small>${st.busy?.m === x ? 'Writing…' : c ? c + ' ideas' : 'Not planned yet'}</small></button>`; }).join('')}</div>`;
   let body;
@@ -1047,11 +1312,11 @@ function viewCalendar() {
     const weeks = {};
     [...list].sort((a, b) => a.date.localeCompare(b.date)).forEach(i => (weeks[monday(i.date)] ||= []).push(i));
     const thisWk = monday(iso(TODAY)), nextWk = iso(addDays(parseDay(thisWk), 7));
-    body = monthGrid(r, month.filter(i => !gone(i))) + `<div class="chips">${['all', 'occasion', 'trend', 'industry', 'brand'].map(k => `<button class="chip${st.filter === k ? ' on' : ''}" data-f="${k}">${k === 'all' ? 'All' : esc(KINDS[k])} ${k === 'all' ? '' : '(' + counts(k) + ')'}</button>`).join('')}
+    body = monthGrid(r, month.filter(i => !gone(i))) + `<div class="chips">${['all', 'occasion', 'trend', 'industry', 'brand', 'story'].map(k => `<button class="chip${st.filter === k ? ' on' : ''}" data-f="${k}">${k === 'all' ? 'All' : k === 'story' ? 'Stories' : esc(KINDS[k])} ${k === 'all' ? '' : '(' + counts(k) + ')'}</button>`).join('')}
     <button class="chip${st.showRejected ? ' on' : ''}" data-a="rejected">Show other options</button></div>` + (Object.entries(weeks).map(([wk, items]) => {
       const end = iso(addDays(parseDay(wk), 6));
       const label = wk === thisWk ? 'This week' : wk === nextWk ? 'Next week' : 'Week of ' + fmtDay(wk, {day: 'numeric', month: 'short'});
-      return `<section class="week"><h2 class="wk">${esc(label)} <small>${esc(fmtDay(wk, {day: 'numeric', month: 'short'}))} to ${esc(fmtDay(end, {day: 'numeric', month: 'short'}))} · ${items.length} post${items.length === 1 ? '' : 's'}</small></h2><div class="pages">${items.map(ideaCard).join('')}</div></section>`;
+      return `<section class="week"><h2 class="wk">${esc(label)} <small>${esc(fmtDay(wk, {day: 'numeric', month: 'short'}))} to ${esc(fmtDay(end, {day: 'numeric', month: 'short'}))} · ${(n => n + ' post' + (n === 1 ? '' : 's'))(items.filter(i => !isStory(i)).length)}${(n => n ? ' · ' + n + ' stor' + (n === 1 ? 'y' : 'ies') : '')(items.filter(isStory).length)}</small></h2><div class="pages">${items.map(ideaCard).join('')}</div></section>`;
     }).join('') || '<p class="note">No ideas match this filter.</p>');
   }
   const acts = `<button class="btn primary" data-a="generate" ${st.busy ? 'disabled' : ''}>${month.length ? 'Rebuild ' + esc(mon) + ' (keeps approved)' : 'Plan ' + esc(mon)}</button><button class="btn" data-a="add">Add a post</button><button class="btn" data-a="export" ${live ? '' : 'disabled'}>Export ${esc(mon)} CSV</button>`;
@@ -1100,6 +1365,7 @@ function brandForm(b, first) {
     <div class="f"><label class="f">Languages</label>${ch('languages', LANGS, b.languages || ['English'])}</div>
     <div class="f"><label class="f">Platforms</label>${ch('platforms', PLATFORMS, b.platforms || ['Instagram'])}</div>
     <label class="f">Posts per week<select id="b-ppw" name="ppw">${[3, 4, 5, 7].map(n => `<option value="${n}" ${(b.ppw || 4) === n ? 'selected' : ''}>${n} a week${n === 4 ? ' (recommended)' : n === 7 ? ' (every day)' : ''}</option>`).join('')}</select></label>
+    <label class="f">Instagram Stories per week<small>Extra to your posts: polls, countdowns, behind the scenes</small><select id="b-spw" name="spw">${[0, 2, 3, 5, 7].map(n => `<option value="${n}" ${(b.spw ?? 2) === n ? 'selected' : ''}>${n ? n + ' a week' + (n === 2 ? ' (recommended)' : n === 7 ? ' (every day)' : '') : 'No Stories'}</option>`).join('')}</select></label>
     <label class="f">Your own themes <small>things you like to post about</small><textarea id="b-themes" name="themes">${esc(b.themes)}</textarea></label>
     <label class="f">Never post about<textarea id="b-avoid" name="avoid">${esc(b.avoid)}</textarea></label>
     <details class="voice full" ${b.voice || b.example || b.words || (b.tone || []).length ? 'open' : ''}>
@@ -1225,6 +1491,7 @@ function render() {
   if (st.edit && (st.view !== 'studio' || st.edit.id !== st.studioId)) st.edit = null;
   $('#main').innerHTML = st.view === 'review' ? viewReview() : !st.brand ? viewWelcome() : ({home: viewWelcome, calendar: viewCalendar, studio: viewStudio, today: viewToday, signals: viewSignals, brand: viewBrand}[st.view] || viewCalendar)();
   if (FRESH.size) setTimeout(() => FRESH.clear(), 900);
+  paintDesigns();
 }
 
 /* ---------- edit dialog, export ---------- */
@@ -1259,7 +1526,7 @@ async function exportCsv() {
 function readForm(f) {
   const v = n => f.querySelector(`[name="${n}"]`).value.trim();
   const many = n => [...f.querySelectorAll(`[name="${n}"]:checked`)].map(x => x.value);
-  return {name: v('name'), website: v('website'), industry: v('industry'), category: v('category'), product: v('product'), audience: v('audience'), states: many('states'), languages: many('languages'), tone: many('tone'), platforms: many('platforms'), themes: v('themes'), avoid: v('avoid'), voice: v('voice'), style: v('style'), emoji: v('emoji'), words: v('words'), example: v('example'), ppw: Math.max(3, Number(v('ppw')) || 4)};
+  return {name: v('name'), website: v('website'), industry: v('industry'), category: v('category'), product: v('product'), audience: v('audience'), states: many('states'), languages: many('languages'), tone: many('tone'), platforms: many('platforms'), themes: v('themes'), avoid: v('avoid'), voice: v('voice'), style: v('style'), emoji: v('emoji'), words: v('words'), example: v('example'), ppw: Math.max(3, Number(v('ppw')) || 4), spw: Number(v('spw')) || 0};
 }
 document.addEventListener('submit', e => {
   if (e.target.id === 'addform') { e.preventDefault(); submitAdd(); return; }
@@ -1270,6 +1537,7 @@ document.addEventListener('submit', e => {
   if (e.target.id !== 'brandform') return;
   e.preventDefault();
   const first = !st.brand, b = readForm(e.target);
+  if (st.brand?.colors) b.colors = st.brand.colors;
   if (!b.name || !b.product) { toast('Add a brand name and what you sell'); return; }
   if (b.industry === 'other' && !b.category) { toast('Describe your category in a few words'); $('#b-cat')?.focus(); return; }
   const changed = st.brand && JSON.stringify({...st.brand, sample: 0}) !== JSON.stringify({...b, sample: 0});
@@ -1279,7 +1547,13 @@ document.addEventListener('submit', e => {
   else if (changed && st.ideas.length) { st.stale = true; st.view = 'calendar'; render(); scrollTo(0, 0); toast('Brand saved'); }
   else { toast('Brand saved'); render(); }
 });
+document.addEventListener('input', e => {
+  if (e.target.matches('input[type=color][data-dz]')) { st.brand.colors = {...colorsOf(), [e.target.dataset.dz]: e.target.value}; paintDesigns(); }
+});
 document.addEventListener('change', e => {
+  if (e.target.matches('input[type=color][data-dz]')) { st.brand.colors = {...colorsOf(), [e.target.dataset.dz]: e.target.value}; save(); render(); return; }
+  if (e.target.id === 'dz-photo') { loadPhoto(e.target.files?.[0], st.studioId); return; }
+  if (e.target.matches('select[data-a=dz-size]')) { const i = st.ideas.find(x => x.id === st.studioId); if (i) { i.design = {...(i.design || {}), size: e.target.value}; save(); render(); } return; }
   if (e.target.matches('select[data-a=fmt]') && st.studioId) { const cur = st.ideas.find(i => i.id === st.studioId); if (cur) { cur.content = cur.content ? {...cur.content, key: e.target.value} : null; if (!cur.content) cur.format = {reel: 'Reel', carousel: 'Carousel', static: 'Static post', story: 'Story', linkedin: 'LinkedIn post'}[e.target.value]; else cur.format = {reel: 'Reel', carousel: 'Carousel', static: 'Static post', story: 'Story', linkedin: 'LinkedIn post'}[e.target.value]; save(); makeContent(cur.id); } return; }
   const sel = e.target.closest('select[data-a="tr"]'); if (!sel || !sel.value) return;
   translate(sel.closest('.idea').dataset.id, sel.value);
@@ -1301,6 +1575,15 @@ document.addEventListener('click', e => {
   const a = t.dataset.a; if (!a) return;
   const card = t.closest('.idea'), idea = card && st.ideas.find(i => i.id === card.dataset.id);
   if (a === 'generate') generate();
+  else if (a === 'dz-tpl' || a === 'dz-nophoto' || a === 'dz-dl' || a === 'dz-zip') {
+    const i = st.ideas.find(x => x.id === st.studioId); if (!i) return;
+    if (a === 'dz-tpl') { i.design = {...(i.design || {}), tpl: t.dataset.tpl}; save(); render(); }
+    if (a === 'dz-nophoto') { PHOTOS[i.id] = null; try { localStorage.removeItem('hookday-photo-' + i.id); } catch {} render(); }
+    const z = designFor(i), base = `hookday-${slug()}-${i.date}-${z?.name || 'post'}`;
+    if (a === 'dz-dl' || a === 'dz-zip') toast(a === 'dz-zip' ? 'Preparing ' + z.frames.length + ' images…' : 'Preparing the image…');
+    if (a === 'dz-dl') { const cv = document.querySelector(`canvas[data-dz-n="${t.dataset.n}"]`); if (cv) canvasBlob(cv).then(bl => saveBlob(z.frames.length > 1 ? `${base}-${+t.dataset.n + 1}.png` : base + '.png', bl)); }
+    if (a === 'dz-zip') { (async () => { const files = []; for (const cv of document.querySelectorAll('canvas[data-dz-n]')) files.push({name: `${z.name}-${+cv.dataset.dzN + 1}.png`, data: new Uint8Array(await (await canvasBlob(cv)).arrayBuffer())}); saveBlob(`hookday-${slug()}-${i.date}-${z.name === 'story' ? 'stories' : z.name + 's'}.zip`, zip(files)); })(); }
+  }
   else if (a === 'add') addDlg(t.dataset.date || (st.view === 'calendar' ? firstFree(st.month) : null));
   else if (a === 'addmode') { ADD.date = $('#a-date')?.value || ADD.date; addDlg(ADD.date, t.dataset.mode); }
   else if (a === 'dlgclose') $('#dlg').close();
@@ -1340,12 +1623,12 @@ document.addEventListener('click', e => {
   else if (idea) {
     if (a === 'approve') {
       FRESH.add(idea.id);
-      const others = st.ideas.filter(x => x.id !== idea.id && x.date === idea.date && (x.status === 'suggested' || (idea.status === 'alt' && x.status === 'approved')));
+      const others = st.ideas.filter(x => x.id !== idea.id && x.date === idea.date && isStory(x) === isStory(idea) && (x.status === 'suggested' || (idea.status === 'alt' && x.status === 'approved')));
       others.forEach(x => { x.status = 'alt'; });
       idea.status = 'approved';
       if (others.length) toast(`Picked. ${others.length} other option${others.length > 1 ? 's' : ''} tucked away under "Show other options"`);
     }
-    if (a === 'unapprove') { idea.status = 'suggested'; st.ideas.forEach(x => { if (x.date === idea.date && x.status === 'alt') x.status = 'suggested'; }); }
+    if (a === 'unapprove') { idea.status = 'suggested'; st.ideas.forEach(x => { if (x.date === idea.date && x.status === 'alt' && isStory(x) === isStory(idea)) x.status = 'suggested'; }); }
     if (a === 'restore') { idea.status = 'suggested'; FRESH.add(idea.id); }
     if (a === 'reject') { tearOff(idea.id); FRESH.add(idea.id); idea.status = 'rejected'; }
     if (a === 'edit') return openEdit(idea.id);
