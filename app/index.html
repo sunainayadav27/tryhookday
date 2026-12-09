@@ -170,6 +170,10 @@ h2{font-size:20px;letter-spacing:-.02em;margin:0 0 12px}
 .sentbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border:1px dashed var(--line);border-radius:14px;padding:10px 14px;margin:0 0 18px;font-size:14px}
 .sentbar b{font-family:ui-monospace,Menlo,monospace;letter-spacing:.04em}
 .sentbar .btn{margin-left:auto}
+.floatbar{position:sticky;bottom:12px;z-index:15;margin-top:18px}
+body:has(.floatbar) .toast{bottom:96px}
+@media (max-width:600px){body:has(.floatbar) .toast{bottom:140px}}
+.floatbar .sentbar{margin:0;border-style:solid;background:var(--card);box-shadow:0 6px 24px #0003}
 .codebox{font:700 28px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.08em;background:var(--soft);border-radius:12px;padding:12px 16px;text-align:center;margin:10px 0}
 .msg{width:100%;min-height:120px;font-size:14px}
 .rv{max-width:820px;margin:0 auto}
@@ -673,10 +677,19 @@ async function makeContent(id, change, noteAt) {
   } catch (e) { toast(errText(e)); }
   delete i.making; save(); render();
 }
+const todoIds = m => st.ideas.filter(i => i.status === 'approved' && !i.content && !i.making && !QUEUE.includes(i.id) && (!m || ym(i.date) === m) && MONTHS.includes(ym(i.date))).sort((x, y) => x.date.localeCompare(y.date)).map(i => i.id);
+function createBar(m) {
+  const appr = st.ideas.filter(i => ym(i.date) === m && i.status === 'approved'); if (!appr.length) return '';
+  const mon = monthName(m, {month: 'long'}), here = todoIds(m).length, all = todoIds().length, done = appr.filter(i => i.content).length;
+  if (makeAll.running) return `<div class="sentbar" role="status"><span class="spin"></span><span>Writing content for your approved posts… ${QUEUE.length + 1} left</span><button class="btn small" data-v="studio">Watch in Create</button></div>`;
+  if (!here && !all) return `<div class="sentbar" role="status"><span><b style="font-family:inherit;letter-spacing:0">All ${appr.length} approved posts in ${esc(mon)} have content.</b></span><button class="btn small" data-v="studio">Open in Create</button></div>`;
+  return `<div class="sentbar"><span><b style="font-family:inherit;letter-spacing:0">${appr.length} approved in ${esc(mon)}</b> · ${done} written</span>${AI ? '' : '<span>Open this page in Claude to create content.</span>'}
+    ${here ? `<button class="btn small primary" data-a="make-all" ${AI ? '' : 'disabled'}>Create content for all ${here}</button>` : ''}${all > here ? `<button class="btn small" data-a="make-all" data-scope="all" ${AI ? '' : 'disabled'} style="margin-left:${here ? '0' : 'auto'}">All months (${all})</button>` : ''}</div>`;
+}
 async function makeAll(ids) {
   QUEUE.push(...ids.filter(x => !QUEUE.includes(x))); if (makeAll.running) return; makeAll.running = true;
   while (QUEUE.length) { const id = QUEUE.shift(); await makeContent(id); render(); }
-  makeAll.running = false; render();
+  makeAll.running = false; toast('Done. Your approved posts have content.'); render();
 }
 const L = v => Array.isArray(v) ? v : [];
 const T = v => esc(String(v ?? ''));
@@ -712,12 +725,12 @@ function viewStudio() {
   const done = list.filter(i => i.content).length, ready = list.filter(i => i.content?.ready).length;
   if (!list.some(i => i.id === st.studioId)) st.studioId = list[0]?.id || null;
   const cur = list.find(i => i.id === st.studioId);
-  const todo = list.filter(i => !i.content && !i.making).map(i => i.id);
+  const todo = todoIds(m);
   const tabs = `<div class="months" role="tablist" aria-label="Months">${MONTHS.map(x => { const a = st.ideas.filter(i => ym(i.date) === x && i.status === 'approved'); return `<button role="tab" aria-selected="${x === m}" class="mtab${x === m ? ' on' : ''}" data-m="${x}"><b>${esc(monthName(x, {month: 'long'}))}</b><small>${a.length ? `${a.filter(i => i.content).length} of ${a.length} written` : 'Nothing approved yet'}</small></button>`; }).join('')}</div>`;
-  const acts = `<button class="btn primary" data-a="make-all" ${todo.length && AI ? '' : 'disabled'}>${todo.length ? `Create all ${todo.length} remaining` : 'All written'}</button><button class="btn" data-a="send-review">${st.reviews[m] ? 'Update approval link' : 'Send for approval'}</button><button class="btn" data-a="pack" ${done ? '' : 'disabled'}>Download ${esc(mon)} content</button>`;
+  const acts = `<button class="btn primary" data-a="make-all" ${todo.length && AI ? '' : 'disabled'}>${todo.length ? `Create all ${todo.length} remaining` : 'All written'}</button>${todoIds().length > todo.length ? `<button class="btn" data-a="make-all" data-scope="all" ${AI ? '' : 'disabled'}>All months (${todoIds().length})</button>` : ''}<button class="btn" data-a="send-review">${st.reviews[m] ? 'Update approval link' : 'Send for approval'}</button><button class="btn" data-a="pack" ${done ? '' : 'disabled'}>Download ${esc(mon)} content</button>`;
   const head = stage('#7c3aed', 'CREATE', `Create content for ${esc(mon)}`, list.length ? `${list.length} approved posts · ${done} written · ${ready} ready to post` : 'Approve ideas in the calendar, then turn them into scripts and posts here', list.length ? acts : '', makeAll.running ? `<div class="working"><span class="spin"></span>Writing ${QUEUE.length + 1} more…</div>` : '');
   if (!list.length) return head + `<div class="wrap pad">${tabs}<div class="empty"><h2>No approved posts in ${esc(mon)} yet</h2><p>Approve the ideas you like on the calendar. Each one gets a script, slides or a ready post here.</p><button class="btn primary" data-v="calendar">Open the calendar</button></div></div>`;
-  const item = i => `<button class="cs-item${i.id === st.studioId ? ' on' : ''} k-${esc(i.kind)}" data-pick="${esc(i.id)}"><span class="cs-d"><b>${parseDay(i.date).getDate()}</b>${esc(fmtDay(i.date, {month: 'short'}))}</span><span class="cs-t"><b>${esc(i.hook)}</b><small>${esc(FORMATS[i.content?.key || fmtKey(i.format)].split(' (')[0])} · ${i.making ? 'Writing…' : i.content?.ready ? 'Ready to post ✓' : i.content ? 'Draft ready' : 'Not written yet'}${fbTag(i)}</small></span></button>`;
+  const item = i => `<button class="cs-item${i.id === st.studioId ? ' on' : ''} k-${esc(i.kind)}" data-pick="${esc(i.id)}"><span class="cs-d"><b>${parseDay(i.date).getDate()}</b>${esc(fmtDay(i.date, {month: 'short'}))}</span><span class="cs-t"><b>${esc(i.hook)}</b><small>${esc(FORMATS[i.content?.key || fmtKey(i.format)].split(' (')[0])} · ${i.making ? 'Writing…' : QUEUE.includes(i.id) ? 'In the queue' : i.content?.ready ? 'Ready to post ✓' : i.content ? 'Draft ready' : 'Not written yet'}${fbTag(i)}</small></span></button>`;
   let panel = '';
   if (cur) {
     const key = cur.content?.key || fmtKey(cur.format);
@@ -1044,7 +1057,8 @@ function viewCalendar() {
   const acts = `<button class="btn primary" data-a="generate" ${st.busy ? 'disabled' : ''}>${month.length ? 'Rebuild ' + esc(mon) + ' (keeps approved)' : 'Plan ' + esc(mon)}</button><button class="btn" data-a="add">Add a post</button><button class="btn" data-a="export" ${live ? '' : 'disabled'}>Export ${esc(mon)} CSV</button>`;
   const extra = (st.stale && !st.busy ? `<div class="notice">Your brand details changed. Rebuild to get ideas that use them; approved pages stay.<button class="btn small" data-a="generate">Rebuild ${esc(mon)}</button></div>` : '') + (st.error ? `<div class="err">${esc(st.error)}</div>` : '') + (st.busy ? `<div class="working"><span class="spin"></span>${esc(st.busy.label)}</div>` : '');
   const sub = month.length ? `${live} ideas · ${approved} approved · ${r.start === r.first ? 'whole month' : esc(fmtDay(r.start, {day: 'numeric', month: 'short'})) + ' to ' + esc(fmtDay(r.end, {day: 'numeric', month: 'short'}))}` : `${r.days} days to plan`;
-  return stage('#ff5a1f', 'HOOKS', `${esc(monthName(m))} for ${esc(st.brand.name)}`, sub, acts, extra) + `<div class="wrap pad">${tabs}${body}</div>`;
+  const bar = month.length ? createBar(m) : '';
+  return stage('#ff5a1f', 'HOOKS', `${esc(monthName(m))} for ${esc(st.brand.name)}`, sub, acts, extra) + `<div class="wrap pad">${tabs}${body}${bar ? `<div class="floatbar">${bar}</div>` : ''}</div>`;
 }
 function viewToday() {
   const sig = signalsFor(st.brand), t = iso(TODAY), tm = iso(addDays(TODAY, 1));
@@ -1302,7 +1316,7 @@ document.addEventListener('click', e => {
   else if (a === 'sharemsg') shareDlg(st.month, false);
   else if (a === 'copymsg') navigator.clipboard?.writeText($('#sharemsg').value).then(() => toast('Message copied'), () => { $('#sharemsg').select(); toast('Select the message and copy it'); });
   else if (a === 'fixnote') { const cur = st.ideas.find(i => i.id === st.studioId), f = cur && fbFor(cur); if (f) makeContent(cur.id, f.note, f.at); }
-  else if (a === 'make-all') { const ids = st.ideas.filter(i => ym(i.date) === st.month && i.status === 'approved' && !i.content).sort((x, y) => x.date.localeCompare(y.date)).map(i => i.id); if (ids.length) { st.studioId = ids[0]; makeAll(ids); } }
+  else if (a === 'make-all') { const ids = todoIds(t.dataset.scope === 'all' ? null : st.month); if (ids.length) { const first = st.ideas.find(i => i.id === ids[0]); st.month = ym(first.date); st.studioId = ids[0]; st.view = 'studio'; scrollTo(0, 0); makeAll(ids); toast(`Writing ${ids.length} post${ids.length > 1 ? 's' : ''}. You can keep working while it runs.`); } }
   else if (a === 'pack') { const items = st.ideas.filter(i => ym(i.date) === st.month && i.status === 'approved' && i.content).sort((x, y) => x.date.localeCompare(y.date)); saveFile(`hookday-${slug()}-${st.month}-content.txt`, items.map(contentText).join('\n\n' + '='.repeat(40) + '\n\n')); }
   else if (['make', 'remake', 'ready', 'copy', 'dl1'].includes(a) && st.studioId) {
     const cur = st.ideas.find(i => i.id === st.studioId); if (!cur) return;
