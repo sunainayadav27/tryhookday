@@ -160,6 +160,29 @@ h2{font-size:20px;letter-spacing:-.02em;margin:0 0 12px}
 .li-post{white-space:pre-wrap;font-size:15px;line-height:1.6}
 .cs-change{display:flex;gap:8px;margin-top:4px}
 .cs-change input{flex:1}
+.fb{border-radius:12px;padding:10px 12px;margin:4px 0 6px;font-size:14px;border:1px solid var(--line)}
+.fb small{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.fb p{margin:0 0 6px;white-space:pre-wrap}
+.fb.ok{background:var(--ok-soft);border-color:transparent}.fb.ok small{color:var(--ok)}
+.fb.ch{background:var(--accent-soft);border-color:transparent}.fb.ch small{color:var(--accent-ink)}
+.fb .row-actions{margin-top:4px}
+.sentbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border:1px dashed var(--line);border-radius:14px;padding:10px 14px;margin:0 0 18px;font-size:14px}
+.sentbar b{font-family:ui-monospace,Menlo,monospace;letter-spacing:.04em}
+.sentbar .btn{margin-left:auto}
+.codebox{font:700 28px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.08em;background:var(--soft);border-radius:12px;padding:12px 16px;text-align:center;margin:10px 0}
+.msg{width:100%;min-height:120px;font-size:14px}
+.rv{max-width:820px;margin:0 auto}
+.rv-enter{max-width:480px;margin:0 auto;display:grid;gap:12px}
+.rv-enter input{text-transform:uppercase;font:600 20px ui-monospace,Menlo,monospace;letter-spacing:.08em;text-align:center}
+.rv-who{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 18px}
+.rv-who input{max-width:260px}
+.rv-list{display:grid;gap:26px}
+.rv-list .cs-sheet{max-width:none}
+.rv-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.rv-acts textarea{width:100%;min-height:70px}
+.rv-note{font-size:13px;color:var(--muted);margin:6px 0 0}
+.cs-item small i{font-style:normal;font-weight:700}
+.cs-item small i.ok{color:var(--ok)}.cs-item small i.ch{color:var(--accent-ink)}
 @media (max-width:900px){.studio{grid-template-columns:1fr}.cs-list{position:static;max-height:none;flex-direction:row;overflow-x:auto}.cs-item{flex:0 0 240px}.cs-row{grid-template-columns:1fr;gap:2px}}
 details.voice{border:1px solid var(--line);border-radius:14px;padding:0 16px;background:var(--soft)}
 details.voice summary{cursor:pointer;padding:14px 0;font-weight:700}
@@ -297,23 +320,25 @@ const monthName = (m, o = {month: 'long', year: 'numeric'}) => parseDay(m + '-01
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 
-let DATA = null, AI = null, DL = null, COL = null;
+let DATA = null, AI = null, DL = null, COL = null, DB = null, ME = null, CANWRITE = null;
+const APP_URL = 'https://claude.ai/artifact/AbEW5bk8qXNoAgnTvH9inh';
 const FRESH = new Set();
 const gone = i => i.status === 'rejected' || i.status === 'alt';
-const st = {studioId: null, month: MONTHS[0], stale: false, brand: null, ideas: [], view: 'calendar', filter: 'all', showRejected: false, busy: null, error: '', sigTab: 'trends'};
+const st = {studioId: null, month: MONTHS[0], stale: false, brand: null, ideas: [], view: 'calendar', filter: 'all', showRejected: false, busy: null, error: '', sigTab: 'trends', reviews: {}, feedback: {}, rv: null};
 
 /* ---------- storage: this viewer's private db, with browser storage as backup ---------- */
-function loadLocal() { try { const s = JSON.parse(localStorage.getItem('hookday') || 'null'); if (s) { st.brand = s.brand || null; st.ideas = (s.ideas || []).map(({making, swapping, translating, ...x}) => x); } } catch {} }
+function loadLocal() { try { const s = JSON.parse(localStorage.getItem('hookday') || 'null'); if (s) { st.brand = s.brand || null; st.ideas = (s.ideas || []).map(({making, swapping, translating, ...x}) => x); st.reviews = s.reviews || {}; } } catch {} }
 let saveTimer = null;
 const DIRTY = new Set(); // ideas whose content changed since the last save
 function save() {
-  try { localStorage.setItem('hookday', JSON.stringify({brand: st.brand, ideas: st.ideas})); } catch {}
+  try { localStorage.setItem('hookday', JSON.stringify({brand: st.brand, ideas: st.ideas, reviews: st.reviews})); } catch {}
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
     if (!COL) return;
     try {
       await COL.doc('brand').set({brand: st.brand});
       await COL.doc('ideas').set({items: st.ideas.map(({content, making, ...rest}) => rest)});
+      await COL.doc('reviews').set({items: st.reviews});
       for (const id of [...DIRTY]) { const i = st.ideas.find(x => x.id === id); DIRTY.delete(id); if (i?.content) await COL.doc('c_' + id).set({type: 'content', id, content: i.content}); }
     } catch (e) { console.warn('db save failed', e); }
   }, 700);
@@ -325,12 +350,14 @@ async function connect() {
   const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
   if (!db || !user) return;
   const id = await user.id(); if (!id) return;
+  DB = db; ME = id; user.can('data.write').then(v => { CANWRITE = v; });
   const col = db.collection('data/users/' + id);
   const timer = new Promise(r => setTimeout(() => r(null), 10000));
-  const got = await Promise.race([Promise.all([col.doc('brand').get(), col.doc('ideas').get()]), timer]).catch(() => null);
+  const got = await Promise.race([Promise.all([col.doc('brand').get(), col.doc('ideas').get(), col.doc('reviews').get()]), timer]).catch(() => null);
   COL = col;
   if (!got) return;
-  const [b, i] = got;
+  const [b, i, rvs] = got;
+  if (rvs.exists && rvs.data().items) st.reviews = JSON.parse(JSON.stringify(rvs.data().items));
   if (b.exists && b.data().brand) st.brand = b.data().brand;
   if (i.exists && Array.isArray(i.data().items)) {
     const local = Object.fromEntries(st.ideas.filter(x => x.content).map(x => [x.id, x.content]));
@@ -340,6 +367,8 @@ async function connect() {
     const cs = await Promise.race([col.where('type', '==', 'content').get(), new Promise(r => setTimeout(() => r(null), 10000))]);
     cs?.docs.forEach(d => { const v = d.data(), it = st.ideas.find(x => x.id === v.id); if (it && v.content) it.content = JSON.parse(JSON.stringify(v.content)); });
   } catch {}
+  watchReviews();
+  if (st.rv?.code && !st.rv.pack) openReview(st.rv.code);
   render();
 }
 function setAi(on, label) { $('#ai-status').innerHTML = '<span class="dot' + (on ? ' on' : '') + '"></span>' + esc(label); }
@@ -609,12 +638,12 @@ ${TASKS[key]}
 - Write everything in the brand voice above, in English (or Hinglish if their language style says so).
 - Keep the hook's promise; make it specific to this brand and product, never generic.
 - Respect the "Never" list; no medical, financial or price claims that aren't in the brand details.
-${change && prev ? `\nTHE CURRENT VERSION\n${JSON.stringify(prev)}\n\nCHANGE REQUESTED BY THE BRAND: ${change}\nRewrite it with this change and keep what already works.\n` : ''}
+${change && prev ? `\nTHE CURRENT VERSION\n${JSON.stringify(prev)}\n\nCHANGE REQUESTED BY THE BRAND: ${change}\nRewrite it with this change and keep what already works.\n` : change ? `\nNOTE FROM THE BRAND'S REVIEWER (follow it): ${change}\n` : ''}
 Reply with only one JSON object of this shape:
 ${SHAPES[key]}`;
 }
 const QUEUE = [];
-async function makeContent(id, change) {
+async function makeContent(id, change, noteAt) {
   const i = st.ideas.find(x => x.id === id); if (!i) return;
   if (!AI) { toast('Content needs Claude. Open this page in Claude to create scripts.'); return; }
   if (i.making) return;
@@ -623,7 +652,7 @@ async function makeContent(id, change) {
   try {
     const o = await AI.json(contentPrompt(i, key, change, change ? i.content?.data : null), {cache: false});
     if (!o || typeof o !== 'object') throw {code: 'invalid_json'};
-    i.content = {key, data: o, at: new Date().toISOString(), ready: false, v: (i.content?.v || 0) + 1};
+    i.content = {key, data: o, at: new Date().toISOString(), ready: false, v: (i.content?.v || 0) + 1, ...(noteAt ? {noteAt} : {})};
     DIRTY.add(i.id); toast(change ? 'Rewritten' : 'Content ready');
   } catch (e) { toast(errText(e)); }
   delete i.making; save(); render();
@@ -669,10 +698,10 @@ function viewStudio() {
   const cur = list.find(i => i.id === st.studioId);
   const todo = list.filter(i => !i.content && !i.making).map(i => i.id);
   const tabs = `<div class="months" role="tablist" aria-label="Months">${MONTHS.map(x => { const a = st.ideas.filter(i => ym(i.date) === x && i.status === 'approved'); return `<button role="tab" aria-selected="${x === m}" class="mtab${x === m ? ' on' : ''}" data-m="${x}"><b>${esc(monthName(x, {month: 'long'}))}</b><small>${a.length ? `${a.filter(i => i.content).length} of ${a.length} written` : 'Nothing approved yet'}</small></button>`; }).join('')}</div>`;
-  const acts = `<button class="btn primary" data-a="make-all" ${todo.length && AI ? '' : 'disabled'}>${todo.length ? `Create all ${todo.length} remaining` : 'All written'}</button><button class="btn" data-a="pack" ${done ? '' : 'disabled'}>Download ${esc(mon)} content</button>`;
+  const acts = `<button class="btn primary" data-a="make-all" ${todo.length && AI ? '' : 'disabled'}>${todo.length ? `Create all ${todo.length} remaining` : 'All written'}</button><button class="btn" data-a="send-review">${st.reviews[m] ? 'Update approval link' : 'Send for approval'}</button><button class="btn" data-a="pack" ${done ? '' : 'disabled'}>Download ${esc(mon)} content</button>`;
   const head = stage('#7c3aed', 'CREATE', `Create content for ${esc(mon)}`, list.length ? `${list.length} approved posts · ${done} written · ${ready} ready to post` : 'Approve ideas in the calendar, then turn them into scripts and posts here', list.length ? acts : '', makeAll.running ? `<div class="working"><span class="spin"></span>Writing ${QUEUE.length + 1} more…</div>` : '');
   if (!list.length) return head + `<div class="wrap pad">${tabs}<div class="empty"><h2>No approved posts in ${esc(mon)} yet</h2><p>Approve the ideas you like on the calendar. Each one gets a script, slides or a ready post here.</p><button class="btn primary" data-v="calendar">Open the calendar</button></div></div>`;
-  const item = i => `<button class="cs-item${i.id === st.studioId ? ' on' : ''} k-${esc(i.kind)}" data-pick="${esc(i.id)}"><span class="cs-d"><b>${parseDay(i.date).getDate()}</b>${esc(fmtDay(i.date, {month: 'short'}))}</span><span class="cs-t"><b>${esc(i.hook)}</b><small>${esc(FORMATS[i.content?.key || fmtKey(i.format)].split(' (')[0])} · ${i.making ? 'Writing…' : i.content?.ready ? 'Ready to post ✓' : i.content ? 'Draft ready' : 'Not written yet'}</small></span></button>`;
+  const item = i => `<button class="cs-item${i.id === st.studioId ? ' on' : ''} k-${esc(i.kind)}" data-pick="${esc(i.id)}"><span class="cs-d"><b>${parseDay(i.date).getDate()}</b>${esc(fmtDay(i.date, {month: 'short'}))}</span><span class="cs-t"><b>${esc(i.hook)}</b><small>${esc(FORMATS[i.content?.key || fmtKey(i.format)].split(' (')[0])} · ${i.making ? 'Writing…' : i.content?.ready ? 'Ready to post ✓' : i.content ? 'Draft ready' : 'Not written yet'}${fbTag(i)}</small></span></button>`;
   let panel = '';
   if (cur) {
     const key = cur.content?.key || fmtKey(cur.format);
@@ -682,14 +711,138 @@ function viewStudio() {
       <div class="pdate"><b>${parseDay(cur.date).getDate()}</b><span>${esc(fmtDay(cur.date, {month: 'short'}))}<br>${esc(fmtDay(cur.date, {weekday: 'short'}))}</span></div>
       <p class="hook">${esc(cur.content?.data?.title || cur.hook)}</p>
       <div class="cs-tools">${fmtSel}</div>
+      ${fbBox(cur)}
       ${cur.making ? `<div class="blank"><span class="spin"></span>${esc(cur.making)}</div>` : cur.content ? contentBody(cur) + `
       <form class="cs-change" id="changeform"><input type="text" id="cs-change" placeholder="Ask for a change: shorter, funnier, add a Hindi line, use a customer review…" aria-label="Change request"><button class="btn small" type="submit">Rewrite</button></form>
       <div class="row-actions"><button class="btn small primary" data-a="ready">${cur.content.ready ? 'Ready to post ✓' : 'Mark ready to post'}</button><button class="btn small" data-a="copy">Copy</button><button class="btn small" data-a="dl1">Download</button><button class="btn small" data-a="remake">Write a new version</button></div>`
       : `<div class="blank"><p>${AI ? `Hookday will write the ${esc(FORMATS[key].toLowerCase())} in ${esc(st.brand.name)}'s voice.` : 'Open this page in Claude to write content.'}</p><button class="btn primary" data-a="make" ${AI ? '' : 'disabled'}>Create content</button></div>`}
     </div></div>`;
   }
-  return head + `<div class="wrap pad">${tabs}<div class="studio"><nav class="cs-list" aria-label="Approved posts">${list.map(item).join('')}</nav><section class="cs-panel">${panel}</section></div></div>`;
+  return head + `<div class="wrap pad">${tabs}${reviewBar(list)}<div class="studio"><nav class="cs-list" aria-label="Approved posts">${list.map(item).join('')}</nav><section class="cs-panel">${panel}</section></div></div>`;
 }
+/* ---------- approval links: a shared review pack per brand-month, notes from the reviewer ---------- */
+const SUBS = {};
+function watchReviews() {
+  if (!DB) return;
+  for (const [m, r] of Object.entries(st.reviews)) {
+    if (SUBS[r.code]) continue;
+    SUBS[r.code] = DB.collection(`reviews/${r.code}/notes`).onSnapshot(q => {
+      q.docs.forEach(d => { const v = d.data(); st.feedback[d.id] = {...v, code: r.code}; });
+      if (!st.rv) render();
+    }, () => { delete SUBS[r.code]; });
+  }
+}
+const newCode = () => {
+  const pre = (st.brand.name.replace(/[^A-Za-z0-9]/g, '').toUpperCase() + 'HOOK').slice(0, 4);
+  const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c = '';
+  const r = crypto.getRandomValues(new Uint32Array(5)); r.forEach(x => { c += abc[x % abc.length]; });
+  return pre + '-' + c;
+};
+const packPost = i => ({id: i.id, date: i.date, kind: i.kind, platform: i.platform || '', format: i.format || '', hook: i.hook, caption: i.caption || '', hashtags: i.hashtags || [], key: i.content?.key || null, data: i.content?.data || null, v: i.content?.v || 0});
+async function sendForReview() {
+  const m = st.month;
+  const list = st.ideas.filter(i => ym(i.date) === m && i.status === 'approved').sort((a, b) => a.date.localeCompare(b.date));
+  if (!list.length) return;
+  if (!DB || !ME) { toast('Approval links need this page open in Claude, signed in'); return; }
+  const old = st.reviews[m], code = old?.code || newCode();
+  const pack = {type: 'review', brand: st.brand.name, month: m, by: ME, at: new Date().toISOString(), posts: list.map(packPost)};
+  if (JSON.stringify(pack).length > 240000) { toast('This month is too big for one link. Send fewer posts.'); return; }
+  try { await DB.doc('reviews/' + code).set(pack); }
+  catch (e) { toast(e?.code === 'invalid_argument' ? 'You need edit access to this page to send for approval' : 'Could not create the link. Try again.'); return; }
+  st.reviews[m] = {code, at: pack.at, n: list.length, vs: Object.fromEntries(list.map(i => [i.id, i.content?.v || 0]))}; save(); watchReviews(); render();
+  shareDlg(m, !!old);
+}
+function shareText(m) {
+  const r = st.reviews[m];
+  return `Hi! Our ${monthName(m, {month: 'long'})} social posts for ${st.brand.name} are ready for your approval.\n\n1. Open ${APP_URL}\n2. Tap "Review posts"\n3. Enter the code ${r.code}\n\nApprove each post or tell us what to change. Thank you!`;
+}
+function shareDlg(m, updated) {
+  const r = st.reviews[m], d = $('#dlg');
+  d.innerHTML = `<form method="dialog" class="confirm"><h2>${updated ? 'Approval link updated' : 'Approval link ready'}</h2>
+    <p>${updated ? 'Your reviewer now sees the latest version of every post. Their earlier notes stay.' : `Send this to whoever signs off on your posts: a founder, client or manager. They review all ${r.n} posts for ${esc(monthName(m, {month: 'long'}))} and you see their answers here.`}</p>
+    <div class="codebox">${esc(r.code)}</div>
+    <textarea class="msg" id="sharemsg" readonly aria-label="Message to send">${esc(shareText(m))}</textarea>
+    <p class="rv-note">They need to be signed in to Claude, and you need to share this page with them as a Contributor so they can reply. On hookday.in this will be a plain link that needs no sign-in.</p>
+    <div class="actions"><button class="btn primary" type="button" data-a="copymsg">Copy message</button><button class="btn" value="ok">Done</button></div></form>`;
+  d.onclose = null; d.returnValue = ''; d.showModal();
+}
+const fbFor = i => { const f = st.feedback[i.id]; return f && f.code === st.reviews[ym(i.date)]?.code ? f : null; };
+function fbBox(i) {
+  const f = fbFor(i); if (!f) return '';
+  const who = f.name || 'Your reviewer', stale = !!i.content && (i.content.noteAt === f.at || (f.v > 0 && i.content.v > f.v));
+  if (f.status === 'approved') return `<div class="fb ok"><small>Approved</small><p>${esc(who)} approved this post${f.note ? ': “' + esc(f.note) + '”' : '.'}</p>${stale ? '<p>You changed it after they approved. Update the link so they see the new version.</p>' : ''}</div>`;
+  if (resent(i, f)) return `<div class="fb"><small>Sent back to ${esc(who)}</small><p>They asked: “${esc(f.note || '')}”. The new version is waiting for their review.</p></div>`;
+  return `<div class="fb ch"><small>Changes requested</small><p>${esc(who)}: “${esc(f.note || 'Please change this')}”</p>${stale ? '<p>You rewrote it after this note. Update the approval link so they can check it again.</p>' : `<div class="row-actions"><button class="btn small primary" data-a="fixnote" ${AI && !i.making ? '' : 'disabled'}>${i.content ? 'Rewrite with this note' : 'Write it with this note'}</button></div>`}</div>`;
+}
+const resent = (i, f) => f && f.status !== 'approved' && (st.reviews[ym(i.date)]?.vs?.[i.id] || 0) > (f.v || 0);
+const fbTag = i => { const f = fbFor(i); return !f ? '' : f.status === 'approved' ? ' · <i class="ok">Approved ✓</i>' : resent(i, f) ? ' · Sent back to check' : ' · <i class="ch">Changes asked</i>'; };
+function reviewBar(list) {
+  const r = st.reviews[st.month]; if (!r || !list.length) return '';
+  const got = list.filter(fbFor), ok = got.filter(i => fbFor(i).status === 'approved').length, back = got.filter(i => resent(i, fbFor(i))).length, ch = got.length - ok - back;
+  const changed = list.length !== r.n || list.some(i => (i.content?.v || 0) !== (r.vs?.[i.id] ?? -1));
+  return `<div class="sentbar" role="status"><span>Sent for approval · code <b>${esc(r.code)}</b></span><span>${got.length ? `${ok} approved · ${ch} need changes · ${list.length - got.length + back} waiting` : 'Waiting for their review'}</span>${changed ? '<span><b style="font-family:inherit;letter-spacing:0">Posts changed since you sent them.</b> Update the approval link so your reviewer sees them.</span>' : ''}<button class="btn small" data-a="sharemsg">Copy message</button></div>`;
+}
+
+/* reviewer side */
+let RV_SUB = null;
+const reviewer = () => { try { return localStorage.getItem('hookday-reviewer') || ''; } catch { return ''; } };
+async function openReview(code) {
+  code = code.trim().toUpperCase().replace(/\s+/g, '');
+  st.rv = {code, pack: null, notes: {}, open: null, loading: true, err: ''}; st.view = 'review'; render();
+  if (!/^[A-Z0-9]{2,8}-[A-Z0-9]{3,8}$/.test(code)) { Object.assign(st.rv, {loading: false, err: 'That code doesn\'t look right. It looks like GLOW-7K2PQ.'}); render(); return; }
+  if (!DB) { Object.assign(st.rv, {loading: !window.claude ? false : true, err: window.claude ? '' : 'Reviewing needs this page open in Claude, signed in.'}); render(); return; }
+  const snap = await Promise.race([DB.doc('reviews/' + code).get(), new Promise(r => setTimeout(() => r(null), 10000))]).catch(() => null);
+  if (!st.rv || st.rv.code !== code) return;
+  if (!snap) { Object.assign(st.rv, {loading: false, err: 'Could not load the posts. Check your connection and try again.'}); render(); return; }
+  if (!snap.exists) { Object.assign(st.rv, {loading: false, err: 'No posts found for this code. Check it with the brand.'}); render(); return; }
+  st.rv.pack = JSON.parse(JSON.stringify(snap.data())); st.rv.loading = false;
+  try { localStorage.setItem('hookday-lastcode', code); } catch {}
+  RV_SUB?.(); RV_SUB = DB.collection(`reviews/${code}/notes`).onSnapshot(q => { if (!st.rv || st.rv.code !== code) return; q.docs.forEach(d => { st.rv.notes[d.id] = d.data(); }); render(); }, () => {});
+  render();
+}
+async function sendNote(id, status, note) {
+  const rv = st.rv, p = rv?.pack?.posts.find(x => x.id === id); if (!p) return;
+  const name = ($('#rv-name')?.value || reviewer()).trim();
+  if (!name) { toast('Add your name first, so the brand knows who replied'); $('#rv-name')?.focus(); return; }
+  try { localStorage.setItem('hookday-reviewer', name); } catch {}
+  const body = {status, note: note || '', name, v: p.v || 0, at: new Date().toISOString()};
+  rv.notes[id] = body; rv.open = null; render();
+  try { await DB.doc(`reviews/${rv.code}/notes/${id}`).set(body); toast(status === 'approved' ? 'Approved' : 'Sent to the brand'); }
+  catch (e) { delete rv.notes[id]; rv.cantWrite = true; render(); toast('You can read these posts but not reply here. Ask the brand to share the page with you as a Contributor.'); }
+}
+function viewReview() {
+  const rv = st.rv;
+  const head = (h, sub) => stage('#0f8a52', 'REVIEW', h, sub);
+  if (!rv || (!rv.pack && !rv.loading)) {
+    let last = ''; try { last = localStorage.getItem('hookday-lastcode') || ''; } catch {}
+    return head('Review posts', 'A brand asked you to approve their posts. Enter the code they sent you.') + `<div class="wrap pad"><form class="rv-enter" id="rvform">
+      <label class="f">Review code<input type="text" id="rv-code" autocomplete="off" spellcheck="false" placeholder="GLOW-7K2PQ" value="${esc(rv?.code || last)}"></label>
+      ${rv?.err ? `<p class="err" role="alert">${esc(rv.err)}</p>` : ''}
+      <button class="btn primary" type="submit">Open posts</button>
+      <button class="btn" type="button" data-v="home">Back to Hookday</button></form></div>`;
+  }
+  if (rv.loading) return head('Review posts', 'Opening ' + esc(rv.code) + '…') + `<div class="wrap pad"><div class="blank"><span class="spin"></span>Loading the posts…</div></div>`;
+  const pk = rv.pack, posts = L(pk.posts), notes = rv.notes;
+  const done = posts.filter(p => notes[p.id] && (notes[p.id].v || 0) >= (p.v || 0)), ok = done.filter(p => notes[p.id].status === 'approved').length;
+  const card = p => {
+    const n = notes[p.id], fresh = n && (n.v || 0) >= (p.v || 0), key = p.key || fmtKey(p.format);
+    const body = p.data ? contentBody({content: {key, data: p.data}}) : `<div class="cs-cap"><small>Caption draft</small><p>${esc(p.caption)}</p></div><p class="rv-note">The full ${esc(FORMATS[key].split(' (')[0].toLowerCase())} isn't written yet. You're approving the idea.</p>`;
+    const state = n ? (n.status === 'approved' ? `<div class="fb ok"><small>${fresh ? 'You approved this' : 'Updated since you approved it'}</small>${n.note ? `<p>“${esc(n.note)}”</p>` : ''}</div>` : `<div class="fb ch"><small>${fresh ? 'You asked for changes' : 'Updated since your note. Check it again.'}</small><p>“${esc(n.note)}”</p></div>`) : '';
+    const acts = rv.open === p.id
+      ? `<form class="rv-acts" data-note="${esc(p.id)}"><textarea id="rv-txt" placeholder="What should change? e.g. use our new product photo, make the hook shorter" aria-label="What should change"></textarea><button class="btn small primary" type="submit">Send note</button><button class="btn small" type="button" data-a="rv-cancel">Cancel</button></form>`
+      : `<div class="rv-acts"><button class="btn small primary" data-a="rv-ok" data-pid="${esc(p.id)}" ${rv.cantWrite ? 'disabled' : ''}>${n?.status === 'approved' && fresh ? 'Approved ✓' : 'Approve'}</button><button class="btn small" data-a="rv-ch" data-pid="${esc(p.id)}" ${rv.cantWrite ? 'disabled' : ''}>Ask for changes</button></div>`;
+    return `<article class="idea approved k-${esc(p.kind)} cs-sheet" aria-label="${esc(fmtDay(p.date, {day: 'numeric', month: 'long'}))}"><div class="sheet">
+      <div class="idea-top"><span class="kchip">${esc(KINDS[p.kind] || 'Post')}</span><span class="fmt">${esc(FORMATS[key].split(' (')[0])} · ${esc(p.platform)}</span></div>
+      <div class="pdate"><b>${parseDay(p.date).getDate()}</b><span>${esc(fmtDay(p.date, {month: 'short'}))}<br>${esc(fmtDay(p.date, {weekday: 'short'}))}</span></div>
+      <p class="hook">${esc(p.data?.title || p.hook)}</p>${body}${state}${acts}</div></article>`;
+  };
+  return head(`${esc(pk.brand)} · ${esc(monthName(pk.month, {month: 'long'}))} posts`, `${posts.length} posts to review · ${done.length} reviewed · ${ok} approved`) + `<div class="wrap pad rv">
+    <div class="rv-who"><label for="rv-name"><b>Your name</b></label><input type="text" id="rv-name" value="${esc(reviewer())}" placeholder="So the brand knows who replied" autocomplete="name"><button class="btn small" data-a="rv-exit">Use another code</button></div>
+    ${rv.cantWrite ? '<p class="err" role="alert">You can read these posts but not reply on this page. Ask the brand to share it with you as a Contributor, or send them your notes directly.</p>' : ''}
+    ${done.length === posts.length && posts.length ? `<div class="fb ok" role="status"><small>All done</small><p>You've reviewed every post. The brand sees your answers straight away.</p></div>` : ''}
+    <div class="rv-list">${posts.map(card).join('')}</div></div>`;
+}
+
 async function saveFile(name, text) {
   if (DL) { try { await DL.save({filename: name, data: text}); toast('Saved ' + name); } catch (e) { if (e?.code !== 'cancelled' && e?.code !== 'declined') toast('Could not save the file'); } return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type: 'text/plain'})); a.download = name; a.click();
@@ -911,7 +1064,7 @@ function viewWelcome() {
     <div><h1>Every day<br>has a hook.</h1>
     <p class="lead">${b ? `You're working on <b>${esc(b.name)}</b>${b.sample ? ' (the sample brand)' : ''}: ${st.ideas.filter(i => !gone(i)).length} ideas planned, ${st.ideas.filter(i => i.status === 'approved').length} approved. Pick up where you left off, or change the brand details below.` : "Tell Hookday about your brand once. It watches Indian festivals, Google and YouTube trends and your industry's news, and tears off a ready post for every day worth posting."}</p>
     <ul class="legend"><li>Occasions</li><li>Trends</li><li>Industry news</li><li>Your brand</li></ul>
-    <div class="actions">${b ? '<button class="btn primary" type="button" data-v="calendar">Open my calendar</button><button class="btn" type="button" data-a="setup">Edit brand details</button><button class="btn" type="button" data-a="newbrand">Start a new brand</button>' : '<button class="btn primary" type="button" data-a="sample">Try a sample brand</button><button class="btn" type="button" data-a="setup">Set up my brand</button>'}</div></div>
+    <div class="actions">${b ? '<button class="btn primary" type="button" data-v="calendar">Open my calendar</button><button class="btn" type="button" data-a="setup">Edit brand details</button><button class="btn" type="button" data-a="newbrand">Start a new brand</button>' : '<button class="btn primary" type="button" data-a="sample">Try a sample brand</button><button class="btn" type="button" data-a="setup">Set up my brand</button>'}<button class="btn" type="button" data-a="review">Review posts</button></div></div>
     ${demo}</div></section>
     <div class="wrap pad"><div class="welcome"><div class="intro"><h1>${b ? 'Your brand' : 'Set up your brand'}</h1><p>${b ? 'Change anything here and save. Hookday offers to rebuild the calendar with the new details, and keeps the pages you approved.' : 'Two minutes, once. Every idea follows these details.'}</p>
     ${b ? '' : '<ol class="steps"><li>Add your brand</li><li>Hookday plans the rest of this month, then up to 3 months ahead</li><li>Approve, edit, swap or translate, then export</li></ol>'}
@@ -923,7 +1076,8 @@ function render() {
   $('#tabs').hidden = !st.brand;
   const pill = $('#brandpill'); pill.hidden = !st.brand; if (st.brand) pill.innerHTML = `<b>${esc(st.brand.name)}</b>${st.brand.sample ? ' (sample)' : ''} · Edit`;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === st.view));
-  $('#main').innerHTML = !st.brand ? viewWelcome() : ({home: viewWelcome, calendar: viewCalendar, studio: viewStudio, today: viewToday, signals: viewSignals, brand: viewBrand}[st.view] || viewCalendar)();
+  if (st.view !== 'review') { RV_SUB?.(); RV_SUB = null; st.rv = null; }
+  $('#main').innerHTML = st.view === 'review' ? viewReview() : !st.brand ? viewWelcome() : ({home: viewWelcome, calendar: viewCalendar, studio: viewStudio, today: viewToday, signals: viewSignals, brand: viewBrand}[st.view] || viewCalendar)();
   if (FRESH.size) setTimeout(() => FRESH.clear(), 900);
 }
 
@@ -962,6 +1116,8 @@ function readForm(f) {
   return {name: v('name'), website: v('website'), industry: v('industry'), category: v('category'), product: v('product'), audience: v('audience'), states: many('states'), languages: many('languages'), tone: many('tone'), platforms: many('platforms'), themes: v('themes'), avoid: v('avoid'), voice: v('voice'), style: v('style'), emoji: v('emoji'), words: v('words'), example: v('example'), ppw: Math.max(3, Number(v('ppw')) || 4)};
 }
 document.addEventListener('submit', e => {
+  if (e.target.id === 'rvform') { e.preventDefault(); openReview($('#rv-code').value); return; }
+  if (e.target.dataset.note) { e.preventDefault(); const v = $('#rv-txt').value.trim(); if (!v) { toast('Say what should change'); return; } sendNote(e.target.dataset.note, 'changes', v); return; }
   if (e.target.id === 'changeform') { e.preventDefault(); const v = $('#cs-change').value.trim(); if (v && st.studioId) makeContent(st.studioId, v); return; }
   if (e.target.id !== 'brandform') return;
   e.preventDefault();
@@ -997,6 +1153,15 @@ document.addEventListener('click', e => {
   const a = t.dataset.a; if (!a) return;
   const card = t.closest('.idea'), idea = card && st.ideas.find(i => i.id === card.dataset.id);
   if (a === 'generate') generate();
+  else if (a === 'review') { st.view = 'review'; st.rv = null; render(); scrollTo(0, 0); setTimeout(() => $('#rv-code')?.focus(), 50); }
+  else if (a === 'rv-exit') { st.rv = null; render(); }
+  else if (a === 'rv-ok') sendNote(t.dataset.pid, 'approved', '');
+  else if (a === 'rv-ch') { st.rv.open = t.dataset.pid; render(); setTimeout(() => $('#rv-txt')?.focus(), 30); }
+  else if (a === 'rv-cancel') { st.rv.open = null; render(); }
+  else if (a === 'send-review') sendForReview();
+  else if (a === 'sharemsg') shareDlg(st.month, false);
+  else if (a === 'copymsg') navigator.clipboard?.writeText($('#sharemsg').value).then(() => toast('Message copied'), () => { $('#sharemsg').select(); toast('Select the message and copy it'); });
+  else if (a === 'fixnote') { const cur = st.ideas.find(i => i.id === st.studioId), f = cur && fbFor(cur); if (f) makeContent(cur.id, f.note, f.at); }
   else if (a === 'make-all') { const ids = st.ideas.filter(i => ym(i.date) === st.month && i.status === 'approved' && !i.content).sort((x, y) => x.date.localeCompare(y.date)).map(i => i.id); if (ids.length) { st.studioId = ids[0]; makeAll(ids); } }
   else if (a === 'pack') { const items = st.ideas.filter(i => ym(i.date) === st.month && i.status === 'approved' && i.content).sort((x, y) => x.date.localeCompare(y.date)); saveFile(`hookday-${slug()}-${st.month}-content.txt`, items.map(contentText).join('\n\n' + '='.repeat(40) + '\n\n')); }
   else if (['make', 'remake', 'ready', 'copy', 'dl1'].includes(a) && st.studioId) {
