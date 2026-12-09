@@ -73,6 +73,7 @@ h2{font-size:20px;letter-spacing:-.02em;margin:0 0 12px}
 .mday{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:66px;padding:6px 7px;text-align:left;display:flex;flex-direction:column;gap:3px;color:inherit;font:inherit}
 .mday.has{cursor:pointer}.mday.has:hover{border-color:var(--muted)}
 .mday:disabled{cursor:default}
+.mday.add{cursor:pointer}.mday.add:hover{border-color:var(--accent);border-style:dashed}.mday.add:hover b::after{content:' +';color:var(--accent)}
 .mday b{font-size:15px;font-weight:700;line-height:1}
 .mday i{display:flex;gap:3px;flex-wrap:wrap;font-style:normal}
 .mday small{font-size:10.5px;line-height:1.2;color:var(--occasion);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -183,6 +184,21 @@ h2{font-size:20px;letter-spacing:-.02em;margin:0 0 12px}
 .rv-note{font-size:13px;color:var(--muted);margin:6px 0 0}
 .cs-item small i{font-style:normal;font-weight:700}
 .cs-item small i.ok{color:var(--ok)}.cs-item small i.ch{color:var(--accent-ink)}
+.seg{display:flex;gap:6px;background:var(--soft);border-radius:999px;padding:4px}
+.seg button{flex:1;border:0;background:none;border-radius:999px;padding:9px 12px;font-weight:600;color:var(--muted);cursor:pointer;min-height:40px}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:520px){.two{grid-template-columns:1fr}}
+.owntag{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--brand);margin:0}
+.ed{display:grid;gap:12px;margin-top:6px}
+.ed fieldset{border:1px solid var(--paper-line);border-radius:12px;padding:10px 12px 12px;display:grid;gap:8px;margin:0}
+.ed legend{font-weight:700;font-size:13px;padding:0 4px;display:flex;gap:8px;align-items:center}
+.ed .lst{display:grid;gap:10px}
+.ed label.f{color:#1a1714}
+.ed label.f small{color:#6b645d}
+.cs-sheet .ed input,.cs-sheet .ed textarea,.cs-sheet .ed select{background:#fff;color:#1a1714;border-color:var(--paper-line)}
+.ed .btn.small{min-height:34px}
+.ed-acts{display:flex;gap:8px;flex-wrap:wrap}
 @media (max-width:900px){.studio{grid-template-columns:1fr}.cs-list{position:static;max-height:none;flex-direction:row;overflow-x:auto}.cs-item{flex:0 0 240px}.cs-row{grid-template-columns:1fr;gap:2px}}
 details.voice{border:1px solid var(--line);border-radius:14px;padding:0 16px;background:var(--soft)}
 details.voice summary{cursor:pointer;padding:14px 0;font-weight:700}
@@ -244,7 +260,7 @@ form.brand{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 2
 form.brand .full{grid-column:1/-1}
 label.f{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
 label.f small{font-weight:400;color:var(--muted)}
-input[type=text],input[type=url],select,textarea{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;font-size:16px;width:100%}
+input[type=text],input[type=url],input[type=date],select,textarea{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;font-size:16px;width:100%}
 textarea{min-height:84px;resize:vertical}
 input:focus,select:focus,textarea:focus,.btn:focus-visible,.chip:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .pick{display:flex;flex-wrap:wrap;gap:6px}
@@ -705,17 +721,17 @@ function viewStudio() {
   let panel = '';
   if (cur) {
     const key = cur.content?.key || fmtKey(cur.format);
-    const fmtSel = `<label class="cs-fmt">Format <select data-a="fmt" ${cur.making ? 'disabled' : ''}>${Object.entries(FORMATS).map(([k, v]) => `<option value="${k}" ${k === key ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>`;
+    const fmtSel = `<label class="cs-fmt">Format <select data-a="fmt" ${cur.making || st.edit?.id === cur.id ? 'disabled' : ''}>${Object.entries(FORMATS).map(([k, v]) => `<option value="${k}" ${k === key ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>`;
     panel = `<div class="idea approved k-${esc(cur.kind)} cs-sheet" data-id="${esc(cur.id)}"><div class="sheet">
       <div class="idea-top"><span class="kchip">${esc(KINDS[cur.kind] || 'Post')}</span><span class="fmt">${esc(cur.platform || '')}</span></div>
       <div class="pdate"><b>${parseDay(cur.date).getDate()}</b><span>${esc(fmtDay(cur.date, {month: 'short'}))}<br>${esc(fmtDay(cur.date, {weekday: 'short'}))}</span></div>
       <p class="hook">${esc(cur.content?.data?.title || cur.hook)}</p>
       <div class="cs-tools">${fmtSel}</div>
       ${fbBox(cur)}
-      ${cur.making ? `<div class="blank"><span class="spin"></span>${esc(cur.making)}</div>` : cur.content ? contentBody(cur) + `
+      ${st.edit?.id === cur.id ? editForm(cur) : cur.making ? `<div class="blank"><span class="spin"></span>${esc(cur.making)}</div>` : cur.content ? contentBody(cur) + `
       <form class="cs-change" id="changeform"><input type="text" id="cs-change" placeholder="Ask for a change: shorter, funnier, add a Hindi line, use a customer review…" aria-label="Change request"><button class="btn small" type="submit">Rewrite</button></form>
-      <div class="row-actions"><button class="btn small primary" data-a="ready">${cur.content.ready ? 'Ready to post ✓' : 'Mark ready to post'}</button><button class="btn small" data-a="copy">Copy</button><button class="btn small" data-a="dl1">Download</button><button class="btn small" data-a="remake">Write a new version</button></div>`
-      : `<div class="blank"><p>${AI ? `Hookday will write the ${esc(FORMATS[key].toLowerCase())} in ${esc(st.brand.name)}'s voice.` : 'Open this page in Claude to write content.'}</p><button class="btn primary" data-a="make" ${AI ? '' : 'disabled'}>Create content</button></div>`}
+      <div class="row-actions"><button class="btn small primary" data-a="ready">${cur.content.ready ? 'Ready to post ✓' : 'Mark ready to post'}</button><button class="btn small" data-a="edit-content">Edit</button><button class="btn small" data-a="copy">Copy</button><button class="btn small" data-a="dl1">Download</button><button class="btn small" data-a="remake">Write a new version</button></div>`
+      : `<div class="blank"><p>${AI ? `Hookday will write the ${esc(FORMATS[key].toLowerCase())} in ${esc(st.brand.name)}'s voice.` : 'Open this page in Claude to write content.'}</p><div class="actions" style="justify-content:center"><button class="btn primary" data-a="make" ${AI ? '' : 'disabled'}>Create content</button><button class="btn" data-a="edit-content">Write it myself</button></div></div>`}
     </div></div>`;
   }
   return head + `<div class="wrap pad">${tabs}${reviewBar(list)}<div class="studio"><nav class="cs-list" aria-label="Approved posts">${list.map(item).join('')}</nav><section class="cs-panel">${panel}</section></div></div>`;
@@ -843,6 +859,51 @@ function viewReview() {
     <div class="rv-list">${posts.map(card).join('')}</div></div>`;
 }
 
+/* ---------- edit content by hand ---------- */
+const FIELDS = {
+  reel: ['title', 'hook', 'duration_seconds', ['shots', ['time', 'visual', 'on_screen_text', 'voiceover']], 'audio', 'cover_text', 'cta', 'caption', 'hashtags', 'props', 'tip'],
+  carousel: ['title', ['slides', ['headline', 'body', 'visual']], 'cta', 'design', 'caption', 'hashtags'],
+  static: ['title', 'headline', 'subtext', 'visual', 'design', 'image_prompt', 'alt_text', 'cta', 'caption', 'hashtags'],
+  story: ['title', ['frames', ['visual', 'text', 'sticker']], 'cta', 'caption', 'hashtags'],
+  linkedin: ['title', 'post', 'visual', 'hashtags']};
+const LABEL = {title: 'Title', hook: 'Hook (first 2 seconds)', duration_seconds: 'Length in seconds', shots: 'Shot', time: 'Time', visual: 'What we see', on_screen_text: 'On-screen text', voiceover: 'Voiceover', audio: 'Audio', cover_text: 'Cover text', cta: 'Call to action', caption: 'Caption', hashtags: 'Hashtags', props: 'Props', tip: 'Shooting tip', slides: 'Slide', headline: 'Headline', body: 'Body text', design: 'Design notes', subtext: 'Small text', image_prompt: 'AI image prompt', alt_text: 'Alt text', frames: 'Frame', text: 'Text on screen', sticker: 'Sticker', post: 'Post'};
+const LONG = new Set(['caption', 'post', 'visual', 'voiceover', 'image_prompt', 'design', 'body', 'tip']);
+const EMPTY_ITEM = keys => Object.fromEntries(keys.map(k => [k, '']));
+function startEdit(i) {
+  const key = i.content?.key || fmtKey(i.format);
+  const data = JSON.parse(JSON.stringify(i.content?.data || {}));
+  for (const f of FIELDS[key]) if (Array.isArray(f) && !L(data[f[0]]).length) data[f[0]] = [EMPTY_ITEM(f[1])];
+  if (!i.content && !data.caption) data.caption = i.caption || '';
+  if (!i.content && !data.title) data.title = i.hook;
+  if (!i.content && !L(data.hashtags).length) data.hashtags = i.hashtags || [];
+  st.edit = {id: i.id, key, data};
+}
+function readEdit() {
+  const e = st.edit, f = $('#editcontent'); if (!e || !f) return;
+  f.querySelectorAll('[data-k]').forEach(el => {
+    const [k, n, sub] = el.dataset.k.split('.'), v = el.value;
+    if (n !== undefined && sub) { (e.data[k] ||= [])[+n] = {...(e.data[k][+n] || {}), [sub]: v}; return; }
+    e.data[k] = k === 'hashtags' ? v.split(/[\s,]+/).filter(Boolean).map(x => x.startsWith('#') ? x : '#' + x) : k === 'props' ? v.split(',').map(x => x.trim()).filter(Boolean) : k === 'duration_seconds' ? (Number(v) || v) : v;
+  });
+}
+function editForm(i) {
+  const e = st.edit, d = e.data;
+  const field = (k, v, path) => { const lab = LABEL[k] || k, val = Array.isArray(v) ? v.join(k === 'props' ? ', ' : ' ') : (v ?? '');
+    return `<label class="f">${esc(lab)}${LONG.has(k) ? `<textarea data-k="${esc(path)}" rows="${k === 'caption' || k === 'post' ? 5 : 2}">${esc(val)}</textarea>` : `<input type="text" data-k="${esc(path)}" value="${esc(val)}"${k === 'hashtags' ? ' placeholder="#one #two"' : k === 'props' ? ' placeholder="separate with commas"' : ''}>`}</label>`; };
+  const parts = FIELDS[e.key].map(f => {
+    if (!Array.isArray(f)) return field(f, d[f], f);
+    const [k, keys] = f, items = L(d[k]);
+    return `<div class="lst">${items.map((it, n) => `<fieldset><legend>${esc(LABEL[k])} ${n + 1}<button type="button" class="btn small" data-a="ed-del" data-list="${k}" data-n="${n}" ${items.length < 2 ? 'disabled' : ''} aria-label="Remove ${esc(LABEL[k].toLowerCase())} ${n + 1}">Remove</button></legend>${keys.map(s => field(s, it?.[s], `${k}.${n}.${s}`)).join('')}</fieldset>`).join('')}<button type="button" class="btn small" data-a="ed-add" data-list="${k}">Add ${esc(LABEL[k].toLowerCase())}</button></div>`;
+  }).join('');
+  return `<form class="ed" id="editcontent"><div class="row-actions"><button class="btn small primary" type="submit">Save changes</button><button class="btn small" type="button" data-a="ed-cancel">Cancel</button></div>${parts}<div class="ed-acts"><button class="btn primary" type="submit">Save changes</button><button class="btn" type="button" data-a="ed-cancel">Cancel</button></div></form>`;
+}
+function saveEdit() {
+  readEdit(); const e = st.edit, i = st.ideas.find(x => x.id === e?.id); if (!i) return;
+  for (const f of FIELDS[e.key]) if (Array.isArray(f)) e.data[f[0]] = L(e.data[f[0]]).filter(it => Object.values(it || {}).some(v => String(v).trim()));
+  i.content = {key: e.key, data: e.data, at: new Date().toISOString(), ready: false, v: (i.content?.v || 0) + 1, edited: true};
+  st.edit = null; DIRTY.add(i.id); save(); render(); toast('Changes saved');
+}
+
 async function saveFile(name, text) {
   if (DL) { try { await DL.save({filename: name, data: text}); toast('Saved ' + name); } catch (e) { if (e?.code !== 'cancelled' && e?.code !== 'declined') toast('Could not save the file'); } return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type: 'text/plain'})); a.download = name; a.click();
@@ -925,7 +986,8 @@ function ideaCard(i) {
     <div class="pdate"><b>${parseDay(i.date).getDate()}</b><span>${esc(fmtDay(i.date, {month: 'short'}))}<br>${esc(fmtDay(i.date, {weekday: 'short'}))}</span></div>
     ${occ.length && i.kind !== 'occasion' ? `<p class="pocc">${esc(occ.map(o => o.name).join(', '))}</p>` : ''}
     ${opt && i.status !== 'approved' ? `<p class="optlabel">Option ${opt} of ${sibs.length} for this day</p>` : i.status === 'alt' ? '<p class="optlabel">Other option for this day</p>' : ''}
-    ${i.signal ? `<p class="signal">${i.url && /^https:\/\//.test(i.url) ? `<a href="${esc(i.url)}" target="_blank" rel="noopener" style="color:inherit">${esc(i.signal)}</a>` : esc(i.signal)}</p>` : ''}
+    ${i.own ? `<p class="owntag">${i.own === 'post' ? 'Your post' : 'Your topic'}</p>` : ''}
+    ${i.signal && i.own !== 'post' ? `<p class="signal">${i.url && /^https:\/\//.test(i.url) ? `<a href="${esc(i.url)}" target="_blank" rel="noopener" style="color:inherit">${esc(i.signal)}</a>` : esc(i.signal)}</p>` : ''}
     <p class="hook">${esc(i.hook)}</p>
     <p class="caption clamp">${esc(i.caption)}</p>
     ${i.hashtags?.length ? `<p class="tags">${esc(i.hashtags.join(' '))}</p>` : ''}
@@ -950,7 +1012,8 @@ function monthGrid(r, items) {
   for (let d = 1; d <= n; d++) {
     const day = r.m + '-' + String(d).padStart(2, '0'), its = items.filter(i => i.date === day), occ = occOn(day);
     const label = fmtDay(day, {weekday: 'long', day: 'numeric', month: 'long'}) + (occ.length ? ', ' + occ.map(o => o.name).join(', ') : '') + ', ' + (its.length ? its.length + ' post' + (its.length > 1 ? 's' : '') : 'nothing planned');
-    cells.push(`<button class="mday${day < t ? ' past' : ''}${day === t ? ' today' : ''}${its.length ? ' has' : ''}" data-day="${day}" ${its.length ? '' : 'disabled'} aria-label="${esc(label)}"><b>${d}</b><i>${its.map(i => `<span class="dot k-${esc(i.kind)}${i.status === 'approved' ? ' ok' : ''}"></span>`).join('')}</i>${occ.length ? `<small>${esc(occ[0].name)}</small>` : ''}</button>`);
+    const canAdd = !its.length && day >= t;
+    cells.push(`<button class="mday${day < t ? ' past' : ''}${day === t ? ' today' : ''}${its.length ? ' has' : ''}${canAdd ? ' add' : ''}" ${its.length ? `data-day="${day}"` : canAdd ? `data-a="add" data-date="${day}"` : ''} ${its.length || canAdd ? '' : 'disabled'} aria-label="${esc(label + (canAdd ? '. Add a post' : ''))}"><b>${d}</b><i>${its.map(i => `<span class="dot k-${esc(i.kind)}${i.status === 'approved' ? ' ok' : ''}"></span>`).join('')}</i>${occ.length ? `<small>${esc(occ[0].name)}</small>` : ''}</button>`);
   }
   return `<div class="mgrid" role="group" aria-label="${esc(monthName(r.m))} at a glance">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(w => `<span class="wd">${w}</span>`).join('')}${cells.join('')}</div>`;
 }
@@ -966,7 +1029,7 @@ function viewCalendar() {
   let body;
   if (!month.length && !busyHere) {
     const occ = DATA.occasions.filter(o => o.date >= r.start && o.date <= r.end && fits(o, st.brand));
-    body = `<div class="empty"><h2>${esc(mon)} isn't planned yet</h2><p>${occ.length ? `${occ.length} occasions are coming up: ${esc(occ.slice(0, 5).map(o => o.name + ' (' + fmtDay(o.date, {day: 'numeric', month: 'short'}) + ')').join(', '))}${occ.length > 5 ? ' and more' : ''}. ` : ''}Hookday will plan ${planSlots(r, st.brand.ppw, sigForMonth(st.brand, m), new Set()).length} posting days for ${esc(st.brand.name)}, at least ${esc(String(Math.max(3, st.brand.ppw || 4)))} a week, with 3 options on big days${m === MONTHS[0] ? ', using today\'s trends and news' : ', built around occasions, the season and your themes'}.</p><button class="btn primary" data-a="generate" ${st.busy ? 'disabled' : ''}>Plan ${esc(mon)}</button></div>`;
+    body = `<div class="empty"><h2>${esc(mon)} isn't planned yet</h2><p>${occ.length ? `${occ.length} occasions are coming up: ${esc(occ.slice(0, 5).map(o => o.name + ' (' + fmtDay(o.date, {day: 'numeric', month: 'short'}) + ')').join(', '))}${occ.length > 5 ? ' and more' : ''}. ` : ''}Hookday will plan ${planSlots(r, st.brand.ppw, sigForMonth(st.brand, m), new Set()).length} posting days for ${esc(st.brand.name)}, at least ${esc(String(Math.max(3, st.brand.ppw || 4)))} a week, with 3 options on big days${m === MONTHS[0] ? ', using today\'s trends and news' : ', built around occasions, the season and your themes'}.</p><div class="actions" style="justify-content:center"><button class="btn primary" data-a="generate" ${st.busy ? 'disabled' : ''}>Plan ${esc(mon)}</button><button class="btn" data-a="add">Add my own post</button></div></div>`;
   } else {
     const weeks = {};
     [...list].sort((a, b) => a.date.localeCompare(b.date)).forEach(i => (weeks[monday(i.date)] ||= []).push(i));
@@ -978,7 +1041,7 @@ function viewCalendar() {
       return `<section class="week"><h2 class="wk">${esc(label)} <small>${esc(fmtDay(wk, {day: 'numeric', month: 'short'}))} to ${esc(fmtDay(end, {day: 'numeric', month: 'short'}))} · ${items.length} post${items.length === 1 ? '' : 's'}</small></h2><div class="pages">${items.map(ideaCard).join('')}</div></section>`;
     }).join('') || '<p class="note">No ideas match this filter.</p>');
   }
-  const acts = `<button class="btn primary" data-a="generate" ${st.busy ? 'disabled' : ''}>${month.length ? 'Rebuild ' + esc(mon) + ' (keeps approved)' : 'Plan ' + esc(mon)}</button><button class="btn" data-a="export" ${live ? '' : 'disabled'}>Export ${esc(mon)} CSV</button>`;
+  const acts = `<button class="btn primary" data-a="generate" ${st.busy ? 'disabled' : ''}>${month.length ? 'Rebuild ' + esc(mon) + ' (keeps approved)' : 'Plan ' + esc(mon)}</button><button class="btn" data-a="add">Add a post</button><button class="btn" data-a="export" ${live ? '' : 'disabled'}>Export ${esc(mon)} CSV</button>`;
   const extra = (st.stale && !st.busy ? `<div class="notice">Your brand details changed. Rebuild to get ideas that use them; approved pages stay.<button class="btn small" data-a="generate">Rebuild ${esc(mon)}</button></div>` : '') + (st.error ? `<div class="err">${esc(st.error)}</div>` : '') + (st.busy ? `<div class="working"><span class="spin"></span>${esc(st.busy.label)}</div>` : '');
   const sub = month.length ? `${live} ideas · ${approved} approved · ${r.start === r.first ? 'whole month' : esc(fmtDay(r.start, {day: 'numeric', month: 'short'})) + ' to ' + esc(fmtDay(r.end, {day: 'numeric', month: 'short'}))}` : `${r.days} days to plan`;
   return stage('#ff5a1f', 'HOOKS', `${esc(monthName(m))} for ${esc(st.brand.name)}`, sub, acts, extra) + `<div class="wrap pad">${tabs}${body}</div>`;
@@ -1045,6 +1108,74 @@ function changeBrand() {
   return `<section class="change"><h2>Change brand</h2><p>Working on a different brand? Start fresh, or look around with the sample brand. Either one clears the current calendar.</p>
     <div class="actions"><button class="btn" data-a="newbrand">Start a new brand</button>${st.brand?.sample ? '' : '<button class="btn" data-a="sample">Switch to the sample brand</button>'}</div></section>`;
 }
+/* ---------- add your own post, or suggest a topic for a day ---------- */
+const ADD = {mode: 'topic'};
+const lastDay = () => monthRange(MONTHS[MONTHS.length - 1]).last;
+function firstFree(m) {
+  const r = monthRange(m), used = new Set(st.ideas.filter(i => !gone(i)).map(i => i.date));
+  for (let d = parseDay(r.start); iso(d) <= r.end; d = addDays(d, 1)) if (!used.has(iso(d))) return iso(d);
+  return r.start;
+}
+function addDlg(date, mode) {
+  if (mode) ADD.mode = mode;
+  const b = st.brand, d = $('#dlg'), plats = b.platforms?.length ? b.platforms : ['Instagram'];
+  const fmtOpts = sel => Object.entries(FORMATS).map(([k, v]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${esc(v.split(' (')[0])}</option>`).join('');
+  const day = date || ADD.date || firstFree(st.month);
+  const occ = occOn(day).map(o => o.name).join(', ');
+  d.innerHTML = `<form method="dialog" id="addform" class="confirm"><h2>Add to ${esc(fmtDay(day, {weekday: 'long', day: 'numeric', month: 'long'}))}</h2>
+    ${occ ? `<p>On this day: ${esc(occ)}</p>` : ''}
+    <div class="seg" role="tablist" aria-label="How to add"><button type="button" role="tab" aria-selected="${ADD.mode === 'topic'}" class="${ADD.mode === 'topic' ? 'on' : ''}" data-a="addmode" data-mode="topic">Suggest a topic</button><button type="button" role="tab" aria-selected="${ADD.mode === 'own'}" class="${ADD.mode === 'own' ? 'on' : ''}" data-a="addmode" data-mode="own">Write my own post</button></div>
+    <div class="two"><label class="f">Date<input type="date" id="a-date" value="${esc(day)}" min="${esc(iso(TODAY))}" max="${esc(lastDay())}" required></label>
+    <label class="f">Platform<select id="a-plat">${plats.map(x => `<option>${esc(x)}</option>`).join('')}</select></label></div>
+    ${ADD.mode === 'topic' ? `
+      <label class="f">What should the post be about?<small>A launch, an offer, a festival, a customer story, anything. Hookday writes the idea in your voice.</small><textarea id="a-topic" rows="3" placeholder="e.g. Launch of our SPF 50 gel, 20% off for the first week" required></textarea></label>
+      <label class="f">Format<select id="a-fmt"><option value="">Let Hookday choose</option>${fmtOpts('')}</select></label>
+      ${AI ? '' : '<p class="rv-note">AI is off here, so Hookday adds a simple draft you can edit.</p>'}
+      <div class="actions"><button class="btn primary" type="submit">Write the idea</button><button class="btn" type="button" data-a="dlgclose">Cancel</button></div>`
+    : `
+      <label class="f">Title or hook<input type="text" id="a-hook" required placeholder="e.g. Meet the team behind your favourite serum"></label>
+      <label class="f">Format<select id="a-fmt">${fmtOpts('reel')}</select></label>
+      <label class="f">Caption <small>Optional. You can write the full script or slides later in Create.</small><textarea id="a-cap" rows="4"></textarea></label>
+      <label class="f">Hashtags <small>Optional</small><input type="text" id="a-tags" placeholder="#skincare #madeinindia"></label>
+      <div class="actions"><button class="btn primary" type="submit">Add to calendar</button><button class="btn" type="button" data-a="dlgclose">Cancel</button></div>`}
+  </form>`;
+  d.onclose = null; d.returnValue = '';
+  if (!d.open) d.showModal();
+  setTimeout(() => $(ADD.mode === 'topic' ? '#a-topic' : '#a-hook')?.focus(), 30);
+}
+function placeNew(n, msg) {
+  if (MONTHS.includes(ym(n.date))) st.month = ym(n.date);
+  st.ideas.push(n); st.ideas.sort((a, c) => a.date.localeCompare(c.date)); FRESH.add(n.id); save(); st.view = 'calendar'; st.filter = 'all'; render(); toast(msg);
+  setTimeout(() => document.querySelector(`.idea[data-id="${n.id}"]`)?.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center'}), 60);
+}
+const FMT_NAME = {reel: 'Reel', carousel: 'Carousel', static: 'Static post', story: 'Story', linkedin: 'LinkedIn post'};
+async function submitAdd() {
+  const date = $('#a-date').value, plat = $('#a-plat').value, fmt = $('#a-fmt').value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < iso(TODAY) || date > lastDay()) { toast('Pick a date between today and ' + fmtDay(lastDay(), {day: 'numeric', month: 'long'})); return; }
+  ADD.date = date;
+  if (ADD.mode === 'own') {
+    const hook = $('#a-hook').value.trim(); if (!hook) { toast('Add a title or hook'); return; }
+    $('#dlg').close(); ADD.date = null;
+    placeNew({id: uid(), date, kind: 'brand', own: 'post', signal: 'Your own post', url: '', hook, format: FMT_NAME[fmt], platform: plat, caption: $('#a-cap').value.trim(), hashtags: $('#a-tags').value.split(/[\s,]+/).filter(Boolean).map(x => x.startsWith('#') ? x : '#' + x), why: '', status: 'approved', tr: {}}, 'Added to ' + fmtDay(date, {day: 'numeric', month: 'short'}));
+    return;
+  }
+  const topic = $('#a-topic').value.trim(); if (!topic) { toast('Say what the post should be about'); return; }
+  $('#dlg').close(); ADD.date = null;
+  const b = st.brand;
+  if (!AI) { const t = templateFor(b, {kind: 'brand', text: topic}, date, 0); placeNew({...t, own: 'topic', signal: 'Your topic: ' + topic, format: fmt ? FMT_NAME[fmt] : t.format, platform: plat}, 'Added a draft'); return; }
+  toast('Writing your idea…');
+  try {
+    const sig = sigForMonth(b, ym(date)), occ = occOn(date).map(o => o.name).join(', ');
+    const o = await AI.json(onePrompt(b, sig, `The brand wants a post on ${date} (${fmtDay(date, {weekday: 'long', day: 'numeric', month: 'long'})})${occ ? ', which is ' + occ : ''}, about this topic they chose:
+"${topic}"
+
+Write ONE post idea on exactly this topic for ${plat}${fmt ? ' as a ' + FMT_NAME[fmt] : ''}. Stick to the facts they gave; don't invent prices, offers or claims. Use date ${date}, kind "brand", signal_id "BRAND", and signal "${topic.replace(/"/g, "'").slice(0, 60)}".`), {cache: false});
+    const n = normIdea({...o, date, kind: 'brand', signal_id: 'BRAND'}, {occ: [], seas: [], trends: [], news: [], yt: []});
+    if (!n) throw {code: 'empty'};
+    placeNew({...n, date, own: 'topic', signal: 'Your topic: ' + topic, platform: plat, format: fmt ? FMT_NAME[fmt] : n.format}, 'Your idea is on ' + fmtDay(date, {day: 'numeric', month: 'short'}));
+  } catch (e) { toast(errText(e)); }
+}
+
 function confirmDlg(title, text, ok, fn) {
   const d = $('#dlg');
   d.innerHTML = `<form method="dialog" class="confirm"><h2>${esc(title)}</h2><p>${esc(text)}</p><div class="actions"><button class="btn primary" value="ok">${esc(ok)}</button><button class="btn" value="cancel">Cancel</button></div></form>`;
@@ -1077,6 +1208,7 @@ function render() {
   const pill = $('#brandpill'); pill.hidden = !st.brand; if (st.brand) pill.innerHTML = `<b>${esc(st.brand.name)}</b>${st.brand.sample ? ' (sample)' : ''} · Edit`;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === st.view));
   if (st.view !== 'review') { RV_SUB?.(); RV_SUB = null; st.rv = null; }
+  if (st.edit && (st.view !== 'studio' || st.edit.id !== st.studioId)) st.edit = null;
   $('#main').innerHTML = st.view === 'review' ? viewReview() : !st.brand ? viewWelcome() : ({home: viewWelcome, calendar: viewCalendar, studio: viewStudio, today: viewToday, signals: viewSignals, brand: viewBrand}[st.view] || viewCalendar)();
   if (FRESH.size) setTimeout(() => FRESH.clear(), 900);
 }
@@ -1086,7 +1218,7 @@ function openEdit(id) {
   const i = st.ideas.find(x => x.id === id); if (!i) return;
   const d = $('#dlg');
   d.innerHTML = `<form method="dialog" id="editform"><h2>Edit idea</h2>
-    <label class="f">Date<input type="text" id="e-date" value="${esc(i.date)}" pattern="\\d{4}-\\d{2}-\\d{2}"></label>
+    <div class="two"><label class="f">Date<input type="date" id="e-date" value="${esc(i.date)}" max="${esc(lastDay())}"></label><label class="f">Platform<input type="text" id="e-plat" value="${esc(i.platform || '')}"></label></div>
     <label class="f">Hook<input type="text" id="e-hook" value="${esc(i.hook)}"></label>
     <label class="f">Format<input type="text" id="e-format" value="${esc(i.format)}"></label>
     <label class="f">Caption<textarea id="e-caption" rows="6">${esc(i.caption)}</textarea></label>
@@ -1096,7 +1228,7 @@ function openEdit(id) {
   d.onclose = () => {
     if (d.returnValue !== 'save') return;
     const date = $('#e-date').value.trim();
-    Object.assign(i, {date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : i.date, hook: $('#e-hook').value.trim() || i.hook, format: $('#e-format').value.trim(), caption: $('#e-caption').value.trim(), hashtags: $('#e-tags').value.split(/\s+/).filter(Boolean), tr: {}});
+    Object.assign(i, {date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : i.date, platform: $('#e-plat').value.trim() || i.platform, hook: $('#e-hook').value.trim() || i.hook, format: $('#e-format').value.trim(), caption: $('#e-caption').value.trim(), hashtags: $('#e-tags').value.split(/\s+/).filter(Boolean), tr: {}});
     st.ideas.sort((a, b) => a.date.localeCompare(b.date)); save(); render(); toast('Saved');
   };
 }
@@ -1116,6 +1248,8 @@ function readForm(f) {
   return {name: v('name'), website: v('website'), industry: v('industry'), category: v('category'), product: v('product'), audience: v('audience'), states: many('states'), languages: many('languages'), tone: many('tone'), platforms: many('platforms'), themes: v('themes'), avoid: v('avoid'), voice: v('voice'), style: v('style'), emoji: v('emoji'), words: v('words'), example: v('example'), ppw: Math.max(3, Number(v('ppw')) || 4)};
 }
 document.addEventListener('submit', e => {
+  if (e.target.id === 'addform') { e.preventDefault(); submitAdd(); return; }
+  if (e.target.id === 'editcontent') { e.preventDefault(); saveEdit(); return; }
   if (e.target.id === 'rvform') { e.preventDefault(); openReview($('#rv-code').value); return; }
   if (e.target.dataset.note) { e.preventDefault(); const v = $('#rv-txt').value.trim(); if (!v) { toast('Say what should change'); return; } sendNote(e.target.dataset.note, 'changes', v); return; }
   if (e.target.id === 'changeform') { e.preventDefault(); const v = $('#cs-change').value.trim(); if (v && st.studioId) makeContent(st.studioId, v); return; }
@@ -1153,6 +1287,12 @@ document.addEventListener('click', e => {
   const a = t.dataset.a; if (!a) return;
   const card = t.closest('.idea'), idea = card && st.ideas.find(i => i.id === card.dataset.id);
   if (a === 'generate') generate();
+  else if (a === 'add') addDlg(t.dataset.date || (st.view === 'calendar' ? firstFree(st.month) : null));
+  else if (a === 'addmode') { ADD.date = $('#a-date')?.value || ADD.date; addDlg(ADD.date, t.dataset.mode); }
+  else if (a === 'dlgclose') $('#dlg').close();
+  else if (a === 'edit-content') { const cur = st.ideas.find(i => i.id === st.studioId); if (cur) { startEdit(cur); render(); $('#editcontent')?.scrollIntoView({block: 'nearest'}); } }
+  else if (a === 'ed-cancel') { st.edit = null; render(); }
+  else if (a === 'ed-add' || a === 'ed-del') { readEdit(); const f = FIELDS[st.edit.key].find(x => Array.isArray(x) && x[0] === t.dataset.list); const arr = st.edit.data[f[0]] = L(st.edit.data[f[0]]); if (a === 'ed-add') arr.push(EMPTY_ITEM(f[1])); else arr.splice(+t.dataset.n, 1); render(); if (a === 'ed-add') document.querySelectorAll(`#editcontent [data-k^="${f[0]}.${arr.length - 1}."]`)[0]?.focus(); }
   else if (a === 'review') { st.view = 'review'; st.rv = null; render(); scrollTo(0, 0); setTimeout(() => $('#rv-code')?.focus(), 50); }
   else if (a === 'rv-exit') { st.rv = null; render(); }
   else if (a === 'rv-ok') sendNote(t.dataset.pid, 'approved', '');
