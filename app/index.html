@@ -237,6 +237,25 @@ details.voice summary small{font-weight:500;color:var(--muted);margin-left:6px}
 .voice-in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;padding:2px 0 18px}
 .voice-in .full{grid-column:1/-1}
 @media (max-width:600px){.voice-in{grid-template-columns:1fr}}
+.look-up{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.look-up .note{margin:0}
+.logo-prev{height:44px;max-width:160px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px}
+.chips-pal{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted)}
+.look-prev{border-radius:14px;padding:18px;display:grid;gap:6px;border:1px solid var(--line)}
+.look-prev b{font-size:26px;line-height:1.1}
+.look-prev span{font-size:15px}
+.look-prev em{font-style:normal;justify-self:start;border-radius:999px;padding:5px 12px;font-weight:700;font-size:13px}
+.cpick{position:relative;display:inline-flex;gap:6px;align-items:center}
+.cp-sw{width:40px;height:36px;border-radius:9px;border:1px solid #0003;cursor:pointer;box-shadow:inset 0 0 0 2px #fff8;padding:0}
+.cp-hex{width:96px!important;font:600 14px ui-monospace,Menlo,monospace!important;padding:7px 9px!important;text-transform:uppercase}
+.cp-pop{position:absolute;z-index:40;top:calc(100% + 6px);left:0;width:min(272px,calc(100vw - 40px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px #0003;padding:12px;display:grid;gap:8px}
+.cp-pop small{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.cp-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.cp-grid button{aspect-ratio:1;border-radius:7px;border:1px solid #0002;cursor:pointer;padding:0}
+.cp-grid button[aria-pressed=true]{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+.cp-more{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600}
+.cp-more input{width:40px;height:30px;padding:0;border:0;background:none}
+.dz-opts .cpick{font-weight:600}
 .optlabel{margin:0;font-size:12px;font-weight:700;color:var(--k)}
 .idea.alt{opacity:.7}
 /* approved: the lower-right corner folds over, showing the next page in the pad */
@@ -463,7 +482,7 @@ Where: ${(b.states || []).map(s => STATES[s] || s).join(', ') || 'All India'}
 Languages: ${(b.languages || []).join(', ')}
 Platforms: ${(b.platforms || []).join(', ')}
 Their own themes: ${b.themes || 'none given'}
-Never: ${b.avoid || 'nothing given'}; also: ${ind.care}${voiceBlock(b)}`;
+Never: ${b.avoid || 'nothing given'}; also: ${ind.care}${voiceBlock(b)}${b.colors || b.fonts?.h ? `\nBrand look: main colour ${b.colors?.a || ''}, second colour ${b.colors?.b || ''}${b.fonts?.h ? ', heading font ' + b.fonts.h : ''}${b.fonts?.b ? ', body font ' + b.fonts.b : ''}${b.lookNotes ? '. ' + b.lookNotes : ''}` : ''}`;
 }
 // optional voice details; only what the brand filled in goes into the prompt
 function voiceBlock(b) {
@@ -977,6 +996,144 @@ function saveEdit() {
   st.edit = null; DIRTY.add(i.id); save(); render(); toast('Changes saved');
 }
 
+/* ---------- brand look: colours, fonts, logo ---------- */
+const FONTS = {'Inter': '400;500;700;800', 'Poppins': '400;500;700;800', 'Montserrat': '400;500;700;800', 'Playfair Display': '400;600;700;800', 'DM Serif Display': '400', 'Lora': '400;500;700', 'Fraunces': '400;600;700', 'Bebas Neue': '400', 'Oswald': '400;500;700', 'Raleway': '400;500;700;800', 'Nunito': '400;600;700;800', 'Work Sans': '400;500;700;800', 'Space Grotesk': '400;500;700', 'Libre Baskerville': '400;700', 'Cormorant Garamond': '400;600;700', 'Dancing Script': '400;700', 'Mukta': '400;500;700;800', 'Baloo 2': '400;500;700;800', 'Noto Sans Devanagari': '400;500;700;800'};
+const PRESETS = ['#ff5a1f', '#e5603f', '#f59e0b', '#facc15', '#84cc16', '#16a34a', '#0f8a52', '#0d9488', '#0891b2', '#2563eb', '#1d4ed8', '#4f46e5', '#7c3aed', '#c026d3', '#db2777', '#e11d48', '#dc2626', '#9a3412', '#78350f', '#1a1714', '#374151', '#6b7280', '#e7e5e4', '#ffffff'];
+const isHex = v => /^#[0-9a-f]{6}$/i.test(v || '');
+const FONT_ON = new Set();
+function ensureFont(name) {
+  if (!name || FONT_ON.has(name) || name === 'Inter') return Promise.resolve();
+  FONT_ON.add(name);
+  const l = document.createElement('link'); l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(name).replace(/%20/g, '+') + (FONTS[name] ? ':wght@' + FONTS[name] : '') + '&display=swap';
+  document.head.appendChild(l);
+  return new Promise(r => { l.onload = r; l.onerror = r; setTimeout(r, 4000); }).then(() => document.fonts?.load(`700 40px "${name}"`)).catch(() => {});
+}
+const fontsOf = () => ({h: st.brand?.fonts?.h || '', b: st.brand?.fonts?.b || ''});
+const fam = (n, fb) => n ? `"${n}", ${fb}` : fb;
+let LOGO = {src: '', img: null};
+function logoImg() {
+  const src = st.brand?.logo || '';
+  if (src !== LOGO.src) { LOGO = {src, img: null}; if (src) { const im = new Image(); im.onload = () => { if (LOGO.src === src) { LOGO.img = im; paintDesigns(); } }; im.src = src; } }
+  return LOGO.img;
+}
+// colour picker that does not depend on the browser's own colour dialog
+function cpick(key, val, label, extra = []) {
+  val = isHex(val) ? val.toLowerCase() : '#000000';
+  const mine = [...new Set([...extra.filter(isHex).map(x => x.toLowerCase())])].slice(0, 8);
+  const grid = list => `<div class="cp-grid">${list.map(h => `<button type="button" data-a="cp-pick" data-hex="${h}" style="background:${h}" aria-label="${h}" aria-pressed="${h === val}"></button>`).join('')}</div>`;
+  return `<div class="cpick" data-cpk="${esc(key)}"><button type="button" class="cp-sw" data-a="cp-open" style="background:${val}" aria-haspopup="dialog" aria-expanded="false" aria-label="${esc(label)}, ${val}. Change"></button><input type="text" class="cp-hex" value="${val}" maxlength="7" spellcheck="false" aria-label="${esc(label)} colour code">
+    <div class="cp-pop" hidden role="dialog" aria-label="Pick ${esc(label.toLowerCase())}">${mine.length ? '<small>Your brand</small>' + grid(mine) : ''}<small>Colours</small>${grid(PRESETS)}<label class="cp-more">More colours <input type="color" value="${val}" aria-label="Any colour"></label></div></div>`;
+}
+let COMMIT_T = null;
+function setCp(box, hex, from) {
+  if (!isHex(hex)) return; hex = hex.toLowerCase();
+  box.querySelector('.cp-sw').style.background = hex; box.querySelector('.cp-sw').setAttribute('aria-label', box.querySelector('.cp-sw').getAttribute('aria-label').replace(/#[0-9a-f]{6}/i, hex));
+  if (from !== 'hex') box.querySelector('.cp-hex').value = hex;
+  if (from !== 'native') box.querySelector('.cp-more input').value = hex;
+  box.querySelectorAll('[data-a=cp-pick]').forEach(b => b.setAttribute('aria-pressed', b.dataset.hex === hex));
+  const key = box.dataset.cpk;
+  if (key.startsWith('dz-')) {
+    st.brand.colors = {...colorsOf(), [key.slice(3)]: hex}; paintDesigns();
+    clearTimeout(COMMIT_T); COMMIT_T = setTimeout(() => { save(); if (!document.querySelector('.cp-pop:not([hidden])') && document.activeElement?.className !== 'cp-hex') render(); }, 500);
+  } else { const h = document.querySelector(`#brandform input[name="${key}"]`); if (h) h.value = hex; lookPreview(); }
+}
+function closePops(except) { document.querySelectorAll('.cp-pop').forEach(p => { if (p !== except) { p.hidden = true; p.parentElement.querySelector('.cp-sw').setAttribute('aria-expanded', 'false'); } }); }
+function lookPreview() {
+  const f = $('#brandform'), pv = $('#look-prev'); if (!f || !pv) return;
+  const g = n => f.querySelector(`[name="${n}"]`)?.value || '';
+  const a = isHex(g('color_a')) ? g('color_a') : '#ff5a1f', b = isHex(g('color_b')) ? g('color_b') : '#1a1714', fh = g('font_h'), fb = g('font_b');
+  ensureFont(fh); ensureFont(fb);
+  pv.style.background = a; pv.style.color = inkOn(a);
+  pv.querySelector('b').style.fontFamily = fam(fh, SANS); pv.querySelector('span').style.fontFamily = fam(fb, SANS);
+  const em = pv.querySelector('em'); em.style.background = b; em.style.color = inkOn(b); em.style.fontFamily = fam(fb, SANS);
+}
+function lookSection(b) {
+  const col = {a: '#ff5a1f', b: '#1a1714', ...(b.colors || {})}, pal = b.palette || [], fo = b.fonts || {};
+  const fsel = (name, v, label) => { const list = Object.keys(FONTS); if (v && !list.includes(v)) list.unshift(v);
+    return `<label class="f">${label}<select name="${name}" data-a="fontsel"><option value="">Hookday default (Inter${name === 'font_h' ? '; serif for Minimal' : ''})</option>${list.map(n => `<option ${n === v ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`; };
+  return `<details class="voice full" id="look" ${first_open(b)}>
+    <summary>Brand look <small>optional · colours, fonts and logo for your designs</small></summary>
+    <div class="voice-in">
+      <div class="f full"><label class="f" for="b-guide">Brand guidelines <small>an image or PDF; Hookday reads your colours and fonts from it</small></label>
+        <div class="look-up"><input type="file" id="b-guide" accept="image/*,application/pdf" aria-describedby="guide-status"><p class="note" id="guide-status" role="status">${b.lookNotes ? 'From your guidelines: ' + esc(b.lookNotes) : ''}</p></div></div>
+      <div class="f"><label class="f" for="b-logo">Logo <small>PNG with a clear background works best</small></label>
+        <div class="look-up">${b.logo ? `<img class="logo-prev" src="${esc(b.logo)}" alt="Your logo"><button type="button" class="btn small" data-a="nologo">Remove</button>` : ''}<input type="file" id="b-logo" accept="image/*"></div></div>
+      <div class="f"><span class="f" style="font-weight:600;font-size:14px">Colours</span><div class="look-up">${cpick('color_a', col.a, 'Main colour', [...pal, col.a, col.b])}${cpick('color_b', col.b, 'Second colour', [...pal, col.a, col.b])}</div>
+        <input type="hidden" name="color_a" value="${esc(col.a)}"><input type="hidden" name="color_b" value="${esc(col.b)}">
+        ${pal.length ? `<div class="chips-pal">From your guidelines: ${pal.map(h => `<span class="cp-sw" style="width:22px;height:22px;display:inline-block;background:${esc(h)}" title="${esc(h)}"></span>`).join('')}</div>` : ''}</div>
+      ${fsel('font_h', fo.h, 'Heading font')}${fsel('font_b', fo.b, 'Body font')}
+      <div class="look-prev full" id="look-prev" aria-label="Preview"><b>Your headline looks like this</b><span>And this is how smaller text reads on your designs.</span><em>Shop now</em></div>
+    </div></details>`;
+}
+const first_open = b => b.colors || b.logo || b.fonts?.h || b.fonts?.b || !b.name ? 'open' : '';
+async function shrinkImage(file, max, type = 'image/png', q) {
+  const url = URL.createObjectURL(file);
+  try { const im = await new Promise((ok, bad) => { const x = new Image(); x.onload = () => ok(x); x.onerror = bad; x.src = url; });
+    const k = Math.min(1, max / Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(im.width * k)); cv.height = Math.max(1, Math.round(im.height * k));
+    cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); return cv;
+  } finally { URL.revokeObjectURL(url); }
+}
+// re-render the brand form without losing what the person typed
+let DRAFT = null;
+const DRAFT_SRC = () => { const f = $('#brandform'); try { return JSON.parse(f?.dataset.extra || '{}'); } catch { return {}; } };
+function refreshForm(patch) {
+  const f = $('#brandform'); if (!f) return; const y = scrollY, openLook = $('#look')?.open, openVoice = f.querySelector('details.voice:not(#look)')?.open;
+  DRAFT = {...readForm(f), ...patch}; render(); DRAFT = null; scrollTo(0, y);
+  if (openLook) $('#look').open = true; if (openVoice) $('#brandform details.voice:not(#look)').open = true;
+}
+async function pdfPages(file, n) {
+  if (!window.pdfjsLib) await new Promise((ok, bad) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'; sc.onload = ok; sc.onerror = bad; document.head.appendChild(sc); });
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const doc = await pdfjsLib.getDocument({data: new Uint8Array(await file.arrayBuffer())}).promise, out = [];
+  for (let k = 1; k <= Math.min(n, doc.numPages); k++) { const pg = await doc.getPage(k), vp0 = pg.getViewport({scale: 1}), vp = pg.getViewport({scale: Math.min(2, 1400 / vp0.width)}); const cv = document.createElement('canvas'); cv.width = vp.width; cv.height = vp.height; await pg.render({canvasContext: cv.getContext('2d'), viewport: vp}).promise; out.push(cv); }
+  return out;
+}
+// most common strong colours in the pages, when Claude can't look at images
+function localPalette(canvases) {
+  const count = {};
+  for (const cv of canvases) { const k = Math.min(1, 200 / Math.max(cv.width, cv.height)), c = document.createElement('canvas'); c.width = Math.max(1, cv.width * k | 0); c.height = Math.max(1, cv.height * k | 0); const x = c.getContext('2d'); x.drawImage(cv, 0, 0, c.width, c.height);
+    const d = x.getImageData(0, 0, c.width, c.height).data;
+    for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 200) continue; const r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b); if (mx > 235 && mn > 225) continue; const key = (r >> 4) + ',' + (g >> 4) + ',' + (b >> 4); count[key] = (count[key] || 0) + 1 + (mx - mn) / 40; } }
+  const out = [];
+  for (const [key] of Object.entries(count).sort((a, b) => b[1] - a[1])) { const [r, g, b] = key.split(',').map(v => v * 16 + 8); if (out.some(([R, G, B]) => Math.abs(R - r) + Math.abs(G - g) + Math.abs(B - b) < 90)) continue; out.push([r, g, b]); if (out.length >= 6) break; }
+  return out.map(c => '#' + c.map(v => Math.min(255, v).toString(16).padStart(2, '0')).join(''));
+}
+async function readGuidelines(file) {
+  const status = $('#guide-status'), say = t => { if ($('#guide-status')) $('#guide-status').textContent = t; };
+  if (!file) return;
+  say('Reading your guidelines…');
+  let pages;
+  try { pages = /pdf$/i.test(file.type) || /\.pdf$/i.test(file.name) ? await pdfPages(file, 3) : [await shrinkImage(file, 1600)]; }
+  catch { say("Couldn't open that file here. Try a PNG or JPG screenshot of your colours and fonts page."); return; }
+  if (!pages.length) { say('That file has no pages.'); return; }
+  const local = localPalette(pages);
+  let lim = null; try { lim = AI && await AI.limits(); } catch {}
+  if (AI && lim?.images) {
+    try {
+      const blobs = await Promise.all(pages.slice(0, Math.min(3, lim.images.maxCount || 1)).map(cv => new Promise(r => cv.toBlob(r, 'image/jpeg', .9))));
+      const o = await AI.json(`These images are pages from a brand's guidelines (or a picture of the brand's look). Find the brand's colours and fonts.
+Reply with only one JSON object of this shape:
+{"colors":[{"hex":"#RRGGBB","name":"what the guide calls it or uses it for"}],"primary":"#RRGGBB","secondary":"#RRGGBB","heading_font":"exact font family name, or empty","body_font":"exact font family name, or empty","notes":"one short sentence of other visual rules (for example lots of white space, rounded corners), or empty"}
+List up to 6 colours, most important first. Use the hex codes printed in the guide when there are any. Only name a font if it is written in the guide or you are sure what it is.`, {images: blobs, cache: false});
+      const pal = L(o?.colors).map(c => String(c?.hex || '')).filter(isHex);
+      const a = isHex(o?.primary) ? o.primary : pal[0] || local[0], b2 = isHex(o?.secondary) ? o.secondary : pal.find(x => x !== a) || local.find(x => x !== a);
+      const fh = String(o?.heading_font || '').replace(/["']/g, '').trim().slice(0, 40), fb = String(o?.body_font || '').replace(/["']/g, '').trim().slice(0, 40);
+      refreshForm({colors: {a: a || '#ff5a1f', b: b2 || '#1a1714'}, palette: [...new Set([...pal, ...local])].slice(0, 8), fonts: {h: fh, b: fb}, lookNotes: String(o?.notes || '').slice(0, 200)});
+      lookPreview(); $('#guide-status').textContent = `Found ${pal.length || local.length} colours${fh || fb ? ' and your fonts (' + [fh, fb].filter(Boolean).join(', ') + ')' : ''}. Check them below, then save.`;
+      return;
+    } catch (e) { if (e?.code === 'rate_limited') { say('Claude usage limit reached for now. Colours were picked from the file instead.'); } }
+  }
+  refreshForm({colors: {a: local[0] || '#ff5a1f', b: local[1] || '#1a1714'}, palette: local});
+  lookPreview(); $('#guide-status').textContent = local.length ? `Picked ${local.length} colours from the file. Fonts need Claude to read the file; choose them below.` : 'No strong colours found. Pick them below.';
+}
+async function readLogo(file) {
+  if (!file || !/^image\//.test(file.type)) { toast('Pick an image file for the logo'); return; }
+  try { let cv = await shrinkImage(file, 400), url = cv.toDataURL('image/png'); if (url.length > 150000) { cv = await shrinkImage(file, 220); url = cv.toDataURL('image/png'); }
+    refreshForm({logo: url}); lookPreview(); toast('Logo added. Save to use it on your designs.');
+  } catch { toast('Could not read that image'); }
+}
+
 /* ---------- designs: ready-to-post images drawn in the browser ---------- */
 const TPLS = {bold: 'Bold', calendar: 'Calendar page', photo: 'Photo', minimal: 'Minimal'};
 const PHOTOS = {};
@@ -1014,13 +1171,20 @@ function drawLines(ctx, f, x, y, align = 'left', w = 0) {
 }
 function rrect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
 function pill(ctx, text, x, y, size, bg, fg, alignRight) {
-  ctx.font = `700 ${size}px ${SANS}`; const tw = ctx.measureText(text).width, ph = size * 2.1, pw = tw + size * 1.8;
+  ctx.font = `700 ${size}px ${PFONT}`; const tw = ctx.measureText(text).width, ph = size * 2.1, pw = tw + size * 1.8;
   const px = alignRight ? x - pw : x; rrect(ctx, px, y, pw, ph, ph / 2); ctx.fillStyle = bg; ctx.fill();
   ctx.fillStyle = fg; ctx.textBaseline = 'middle'; ctx.fillText(text, px + size * .9, y + ph / 2 + size * .04); ctx.textBaseline = 'top'; return ph;
 }
 function coverImg(ctx, img, x, y, w, h) { const r = Math.max(w / img.width, h / img.height), iw = img.width * r, ih = img.height * r; ctx.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); }
 // one frame: {h headline, s sub, c cta, no "2/5", label, date, brand}
-function paint(cv, tpl, f, col, photo) {
+let PFONT = SANS;
+function drawBrand(ctx, name, x, y, size, color, align, font, weight = 800) {
+  const lg = logoImg();
+  if (lg) { const h = size * 1.7, w = Math.min(ctx.canvas.width * .32, lg.width * h / lg.height), hh = w * lg.height / lg.width; ctx.drawImage(lg, align === 'center' ? x - w / 2 : x, y - (hh - size) / 2, w, hh); return; }
+  ctx.font = `${weight} ${size}px ${font}`; ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'top'; ctx.fillText(name, x, y); ctx.textAlign = 'left';
+}
+function paint(cv, tpl, f, col, photo, fonts = {}) {
+  const HEAD = fam(fonts.h, SANS), BODY = fam(fonts.b, SANS), SER = fonts.h ? HEAD : SERIF; PFONT = BODY;
   const ctx = cv.getContext('2d'), W = cv.width, H = cv.height, A = col.a, B = col.b;
   const tall = H / W > 1.5, wide = W > H, pad = Math.round(W * (wide ? .06 : .08));
   const top = tall ? H * .13 : pad, bot = tall ? H * .17 : pad, u = wide ? H / 1350 * 1.25 : W / 1080;
@@ -1036,14 +1200,14 @@ function paint(cv, tpl, f, col, photo) {
     ctx.beginPath(); ctx.moveTo(px + pw - 120 * u, py + ph); ctx.lineTo(px + pw, py + ph - 120 * u); ctx.lineTo(px + pw - 120 * u, py + ph - 120 * u); ctx.closePath(); ctx.fillStyle = '#eadfd2'; ctx.fill(); ctx.restore();
     const ix = px + pad * .8, iw = (wide ? pw * .62 : pw - pad * 1.6); let y = py + bh * .9 + 20 * u;
     const dn = f.date ? String(parseDay(f.date).getDate()) : '';
-    if (dn) { ctx.font = `800 ${260 * u}px ${SANS}`; ctx.fillStyle = A; ctx.fillText(dn, ix - 8 * u, y); const dw = ctx.measureText(dn).width;
-      ctx.font = `800 ${46 * u}px ${SANS}`; ctx.fillText(fmtDay(f.date, {month: 'short'}).toUpperCase(), ix + dw + 18 * u, y + 70 * u); ctx.fillText(fmtDay(f.date, {weekday: 'short'}).toUpperCase(), ix + dw + 18 * u, y + 124 * u); y += 250 * u; }
-    if (f.label) { ctx.font = `700 ${38 * u}px ${SANS}`; ctx.fillStyle = A; const lf = fitText(ctx, f.label, iw, 50 * u, 38 * u, 26 * u, 700, SANS); drawLines(ctx, lf, ix, y); y += lf.h + 22 * u; }
-    if (f.no) { ctx.font = `700 ${32 * u}px ${SANS}`; ctx.fillStyle = '#8a817a'; ctx.textAlign = 'right'; ctx.fillText(f.no, px + pw - pad * .8, py + bh * .9 + 30 * u); ctx.textAlign = 'left'; }
+    if (dn) { ctx.font = `800 ${260 * u}px ${HEAD}`; ctx.fillStyle = A; ctx.fillText(dn, ix - 8 * u, y); const dw = ctx.measureText(dn).width;
+      ctx.font = `800 ${46 * u}px ${BODY}`; ctx.fillText(fmtDay(f.date, {month: 'short'}).toUpperCase(), ix + dw + 18 * u, y + 70 * u); ctx.fillText(fmtDay(f.date, {weekday: 'short'}).toUpperCase(), ix + dw + 18 * u, y + 124 * u); y += 250 * u; }
+    if (f.label) { ctx.font = `700 ${38 * u}px ${BODY}`; ctx.fillStyle = A; const lf = fitText(ctx, f.label, iw, 50 * u, 38 * u, 26 * u, 700, BODY); drawLines(ctx, lf, ix, y); y += lf.h + 22 * u; }
+    if (f.no) { ctx.font = `700 ${32 * u}px ${BODY}`; ctx.fillStyle = '#8a817a'; ctx.textAlign = 'right'; ctx.fillText(f.no, px + pw - pad * .8, py + bh * .9 + 30 * u); ctx.textAlign = 'left'; }
     const footH = 110 * u, avail = py + ph - footH - y - (f.s ? 40 * u : 0);
-    const hf = fitText(ctx, f.h, iw, avail * (f.s ? .62 : 1), 108 * u, 40 * u, 800, SANS, 1.06); ctx.fillStyle = '#1a1714'; drawLines(ctx, hf, ix, y); y += hf.h + 24 * u;
-    if (f.s) { const sf = fitText(ctx, f.s, iw, py + ph - footH - y, 44 * u, 26 * u, 500, SANS, 1.3); ctx.fillStyle = '#6b645d'; drawLines(ctx, sf, ix, y); }
-    ctx.font = `800 ${36 * u}px ${SANS}`; ctx.fillStyle = '#1a1714'; ctx.fillText(f.brand, ix, py + ph - footH + 30 * u);
+    const hf = fitText(ctx, f.h, iw, avail * (f.s ? .62 : 1), 108 * u, 40 * u, 800, HEAD, 1.06); ctx.fillStyle = '#1a1714'; drawLines(ctx, hf, ix, y); y += hf.h + 24 * u;
+    if (f.s) { const sf = fitText(ctx, f.s, iw, py + ph - footH - y, 44 * u, 26 * u, 500, BODY, 1.3); ctx.fillStyle = '#6b645d'; drawLines(ctx, sf, ix, y); }
+    drawBrand(ctx, f.brand, ix, py + ph - footH + 30 * u, 36 * u, '#1a1714', 'left', BODY);
     if (f.c) pill(ctx, f.c.slice(0, 36), px + pw - 150 * u, py + ph - footH + 14 * u, 30 * u, A, inkOn(A), true);
     return;
   }
@@ -1052,28 +1216,28 @@ function paint(cv, tpl, f, col, photo) {
     else { const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, A); g.addColorStop(1, B); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
       ctx.globalAlpha = .12; ctx.fillStyle = '#fff'; [[.8, .25, .38], [.15, .6, .22], [.7, .78, .14]].forEach(([x, y, r]) => { ctx.beginPath(); ctx.arc(W * x, H * y, W * r, 0, 7); ctx.fill(); }); ctx.globalAlpha = 1; }
     const g2 = ctx.createLinearGradient(0, H * (wide ? .2 : .38), 0, H); g2.addColorStop(0, 'rgba(0,0,0,0)'); g2.addColorStop(1, 'rgba(0,0,0,.78)'); ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
-    pill(ctx, f.brand, pad, top, 30 * u, '#ffffffee', '#1a1714');
-    if (f.no) { ctx.font = `700 ${32 * u}px ${SANS}`; ctx.fillStyle = '#fff'; ctx.textAlign = 'right'; ctx.fillText(f.no, W - pad, top + 14 * u); ctx.textAlign = 'left'; }
+    if (logoImg()) { const lg = logoImg(), lh = 64 * u, lw = Math.min(W * .34, lg.width * lh / lg.height); rrect(ctx, pad, top, lw + 36 * u, lh + 24 * u, 18 * u); ctx.fillStyle = '#ffffffee'; ctx.fill(); ctx.drawImage(lg, pad + 18 * u, top + 12 * u, lw, lw * lg.height / lg.width > lh ? lh : lw * lg.height / lg.width); } else pill(ctx, f.brand, pad, top, 30 * u, '#ffffffee', '#1a1714');
+    if (f.no) { ctx.font = `700 ${32 * u}px ${BODY}`; ctx.fillStyle = '#fff'; ctx.textAlign = 'right'; ctx.fillText(f.no, W - pad, top + 14 * u); ctx.textAlign = 'left'; }
     let yb = H - bot; if (f.c) { yb -= 70 * u; pill(ctx, f.c.slice(0, 36), pad, yb, 30 * u, A, inkOn(A)); yb -= 34 * u; }
-    if (f.s) { const sf = fitText(ctx, f.s, textW, H * .16, 44 * u, 26 * u, 500, SANS, 1.3); yb -= sf.h; ctx.fillStyle = '#ffffffe6'; drawLines(ctx, sf, pad, yb); yb -= 26 * u; }
-    const hf = fitText(ctx, f.h, textW, yb - top - 120 * u, (wide ? 120 : 112) * u, 40 * u, 800, SANS, 1.04); yb -= hf.h; ctx.fillStyle = '#fff'; drawLines(ctx, hf, pad, yb);
-    if (f.label) { const lf = fitText(ctx, f.label.toUpperCase(), textW, 44 * u, 30 * u, 22 * u, 800, SANS); ctx.fillStyle = A === '#ffffff' ? '#fff' : lum(A) < .05 ? '#fff' : A; drawLines(ctx, lf, pad, yb - lf.h - 14 * u); }
+    if (f.s) { const sf = fitText(ctx, f.s, textW, H * .16, 44 * u, 26 * u, 500, BODY, 1.3); yb -= sf.h; ctx.fillStyle = '#ffffffe6'; drawLines(ctx, sf, pad, yb); yb -= 26 * u; }
+    const hf = fitText(ctx, f.h, textW, yb - top - 120 * u, (wide ? 120 : 112) * u, 40 * u, 800, HEAD, 1.04); yb -= hf.h; ctx.fillStyle = '#fff'; drawLines(ctx, hf, pad, yb);
+    if (f.label) { const lf = fitText(ctx, f.label.toUpperCase(), textW, 44 * u, 30 * u, 22 * u, 800, BODY); ctx.fillStyle = A === '#ffffff' ? '#fff' : lum(A) < .05 ? '#fff' : A; drawLines(ctx, lf, pad, yb - lf.h - 14 * u); }
     return;
   }
   if (tpl === 'minimal') {
     ctx.fillStyle = '#f7f1e8'; ctx.fillRect(0, 0, W, H);
     const m = pad * .5; ctx.strokeStyle = B; ctx.lineWidth = 3 * u; ctx.strokeRect(m, m + (tall ? top * .5 : 0), W - 2 * m, H - 2 * m - (tall ? top * .5 + bot * .4 : 0));
     let y = top + 30 * u; const iw = W - 2 * pad * 1.2, ix = pad * 1.2;
-    if (f.label) { const lf = fitText(ctx, f.label.toUpperCase(), iw, 44 * u, 30 * u, 22 * u, 700, SANS); ctx.fillStyle = A; drawLines(ctx, lf, ix, y, 'center', iw); y += lf.h + 30 * u; }
-    if (f.no) { ctx.font = `600 ${30 * u}px ${SANS}`; ctx.fillStyle = '#8a817a'; ctx.textAlign = 'center'; ctx.fillText(f.no, W / 2, H - bot - 10 * u); ctx.textAlign = 'left'; }
+    if (f.label) { const lf = fitText(ctx, f.label.toUpperCase(), iw, 44 * u, 30 * u, 22 * u, 700, BODY); ctx.fillStyle = A; drawLines(ctx, lf, ix, y, 'center', iw); y += lf.h + 30 * u; }
+    if (f.no) { ctx.font = `600 ${30 * u}px ${BODY}`; ctx.fillStyle = '#8a817a'; ctx.textAlign = 'center'; ctx.fillText(f.no, W / 2, H - bot - 10 * u); ctx.textAlign = 'left'; }
     const foot = 140 * u, area = H - bot - foot - y;
-    const hf = fitText(ctx, f.h, iw, area * (f.s ? .68 : .9), (wide ? 110 : 104) * u, 40 * u, 600, SERIF, 1.12);
-    const sf = f.s ? fitText(ctx, f.s, iw * .9, area * .3, 40 * u, 24 * u, 500, SANS, 1.35) : null;
+    const hf = fitText(ctx, f.h, iw, area * (f.s ? .68 : .9), (wide ? 110 : 104) * u, 40 * u, 600, SER, 1.12);
+    const sf = f.s ? fitText(ctx, f.s, iw * .9, area * .3, 40 * u, 24 * u, 500, BODY, 1.35) : null;
     let yy = y + (area - hf.h - (sf ? sf.h + 30 * u : 0)) / 2; ctx.fillStyle = B; drawLines(ctx, hf, ix, yy, 'center', iw); yy += hf.h + 30 * u;
     if (sf) { ctx.fillStyle = '#6b645d'; drawLines(ctx, sf, ix + iw * .05, yy, 'center', iw * .9); }
     let fy = H - bot - foot + 20 * u;
-    if (f.c) { ctx.font = `700 ${34 * u}px ${SANS}`; ctx.fillStyle = A; ctx.textAlign = 'center'; const c = f.c.slice(0, 40) + ' →'; ctx.fillText(c, W / 2, fy); const cw = ctx.measureText(c).width; ctx.fillRect(W / 2 - cw / 2, fy + 44 * u, cw, 3 * u); ctx.textAlign = 'left'; fy += 70 * u; }
-    ctx.font = `700 ${28 * u}px ${SANS}`; ctx.fillStyle = B; ctx.textAlign = 'center'; ctx.fillText(f.brand.toUpperCase(), W / 2, fy); ctx.textAlign = 'left';
+    if (f.c) { ctx.font = `700 ${34 * u}px ${BODY}`; ctx.fillStyle = A; ctx.textAlign = 'center'; const c = f.c.slice(0, 40) + ' →'; ctx.fillText(c, W / 2, fy); const cw = ctx.measureText(c).width; ctx.fillRect(W / 2 - cw / 2, fy + 44 * u, cw, 3 * u); ctx.textAlign = 'left'; fy += 70 * u; }
+    drawBrand(ctx, f.brand.toUpperCase(), W / 2, fy, 28 * u, B, 'center', BODY, 700);
     return;
   }
   // bold
@@ -1081,15 +1245,15 @@ function paint(cv, tpl, f, col, photo) {
   ctx.globalAlpha = .13; ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(W * .92, top * .9, W * (wide ? .3 : .42), 0, 7); ctx.fill();
   ctx.globalAlpha = .9; ctx.fillStyle = B; ctx.beginPath(); ctx.arc(W * .96, H - bot * .2, W * .12, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
   let y = top;
-  if (f.label) { const lf = fitText(ctx, f.label.toUpperCase(), textW, 44 * u, 30 * u, 22 * u, 800, SANS); ctx.fillStyle = ink; ctx.globalAlpha = .85; drawLines(ctx, lf, pad, y); ctx.globalAlpha = 1; y += lf.h + 26 * u; }
-  if (f.no) { ctx.font = `800 ${34 * u}px ${SANS}`; ctx.fillStyle = ink; ctx.textAlign = 'right'; ctx.fillText(f.no, W - pad, top); ctx.textAlign = 'left'; }
+  if (f.label) { const lf = fitText(ctx, f.label.toUpperCase(), textW, 44 * u, 30 * u, 22 * u, 800, BODY); ctx.fillStyle = ink; ctx.globalAlpha = .85; drawLines(ctx, lf, pad, y); ctx.globalAlpha = 1; y += lf.h + 26 * u; }
+  if (f.no) { ctx.font = `800 ${34 * u}px ${BODY}`; ctx.fillStyle = ink; ctx.textAlign = 'right'; ctx.fillText(f.no, W - pad, top); ctx.textAlign = 'left'; }
   const foot = 130 * u, area = H - bot - foot - y;
-  const hf = fitText(ctx, f.h, textW, area * (f.s ? .7 : .92), (wide ? 128 : 124) * u, 44 * u, 800, SANS, 1.02);
-  const sf = f.s ? fitText(ctx, f.s, textW, area * .28, 44 * u, 26 * u, 500, SANS, 1.3) : null;
+  const hf = fitText(ctx, f.h, textW, area * (f.s ? .7 : .92), (wide ? 128 : 124) * u, 44 * u, 800, HEAD, 1.02);
+  const sf = f.s ? fitText(ctx, f.s, textW, area * .28, 44 * u, 26 * u, 500, BODY, 1.3) : null;
   let yy = y + (area - hf.h - (sf ? sf.h + 34 * u : 0)) * .45; ctx.fillStyle = ink; drawLines(ctx, hf, pad, yy); yy += hf.h + 34 * u;
   if (sf) { ctx.globalAlpha = .9; drawLines(ctx, sf, pad, yy); ctx.globalAlpha = 1; }
   const fy = H - bot - foot + 40 * u;
-  ctx.font = `800 ${36 * u}px ${SANS}`; ctx.fillStyle = ink; ctx.fillText(f.brand, pad, fy + 12 * u);
+  drawBrand(ctx, f.brand, pad, fy + 12 * u, 36 * u, ink, 'left', BODY);
   if (f.c) pill(ctx, f.c.slice(0, 36), W - pad - (tall ? 0 : W * .06), fy, 30 * u, ink, A, true);
 }
 function designFor(i) {
@@ -1119,7 +1283,7 @@ function dzPanel(i) {
   return `<section class="dz" aria-label="Design">
     <div class="dz-head"><h3>Design</h3><small>${esc(z.what)}</small></div>
     <div class="dz-tpls" role="group" aria-label="Template">${Object.entries(TPLS).map(([k, v]) => `<button type="button" class="dz-tpl" data-a="dz-tpl" data-tpl="${k}" aria-pressed="${k === z.tpl}"><i style="${sw(k)}"></i>${v}</button>`).join('')}</div>
-    <div class="dz-opts"><label>Main colour <input type="color" data-dz="a" value="${esc(col.a)}"></label><label>Second colour <input type="color" data-dz="b" value="${esc(col.b)}"></label>
+    <div class="dz-opts"><span class="cpick-l">Main colour</span>${cpick('dz-a', col.a, 'Main colour', [...(st.brand.palette || []), col.a, col.b])}<span class="cpick-l">Second colour</span>${cpick('dz-b', col.b, 'Second colour', [...(st.brand.palette || []), col.a, col.b])}
       <span class="btn small dz-file">${photo ? 'Change photo' : 'Add your photo'}<input type="file" accept="image/*" id="dz-photo" aria-label="Add your photo"></span>${photo ? '<button type="button" class="btn small" data-a="dz-nophoto">Remove photo</button>' : ''}
       ${z.key === 'reel' ? `<label>Size <select data-a="dz-size"><option value="tall">Reel or Short cover (9:16)</option><option value="wide" ${i.design?.size === 'wide' ? 'selected' : ''}>YouTube thumbnail (16:9)</option></select></label>` : ''}</div>
     <div class="dz-grid ${grid}">${z.frames.map((f, n) => `<figure class="dz-fig"><div class="dz-frame"><canvas data-dz-n="${n}" width="${W}" height="${H}" aria-label="${esc((z.frames.length > 1 ? (z.name === 'story' ? 'Frame ' : 'Slide ') + (n + 1) + ': ' : '') + f.h)}" role="img"></canvas>
@@ -1135,8 +1299,9 @@ let paintFonts = false;
 function paintDesigns() {
   if (st.view !== 'studio') return;
   const i = st.ideas.find(x => x.id === st.studioId), z = i && designFor(i); if (!z) return;
-  const col = colorsOf(), ph = PHOTOS[i.id] || null;
-  document.querySelectorAll('canvas[data-dz-n]').forEach(cv => { const f = z.frames[+cv.dataset.dzN]; if (f) try { paint(cv, z.tpl, f, col, ph); } catch (e) { console.warn(e); } });
+  const col = colorsOf(), ph = PHOTOS[i.id] || null, fo = fontsOf();
+  [fo.h, fo.b].forEach(n => n && !FONT_ON.has(n) && ensureFont(n).then(() => paintDesigns()));
+  document.querySelectorAll('canvas[data-dz-n]').forEach(cv => { const f = z.frames[+cv.dataset.dzN]; if (f) try { paint(cv, z.tpl, f, col, ph, fo); } catch (e) { console.warn(e); } });
   if (!paintFonts && document.fonts) { paintFonts = true; Promise.all([document.fonts.load(`800 40px Inter`), document.fonts.load(`600 40px Fraunces`)]).then(() => paintDesigns(), () => {}); }
 }
 const canvasBlob = cv => new Promise(r => cv.toBlob(r, 'image/png'));
@@ -1353,8 +1518,9 @@ function viewSignals() {
   <ul class="list">${rows.map(([s, extra]) => `<li><span class="t">${s.url && /^https:\/\//.test(s.url) ? `<a href="${esc(s.url)}" target="_blank" rel="noopener" style="color:inherit">${esc(s.text)}</a>` : esc(s.text)}</span><span class="m">${esc([extra, s.detail].filter(Boolean).join(' · '))}</span><button class="btn small" data-sig="${esc(s.id)}" data-tab="${st.sigTab}">Make an idea</button></li>`).join('') || '<li><span class="m">Nothing here right now.</span></li>'}</ul></div>`;
 }
 function brandForm(b, first) {
+  if (DRAFT) b = {...b, ...DRAFT};
   const ch = (name, opts, sel, labels) => `<div class="pick">${opts.map(o => `<label><input type="checkbox" name="${name}" value="${esc(o)}" ${(sel || []).includes(o) ? 'checked' : ''}>${esc(labels ? labels[o] : o)}</label>`).join('')}</div>`;
-  return `<form class="brand" id="brandform">
+  return `<form class="brand" id="brandform" data-extra="${esc(JSON.stringify({logo: b.logo || '', palette: b.palette || [], lookNotes: b.lookNotes || ''}))}">
     <label class="f">Brand name<input type="text" id="b-name" name="name" required value="${esc(b.name)}" placeholder="e.g. Glow & Co"></label>
     <label class="f">Website <small>optional</small><input type="text" id="b-web" name="website" value="${esc(b.website)}" placeholder="yourbrand.in"></label>
     <label class="f">Industry<select id="b-ind" name="industry">${DATA.industries.map(i => `<option value="${esc(i.id)}" ${b.industry === i.id ? 'selected' : ''}>${esc(i.name)}</option>`).join('')}</select></label>
@@ -1379,6 +1545,7 @@ function brandForm(b, first) {
         <label class="f full">A caption that sounds like you <small>optional; paste one of your best posts</small><textarea id="b-example" name="example" placeholder="Paste a past caption. Hookday copies the style, not the words.">${esc(b.example)}</textarea></label>
       </div>
     </details>
+    ${lookSection(b)}
     <div class="full actions"><button class="btn primary" type="submit">${first ? 'Save and build my calendar' : 'Save brand'}</button></div>
     ${b.website ? '<p class="note full">Coming next: Hookday reads your website and fills this in for you.</p>' : ''}
   </form>`;
@@ -1491,7 +1658,7 @@ function render() {
   if (st.edit && (st.view !== 'studio' || st.edit.id !== st.studioId)) st.edit = null;
   $('#main').innerHTML = st.view === 'review' ? viewReview() : !st.brand ? viewWelcome() : ({home: viewWelcome, calendar: viewCalendar, studio: viewStudio, today: viewToday, signals: viewSignals, brand: viewBrand}[st.view] || viewCalendar)();
   if (FRESH.size) setTimeout(() => FRESH.clear(), 900);
-  paintDesigns();
+  paintDesigns(); lookPreview();
 }
 
 /* ---------- edit dialog, export ---------- */
@@ -1526,8 +1693,11 @@ async function exportCsv() {
 function readForm(f) {
   const v = n => f.querySelector(`[name="${n}"]`).value.trim();
   const many = n => [...f.querySelectorAll(`[name="${n}"]:checked`)].map(x => x.value);
-  return {name: v('name'), website: v('website'), industry: v('industry'), category: v('category'), product: v('product'), audience: v('audience'), states: many('states'), languages: many('languages'), tone: many('tone'), platforms: many('platforms'), themes: v('themes'), avoid: v('avoid'), voice: v('voice'), style: v('style'), emoji: v('emoji'), words: v('words'), example: v('example'), ppw: Math.max(3, Number(v('ppw')) || 4), spw: Number(v('spw')) || 0};
+  return {name: v('name'), website: v('website'), industry: v('industry'), category: v('category'), product: v('product'), audience: v('audience'), states: many('states'), languages: many('languages'), tone: many('tone'), platforms: many('platforms'), themes: v('themes'), avoid: v('avoid'), voice: v('voice'), style: v('style'), emoji: v('emoji'), words: v('words'), example: v('example'), ppw: Math.max(3, Number(v('ppw')) || 4), spw: Number(v('spw')) || 0,
+    colors: {a: isHex(v('color_a')) ? v('color_a').toLowerCase() : '#ff5a1f', b: isHex(v('color_b')) ? v('color_b').toLowerCase() : '#1a1714'}, fonts: {h: v('font_h'), b: v('font_b')},
+    ...(() => { const cur = DRAFT_SRC(); return {logo: cur.logo || '', palette: cur.palette || [], lookNotes: cur.lookNotes || ''}; })()};
 }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.cp-pop:not([hidden])')) { const p = document.querySelector('.cp-pop:not([hidden])'); closePops(); p.parentElement.querySelector('.cp-sw').focus(); } });
 document.addEventListener('submit', e => {
   if (e.target.id === 'addform') { e.preventDefault(); submitAdd(); return; }
   if (e.target.id === 'editcontent') { e.preventDefault(); saveEdit(); return; }
@@ -1537,10 +1707,11 @@ document.addEventListener('submit', e => {
   if (e.target.id !== 'brandform') return;
   e.preventDefault();
   const first = !st.brand, b = readForm(e.target);
-  if (st.brand?.colors) b.colors = st.brand.colors;
   if (!b.name || !b.product) { toast('Add a brand name and what you sell'); return; }
   if (b.industry === 'other' && !b.category) { toast('Describe your category in a few words'); $('#b-cat')?.focus(); return; }
-  const changed = st.brand && JSON.stringify({...st.brand, sample: 0}) !== JSON.stringify({...b, sample: 0});
+  // only details that shape ideas count; colours, fonts and logo change designs, not the plan
+  const core = x => { const {sample, colors, fonts, logo, palette, lookNotes, ...r} = x || {}; return JSON.stringify(Object.keys(r).sort().map(k => [k, r[k]])); };
+  const changed = st.brand && core(st.brand) !== core(b);
   if (st.brand?.sample && !changed) b.sample = true;
   st.brand = b; save();
   if (first) { st.view = 'calendar'; st.month = MONTHS[0]; render(); generate(); }
@@ -1548,10 +1719,15 @@ document.addEventListener('submit', e => {
   else { toast('Brand saved'); render(); }
 });
 document.addEventListener('input', e => {
-  if (e.target.matches('input[type=color][data-dz]')) { st.brand.colors = {...colorsOf(), [e.target.dataset.dz]: e.target.value}; paintDesigns(); }
+  const box = e.target.closest('.cpick'); if (!box) return;
+  if (e.target.classList.contains('cp-hex')) { let v = e.target.value.trim(); if (v && v[0] !== '#') v = '#' + v; if (isHex(v)) setCp(box, v, 'hex'); }
+  else if (e.target.type === 'color') setCp(box, e.target.value, 'native');
 });
 document.addEventListener('change', e => {
-  if (e.target.matches('input[type=color][data-dz]')) { st.brand.colors = {...colorsOf(), [e.target.dataset.dz]: e.target.value}; save(); render(); return; }
+  if (e.target.closest('.cpick')) { const box = e.target.closest('.cpick'); if (e.target.type === 'color') setCp(box, e.target.value, 'native'); else if (e.target.classList.contains('cp-hex')) { if (!isHex(e.target.value.startsWith('#') ? e.target.value : '#' + e.target.value)) e.target.value = box.querySelector('.cp-more input').value; else if (box.dataset.cpk.startsWith('dz-')) { clearTimeout(COMMIT_T); save(); render(); } } return; }
+  if (e.target.id === 'b-guide') { readGuidelines(e.target.files?.[0]); return; }
+  if (e.target.id === 'b-logo') { readLogo(e.target.files?.[0]); return; }
+  if (e.target.matches('select[data-a=fontsel]')) { lookPreview(); return; }
   if (e.target.id === 'dz-photo') { loadPhoto(e.target.files?.[0], st.studioId); return; }
   if (e.target.matches('select[data-a=dz-size]')) { const i = st.ideas.find(x => x.id === st.studioId); if (i) { i.design = {...(i.design || {}), size: e.target.value}; save(); render(); } return; }
   if (e.target.matches('select[data-a=fmt]') && st.studioId) { const cur = st.ideas.find(i => i.id === st.studioId); if (cur) { cur.content = cur.content ? {...cur.content, key: e.target.value} : null; if (!cur.content) cur.format = {reel: 'Reel', carousel: 'Carousel', static: 'Static post', story: 'Story', linkedin: 'LinkedIn post'}[e.target.value]; else cur.format = {reel: 'Reel', carousel: 'Carousel', static: 'Static post', story: 'Story', linkedin: 'LinkedIn post'}[e.target.value]; save(); makeContent(cur.id); } return; }
@@ -1559,7 +1735,11 @@ document.addEventListener('change', e => {
   translate(sel.closest('.idea').dataset.id, sel.value);
 });
 document.addEventListener('click', e => {
+  if (!e.target.closest('.cpick')) closePops();
   const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.a === 'cp-open') { const pop = t.parentElement.querySelector('.cp-pop'), open = pop.hidden; closePops(pop); pop.hidden = !open; t.setAttribute('aria-expanded', open); if (open) pop.querySelector('[aria-pressed=true], button')?.focus(); return; }
+  if (t.dataset.a === 'cp-pick') { const box = t.closest('.cpick'); setCp(box, t.dataset.hex); closePops(); box.querySelector('.cp-sw').focus(); if (box.dataset.cpk.startsWith('dz-')) { clearTimeout(COMMIT_T); save(); render(); } return; }
+  if (t.dataset.a === 'nologo') { refreshForm({logo: ''}); lookPreview(); return; }
   if (t.dataset.v) { st.view = t.dataset.v; render(); scrollTo(0, 0); return; }
   if (t.dataset.f) { st.filter = t.dataset.f; render(); return; }
   if (t.dataset.m) { st.month = t.dataset.m; st.filter = 'all'; render(); return; }
