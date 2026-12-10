@@ -515,7 +515,10 @@ Audience: ${b.audience}
 Where: ${(b.states || []).map(s => STATES[s] || s).join(', ') || 'All India'}
 Languages: ${(b.languages || []).join(', ')}
 Platforms: ${(b.platforms || []).join(', ')}
-Their own themes: ${b.themes || 'none given'}${b.customer ? `
+Their own themes: ${b.themes || 'none given'}${b.proof ? `
+WHAT MAKES THEM DIFFERENT (real product details, numbers, features, prices, places; use these to make posts specific, and never add features that aren't here):
+${b.proof.slice(0, 900)}` : `
+WHAT MAKES THEM DIFFERENT: not given. Don't invent product features, specs, prices or awards. Get specific through real moments from the audience's day instead (a time, a place, an object, a small struggle), and keep product mentions plain.`}${b.customer ? `
 CUSTOMER WORDS (real phrases from their reviews, comments and DMs; borrow this language):
 ${b.customer.slice(0, 700)}` : ''}
 Never: ${b.avoid || 'nothing given'}; also: ${ind.care}${voiceBlock(b)}${b.colors || b.fonts?.h ? `\nBrand look: main colour ${b.colors?.a || ''}, second colour ${b.colors?.b || ''}${b.colors?.c ? ', accents ' + [b.colors.c, b.colors.d].filter(Boolean).join(' and ') : ''}${b.fonts?.h ? ', heading font ' + b.fonts.h : ''}${b.fonts?.b ? ', body font ' + b.fonts.b : ''}${b.lookNotes ? '. ' + b.lookNotes : ''}` : ''}`;
@@ -550,6 +553,8 @@ Sound like a person, not a brand:
 - Never tie the brand to a news event, film, sport or celebrity through a comparison ("X plays the long game. So does SPF."). Use an event only when the product truly has a role in it.
 - If the hook promises a number ("5 ways"), deliver exactly that number.
 - Reuse the customer's own words when CUSTOMER WORDS are given.
+- Every post needs one detail only this brand or this audience would say: a product detail from WHAT MAKES THEM DIFFERENT, or a real object, time or place from the audience's life. If you could swap in another brand's name and the post still works, rewrite it.
+- Never mention consent, permission or "shared with" in a post; that happens off screen.
 - Never use: ${BANNED.slice(0, 40).join(', ')}.
 - No "it's not just X, it's Y" lines. No "Ever wondered" or "Hey there" openers. At most 1 exclamation mark. No words in capitals except short acronyms (GST, SPF).
 - No em dashes (—); use a full stop or a comma.
@@ -564,7 +569,7 @@ Hooks (the first line or first 2 seconds decide everything):
 Make it worth sharing (every post has one goal):
 - send: so relatable or useful people forward it to a friend (best for reach). save: a checklist, routine, how-to or list. comment: an opinion or this-or-that with an easy answer. watch: a story or payoff people watch to the end. visit or buy: offers and launches, at most 1 in 5 posts.
 - Aim for laughter, surprise, awe or "that's so me". Bland and polite doesn't get shared.
-Calls to action: one easy ask that matches the goal ("Save this for…", "Send this to the friend who…", "Which step do you skip?", "Team A or team B?"). Never "Tag 3 friends", "Comment YES", "Drop a ❤️", "Like if…", "What do you think?", "Don't miss out".
+Calls to action: many posts need no ask; a strong last line is enough. When you ask, use one easy ask that matches the goal, and vary the wording across posts ("Save this for…", "Send this to the friend who…", "Which step do you skip?", "Team A or team B?"). Never "Tag 3 friends", "Comment YES", "Drop a ❤️", "Like if…", "What do you think?", "Don't miss out".
 Stay safe:
 - Humour punches up or at yourself, never down. No jokes about religion, gods, rituals, caste, region, body, skin colour, politics or tragedies.
 - Festivals: show a real, specific ritual, food or family moment, never a plain greeting.
@@ -573,7 +578,7 @@ Stay safe:
 }
 
 function sigLines(list) { return list.map(s => `${s.id} | ${s.date ? s.date + ' | ' : ''}${s.text}${s.detail ? ' | ' + s.detail : ''}`).join('\n'); }
-const IDEA_SHAPE = '{"date":"YYYY-MM-DD","kind":"occasion|trend|industry|brand","signal_id":"OCC3 or TR2 or NEWS1 or YT4, or BRAND for the brand\'s own themes","signal":"the signal in under 12 words","hook":"the exact first line people read or hear, under 10 words","format":"Reel|Carousel|Static post|Story|Short|LinkedIn post","platform":"one of the brand\'s platforms","goal":"send|save|comment|watch|visit|buy","pillar":"teach|entertain|relatable|behind the scenes|proof|offer","series":"name of the brand\'s recurring series this belongs to, or empty","caption":"a short draft caption: 1 to 3 lines, under 220 characters, in the brand\'s voice, in English (or Hinglish if their language style says so), ending with a call to action that fits the goal","hashtags":["3 to 5 tags, every word capitalised"],"why":"one sentence: who will share or save this and why, and why now"}';
+const IDEA_SHAPE = '{"date":"YYYY-MM-DD","kind":"occasion|trend|industry|brand","signal_id":"OCC3 or TR2 or NEWS1 or YT4, or BRAND for the brand\'s own themes","signal":"the signal in under 12 words","hook":"the exact first line people read or hear, under 10 words","format":"Reel|Carousel|Static post|Story|Short|LinkedIn post","platform":"one of the brand\'s platforms","goal":"send|save|comment|watch|visit|buy","pillar":"teach|entertain|relatable|behind the scenes|proof|offer","series":"name of the brand\'s recurring series this belongs to, or empty","topic":"the subject in 2 to 4 words (e.g. stroller fold, packing list)","caption":"a short draft caption: 1 to 3 lines, under 220 characters, in the brand\'s voice, in English (or Hinglish if their language style says so), ending on a strong line or an easy ask that fits the goal. For a Story: the exact words on screen, with the sticker in brackets, e.g. Folded in the corner or ready to roll? [Poll: Folded / Ready]","hashtags":["3 to 5 tags, every word capitalised"],"why":"one sentence: why this post on this date, and who will share or save it"}';
 // pick posting days in code so every week gets the brand's posts-per-week (at least 3);
 // big days get 3 options to choose from, plus a build-up post about 6 days before
 function planSlots(r, ppw, sig, taken) {
@@ -605,6 +610,8 @@ function planSlots(r, ppw, sig, taken) {
     for (const d of pick) {
       if (taken.has(d)) continue;
       const b = big.find(o => o.date === d), o = sig.occ.find(x => x.date === d);
+      const soon = b && big.find(x => x !== b && x.date > d && (parseDay(x.date) - parseDay(d)) / 864e5 <= 2);
+      if (soon) { out.push({date: d, n: 1, note: `${b.text}: one post; the main options go on ${soon.text}`}); continue; }
       out.push({date: d, n: b ? 3 : 1, note: b ? `${b.text}, a big day: 3 clearly different options (for example a gift guide, an offer, a fun Reel)` : builds[d] ? `build-up to ${builds[d]} (gift guide, wishlist or countdown)` : o ? o.text : ''});
     }
   }
@@ -622,7 +629,7 @@ function storySlots(r, spw, sig, postDays, taken) {
   for (const wd of Object.values(weeks)) {
     const want = Math.min(wd.length, Math.max(wd.length >= 3 ? 1 : 0, Math.round(spw * wd.length / 7)));
     const pick = new Map(wd.filter(d => taken.has(d)).map(d => [d, null]));
-    for (const o of big) { const eve = iso(addDays(parseDay(o.date), -1)); if (wd.includes(eve) && pick.size < want && !pick.has(eve)) pick.set(eve, `countdown: ${o.text} is tomorrow`); }
+    for (const o of big) { const eve = iso(addDays(parseDay(o.date), -1)); if (big.some(x => x !== o && x.date < o.date && (parseDay(o.date) - parseDay(x.date)) / 864e5 <= 2)) continue; if (wd.includes(eve) && pick.size < want && !pick.has(eve)) pick.set(eve, `countdown: ${o.text} is tomorrow`); }
     for (const o of big) if (wd.includes(o.date) && pick.size < want && !pick.has(o.date)) pick.set(o.date, `on the day of ${o.text}`);
     const quiet = wd.filter(d => !postDays.has(d) && !pick.has(d)), rest = wd.filter(d => postDays.has(d) && !pick.has(d));
     const spread = list => { while (pick.size < want && list.length) { const fixed = [...pick.keys()].map(d => parseDay(d).getTime()); let k = 0, gap = -1; list.forEach((d, n) => { const g = fixed.length ? Math.min(...fixed.map(x => Math.abs(x - parseDay(d).getTime()))) : 0; if (g > gap) { gap = g; k = n; } }); pick.set(list.splice(k, 1)[0], ''); } };
@@ -660,7 +667,7 @@ ${slots.map(x => `  ${x.date}: ${x.n} idea${x.n > 1 ? 's' : ''}${x.note ? ' (' +
 ${sslots.length ? `- Also write exactly ${sslots.length} Instagram Story ideas, one for each of these dates, with format "Story" and platform "Instagram". Stories are quick, casual and interactive, in addition to the feed posts: polls, quizzes, "this or that", countdowns, behind the scenes, a question box, or an offer with a link sticker. Make the hook the first frame's text.
 ${sslots.map(x => `  ${x.date}: 1 Story${x.note ? ' (' + x.note + ')' : ''}`).join('\n')}
 - Every idea that is not one of these Stories uses a feed format (Reel, Carousel, Static post, Short or LinkedIn post), never "Story".
-` : ''}- Ordinary dates in a BIG SEASON should still lean into it (for Christmas and New Year: gifting, hampers, party looks, offers, year-end recaps).
+` : ''}- A BIG SEASON can shape a few ordinary dates (for Christmas and New Year: gifting, party plans, year-end recaps), but most ordinary dates stay on the brand's own world and the audience's everyday life.
 ${mix}
 - Use a signal only if a real follower of this brand would find the link natural. Skip politics, tragedies, crime, religion-baiting and anything in the "Never" list.
 - Occasion ideas go on the occasion's date or a planned date 1 to 3 days before it.
@@ -671,7 +678,11 @@ ${mix}
 - Give the brand 1 or 2 recurring series with a short, catchy name that fits it (for example "Myth Monday" or "Regulars of the week"). Use each 2 to 4 times this month with the same name in "series"; other ideas leave "series" empty.
 - Where a date has 3 options, make them 3 different angles: one useful (a guide, gift list or how-to), one funny or relatable, one warm (a ritual, a family moment or a story). None of them a plain greeting.
 - Join a trend only if a follower would find the link natural; otherwise skip it.
-- No two hooks in the month may start the same way, and no topic, event or occasion gets more than one post (except a big day's options and its build-up).
+- No two hooks in the month may start the same way.
+- Every idea has its own topic. Two packing lists, two "before you buy" checklists, two gift guides or two posts about hiding gifts are repeats, even on different dates or in different formats. Only a big day's options may share an occasion, and even they need different topics.
+- One festival or season (with its build-up, countdown Stories and options) fills at most a third of the month. The rest comes from the brand's own world and the audience's everyday life.
+- Vary the endings: no ask ("Send this to…", "Save this for…") appears more than twice in the month, and about a third of posts end on a strong line or an easy question instead.
+- Story captions are the exact words people see, not a description of the Story ("Poll sticker: …" is wrong).
 - Every idea speaks to the audience described above (for a business audience, never general shoppers).
 
 ${writingRules(b)}
@@ -700,7 +711,7 @@ function normIdea(o, sig, r) {
   let date = /^\d{4}-\d{2}-\d{2}$/.test(o.date || '') ? o.date : iso(TODAY);
   if (date < iso(TODAY)) date = iso(TODAY);
   if (r) date = date < r.start ? r.start : date > r.end ? r.end : date;
-  return {id: uid(), date, kind: KINDS[o.kind] ? o.kind : (src?.kind || 'brand'), signal: String(o.signal || src?.text || ''), url: src?.url || '', hook: String(o.hook), format: String(o.format || 'Post'), platform: String(o.platform || ''), caption: String(o.caption || ''), hashtags: tagsOf(o.hashtags), why: String(o.why || ''), goal: GOALS[o.goal] ? o.goal : '', pillar: PILLARS.includes(o.pillar) ? o.pillar : '', series: String(o.series || '').slice(0, 40), status: 'suggested', ai: true, tr: {}};
+  return {id: uid(), date, kind: KINDS[o.kind] ? o.kind : (src?.kind || 'brand'), signal: String(o.signal || src?.text || ''), url: src?.url || '', hook: String(o.hook), format: String(o.format || 'Post'), platform: String(o.platform || ''), caption: String(o.caption || ''), hashtags: tagsOf(o.hashtags), why: String(o.why || ''), goal: GOALS[o.goal] ? o.goal : '', pillar: PILLARS.includes(o.pillar) ? o.pillar : '', series: String(o.series || '').slice(0, 40), topic: String(o.topic || '').slice(0, 40), status: 'suggested', ai: true, tr: {}};
 }
 function errText(e) {
   const c = e?.code;
@@ -745,21 +756,44 @@ async function generate(m = st.month) {
   }
   st.busy = null; st.ideas.sort((a, b) => a.date.localeCompare(b.date)); save(); render();
 }
-// ideas that break a rule (generic hook, bait, a claim, ad-speak) get rewritten together in one call
+// problems one idea can't see on its own: repeated topics and repeated endings across the month
+const normTopic = t => String(t || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\b(the|a|an|for|with|your|of|and|to|in|on)\b/g, ' ').replace(/(\w{3,})s\b/g, '$1').replace(/\s+/g, ' ').trim();
+const endingOf = c => (String(c || '').trim().split(/(?<=[.?!])\s+/).pop() || '').toLowerCase().replace(/[^a-z ]/g, '').split(/\s+/).slice(0, 3).join(' ');
+function calendarIssues(list) {
+  const out = new Map(), flag = (i, m) => { if (!out.has(i)) out.set(i, []); out.get(i).push(m); };
+  const seen = {};
+  for (const i of list) { const k = normTopic(i.topic); if (!k) continue; if (seen[k]) flag(i, `Same topic as "${seen[k].hook}" on ${seen[k].date}; give it a new topic`); else seen[k] = i; }
+  const ends = {};
+  for (const i of list) { const k = endingOf(i.caption); if (/^(send|save|share|tag|tell|comment|reply|vote|pick|drop)\b/.test(k)) (ends[k] ||= []).push(i); }
+  for (const [k, l] of Object.entries(ends)) if (l.length > 2) l.slice(2).forEach(i => flag(i, `Ends with "${k}…" like ${l.length - 1} other posts; end differently`));
+  return out;
+}
+// a strict editor reads the whole month at once: fixes rule breaks, repeats, vague hooks and posts any brand could have written
 async function polishIdeas(b, list) {
-  const bad = list.map(i => [i, ideaCheck(b, i)]).filter(([, q]) => q.length).slice(0, 15);
-  if (!bad.length || !AI) return;
-  st.busy.label = `Polishing ${bad.length} idea${bad.length > 1 ? 's' : ''}…`; render();
+  if (!AI || list.length < 2) return;
+  const cal = calendarIssues(list);
+  const probs = list.map(i => [...ideaCheck(b, i).map(x => x.m), ...(cal.get(i) || [])]);
+  st.busy.label = `Editing ${list.length} ideas: checking for repeats and vague hooks…`; render();
   try {
-    const {text} = await AI(`These post ideas for ${b.name} break some writing rules. Rewrite only the hook, caption and hashtags of each to fix the listed problems. Keep the topic, goal and voice.
+    const {text} = await AI(`You are a strict social media editor in India. Below is ${b.name}'s planned month. Improve it before the client sees it.
+
+${brandBlock(b)}
+
+Rewrite an idea when:
+- it has problems listed after it;
+- it repeats another idea's topic, list or joke (keep the stronger one, give the other a new topic from the brand's world or the audience's everyday life; keep its date, format and goal);
+- its hook is a topic title, vague or generic, or it could be posted by any brand in this industry;
+- its caption describes the post instead of being the words people see;
+- its "why" doesn't say why this date.
+Leave strong ideas alone. Rewrite at most 12, the weakest first.
 
 ${writingRules(b)}
 
-IDEAS (one per line: n | hook | caption | hashtags | problems)
-${bad.map(([i, q], n) => `${n} | ${i.hook} | ${i.caption} | ${(i.hashtags || []).join(' ')} | ${q.map(x => x.m).join('; ')}`).join('\n')}
+IDEAS (n | date | format | goal | hook | caption | why | problems)
+${list.map((i, n) => `${n} | ${i.date} | ${i.format} | ${i.goal || ''} | ${i.hook} | ${i.caption} | ${i.why} | ${probs[n].join('; ') || '-'}`).join('\n')}
 
-Reply with one JSON object per line, no other text: {"n":0,"hook":"…","caption":"…","hashtags":["…"]}`, {cache: false});
-    text.split('\n').forEach(l => { try { const o = JSON.parse(l.trim()); const it = bad[o.n]?.[0]; if (it && o.hook) { const was = ideaCheck(b, it).length, nx = {...it, hook: String(o.hook), caption: String(o.caption || it.caption), hashtags: tagsOf(o.hashtags?.length ? o.hashtags : it.hashtags)}; if (ideaCheck(b, nx).length <= was) Object.assign(it, {hook: nx.hook, caption: nx.caption, hashtags: nx.hashtags}); } } catch {} });
+Reply with one JSON object per rewritten idea, one per line, no other text: {"n":0,"hook":"…","caption":"…","hashtags":["…"],"why":"…","topic":"…"}. If nothing needs rewriting, reply: none`, {cache: false});
+    text.split('\n').forEach(l => { try { const o = JSON.parse(l.trim().replace(/,$/, '')); const it = list[o.n]; if (it && o.hook) { const was = ideaCheck(b, it).length, nx = {...it, hook: String(o.hook), caption: String(o.caption || it.caption), hashtags: tagsOf(o.hashtags?.length ? o.hashtags : it.hashtags)}; if (ideaCheck(b, nx).length <= was) Object.assign(it, {hook: nx.hook, caption: nx.caption, hashtags: nx.hashtags, why: String(o.why || it.why), topic: String(o.topic || it.topic || '').slice(0, 40), edited: true}); } } catch {} });
   } catch {}
 }
 async function swapIdea(id) {
@@ -810,7 +844,8 @@ ${idea.caption}`, {modelTier: 'quick'});
 const EMO = /\p{Extended_Pictographic}/gu;
 const CLAIMS = /\b(cures?|guarantee[ds]?|100 ?%|clinically (proven|tested)|dermatologists?[- ](recommended|approved|tested)|doctor[- ]recommended|scientifically proven|best in india|no\.? ?1\b|number one|permanent(ly)?|instant (results?|glow|relief)|miracle|risk[- ]free|zero side[- ]effects?|chemical[- ]free|toxin[- ]free)\b/i;
 const BAIT = /tag (3|three|two|2|a|your) (friends?|bestie|bff)|comment ["'“]?(yes|yes!|below)\b|drop an? .{0,14}(emoji|❤️|heart)|like if you|double tap if|what do you think\??\s*$/im;
-const GENERIC_HOOK = /^(happy |celebrate |wishing |introducing |presenting |check out |discover |say hello |here'?s our take)|\bwith us[.!]?$|\bthe [\w& ]{2,30} way[.!]?$/i;
+const GENERIC_HOOK = /^(happy |celebrate |wishing |introducing |presenting |check out |discover |say hello |here'?s our take|dear 20\d\d)|\bwith us[.!]?$|\bthe [\w& ]{2,30} way[.!]?$|\bstart here[.!]?$|,? quietly[.!]?$|\bin (\d+|three|four|five|six|seven) slides[.!]?$/i;
+const STICKER_NOTE = /^\s*(use an? |add an? )?(poll|quiz|question|countdown|link|slider|this or that|emoji slider)( box)? sticker\b|^\s*(use|add) an? [\w ]{0,20}sticker/i;
 const words = t => String(t || '').trim().split(/\s+/).filter(Boolean).length;
 function textsOf(d) { const out = []; (function walk(v, k) { if (typeof v === 'string') out.push([k, v]); else if (Array.isArray(v)) v.forEach(x => walk(x, k)); else if (v && typeof v === 'object') Object.entries(v).forEach(([kk, x]) => walk(x, kk)); })(d, ''); return out; }
 // returns [{fix: true|false, m: 'what is wrong'}]; fix:true breaks a playbook rule, fix:false is worth a look
@@ -824,6 +859,8 @@ function qcheck(b, key, d, platform = '') {
   if (/\bnot just (a |an |the |your )?[\w-]+(,| —| -)? (it'?s|it is)\b/i.test(all)) add(true, 'Uses the "not just X, it\'s Y" line');
   if (/(^|\n)\s*(hey there|ever wondered)/i.test(all)) add(true, 'Opens with "Hey there" or "Ever wondered"');
   if (/\.\s*so (does|do|should|can) (your|our|good|every)\b/i.test(all)) add(true, 'Forced comparison ("…. So does your…")');
+  if (/\b(with (their|the [\w' ]{0,20}) consent|shared with (their |the )?(consent|permission))/i.test(all)) add(true, 'Mentions consent in the post; get it off screen and leave it out of the caption');
+  if (key === 'idea' && STICKER_NOTE.test(String(d.caption || ''))) add(true, 'The caption describes the Story instead of saying what people see');
   if (/reports? (say|suggest|show)|studies (say|show)|experts say/i.test(all)) add(true, 'Unsourced claim ("reports say"); use a fact from the brand or drop it');
   const blanks = (all.match(/\[add:[^\]]*\]/gi) || []).length; if (blanks) add(false, `${blanks} blank${blanks > 1 ? 's' : ''} to fill with a real detail ([add: …])`);
   if ((all.match(/—/g) || []).length >= 2) add(true, 'Too many em dashes (they read as AI-written)');
@@ -1805,7 +1842,8 @@ function viewCalendar() {
     }).join('') || '<p class="note">No ideas match this filter.</p>');
   }
   const acts = `<button class="btn primary" data-a="generate" ${st.busy ? 'disabled' : ''}>${month.length ? 'Rebuild ' + esc(mon) + ' (keeps approved)' : 'Plan ' + esc(mon)}</button><button class="btn" data-a="add">Add a post</button><button class="btn" data-a="export" ${live ? '' : 'disabled'}>Export ${esc(mon)} CSV</button>`;
-  const extra = (st.stale && !st.busy ? `<div class="notice">Your brand details changed. Rebuild to get ideas that use them; approved pages stay.<button class="btn small" data-a="generate">Rebuild ${esc(mon)}</button></div>` : '') + (st.error ? `<div class="err">${esc(st.error)}</div>` : '') + (st.busy ? `<div class="working"><span class="spin"></span>${esc(st.busy.label)}</div>` : '');
+  const thin = st.brand && !st.brand.proof && !st.brand.customer && !st.busy && st.ideas.some(i => i.ai);
+  const extra = (thin ? `<div class="notice">Posts are only as specific as what Hookday knows about ${esc(st.brand.name)}. Add what makes you different and a few customer lines, then rebuild, to get posts no other brand could post.<button class="btn small" data-a="add-proof">Add details</button></div>` : '') + (st.stale && !st.busy ? `<div class="notice">Your brand details changed. Rebuild to get ideas that use them; approved pages stay.<button class="btn small" data-a="generate">Rebuild ${esc(mon)}</button></div>` : '') + (st.error ? `<div class="err">${esc(st.error)}</div>` : '') + (st.busy ? `<div class="working"><span class="spin"></span>${esc(st.busy.label)}</div>` : '');
   const sub = month.length ? `${live} ideas · ${approved} approved · ${r.start === r.first ? 'whole month' : esc(fmtDay(r.start, {day: 'numeric', month: 'short'})) + ' to ' + esc(fmtDay(r.end, {day: 'numeric', month: 'short'}))}` : `${r.days} days to plan`;
   const bar = month.length ? createBar(m) : '';
   return stage('#ff5a1f', 'HOOKS', `${esc(monthName(m))} for ${esc(st.brand.name)}`, sub, acts, extra) + `<div class="wrap pad">${tabs}${body}${bar ? `<div class="floatbar">${bar}</div>` : ''}</div>`;
@@ -1862,6 +1900,7 @@ function brandForm(b, first) {
         <label class="f">Language style<select id="b-style" name="style">${STYLES.map(o => `<option ${b.style === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>
         <label class="f">Emojis<select id="b-emoji" name="emoji">${EMOJI.map(o => `<option ${b.emoji === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>
         <label class="f full">Words and phrases you like to use <small>optional</small><input type="text" id="b-words" name="words" value="${esc(b.words)}" placeholder="e.g. glow-up, skin-first, no filter needed"></label>
+        <label class="f full">What makes you different <small>the single biggest help for specific posts: products, features, numbers, prices, where you are</small><textarea id="b-proof" name="proof" placeholder="e.g. Our travel stroller folds with one hand and weighs 6.8 kg. Fits a cab boot. Diapers come in a 'night' pack that lasts 12 hours. Stores in Pune and Mumbai, ships across India.">${esc(b.proof)}</textarea></label>
         <label class="f full">What your customers say <small>optional; paste a few lines from reviews, comments or DMs</small><textarea id="b-customer" name="customer" placeholder="e.g. &quot;finally a sunscreen that doesn't leave me looking like a ghost&quot; / &quot;my skin stopped feeling tight by lunch&quot;. Hookday borrows their words for hooks and captions.">${esc(b.customer)}</textarea></label>
         <label class="f full">A caption that sounds like you <small>optional; paste one of your best posts</small><textarea id="b-example" name="example" placeholder="Paste a past caption. Hookday copies the style, not the words.">${esc(b.example)}</textarea></label>
       </div>
@@ -2020,7 +2059,7 @@ async function exportCsv() {
 function readForm(f) {
   const v = n => f.querySelector(`[name="${n}"]`).value.trim();
   const many = n => [...f.querySelectorAll(`[name="${n}"]:checked`)].map(x => x.value);
-  return {name: v('name'), website: v('website'), industry: v('industry'), category: v('category'), product: v('product'), audience: v('audience'), states: many('states'), languages: many('languages'), tone: many('tone'), platforms: many('platforms'), themes: v('themes'), avoid: v('avoid'), voice: v('voice'), style: v('style'), emoji: v('emoji'), words: v('words'), customer: v('customer'), example: v('example'), ppw: Math.max(3, Number(v('ppw')) || 4), spw: Number(v('spw')) || 0,
+  return {name: v('name'), website: v('website'), industry: v('industry'), category: v('category'), product: v('product'), audience: v('audience'), states: many('states'), languages: many('languages'), tone: many('tone'), platforms: many('platforms'), themes: v('themes'), avoid: v('avoid'), voice: v('voice'), style: v('style'), emoji: v('emoji'), words: v('words'), proof: v('proof'), customer: v('customer'), example: v('example'), ppw: Math.max(3, Number(v('ppw')) || 4), spw: Number(v('spw')) || 0,
     colors: {a: isHex(v('color_a')) ? v('color_a').toLowerCase() : '#ff5a1f', b: isHex(v('color_b')) ? v('color_b').toLowerCase() : '#1a1714', ...(isHex(v('color_c')) ? {c: v('color_c').toLowerCase()} : {}), ...(isHex(v('color_d')) ? {d: v('color_d').toLowerCase()} : {})}, fonts: {h: v('font_h'), b: v('font_b')},
     ...(() => { const cur = DRAFT_SRC(); return {logo: cur.logo || '', palette: cur.palette || [], lookNotes: cur.lookNotes || ''}; })()};
 }
@@ -2140,6 +2179,7 @@ document.addEventListener('click', e => {
   else if (a === 'export') exportCsv();
   else if (a === 'rejected') { st.showRejected = !st.showRejected; render(); }
   else if (a === 'goto-cal') { st.view = 'calendar'; render(); }
+  else if (a === 'add-proof') { st.view = 'home'; render(); setTimeout(() => { const f = $('#b-proof'); f?.scrollIntoView({behavior: 'smooth', block: 'center'}); f?.focus({preventScroll: true}); }, 50); }
   else if (a === 'setup') { $('#brandform')?.scrollIntoView({behavior: 'smooth', block: 'start'}); setTimeout(() => $('#b-name')?.focus({preventScroll: true}), 400); }
   else if (a === 'sample') {
     const go = () => { st.brand = {...SAMPLE}; st.month = MONTHS[0]; st.ideas = []; st.stale = false; save(); st.view = 'calendar'; render(); scrollTo(0, 0); generate(); };
