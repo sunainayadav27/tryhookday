@@ -417,7 +417,7 @@ let DATA = null, AI = null, DL = null, COL = null, DB = null, ME = null, CANWRIT
 const APP_URL = 'https://claude.ai/artifact/AbEW5bk8qXNoAgnTvH9inh';
 const FRESH = new Set();
 const gone = i => i.status === 'rejected' || i.status === 'alt';
-const st = {studioId: null, month: MONTHS[0], stale: false, brand: null, ideas: [], view: 'calendar', filter: 'all', showRejected: false, busy: null, error: '', sigTab: 'trends', reviews: {}, feedback: {}, rv: null};
+const st = {studioId: null, month: MONTHS[0], stale: false, brand: null, ideas: [], view: 'calendar', filter: 'all', showRejected: false, busy: null, error: '', sigTab: 'searches', reviews: {}, feedback: {}, rv: null};
 
 /* ---------- storage: this viewer's private db, with browser storage as backup ---------- */
 function loadLocal() { try { const s = JSON.parse(localStorage.getItem('hookday') || 'null'); if (s) { st.brand = s.brand || null; st.ideas = (s.ideas || []).map(({making, swapping, translating, ...x}) => x); st.reviews = s.reviews || {}; } } catch {} }
@@ -495,13 +495,17 @@ function signalsFor(b, days = 14, from = iso(TODAY)) {
     const hits = matchWords(t.term + ' ' + (t.news || ''), kw);
     const local = t.geos.filter(g => states.includes(g));
     return {t, hits, local, score: hits.length * 3 + local.length * 2 + (t.geos.includes('IN') ? 2 : 0) + Math.min(t.geos.length, 10) / 5};
-  }).sort((a, b) => b.score - a.score).slice(0, 25)
+  }).sort((a, b) => b.score - a.score).filter((x, n, all) => x.hits.length || x.local.length || n - all.filter(y => y.hits.length || y.local.length).length < 6).slice(0, 20)
     .map(({t, hits, local}, n) => ({id: 'TR' + n, kind: 'trend', text: t.term, detail: (t.news ? 'In the news: ' + t.news + '. ' : '') + (t.geos.includes('IN') ? 'Trending across India' : 'Trending in ' + t.geos.filter(g => g !== 'IN').map(g => STATES[g] || g).slice(0, 3).join(', ')) + (t.traffic ? ', ' + t.traffic.toLocaleString('en-IN') + '+ searches' : ''), hits, local}));
   const news = DATA.news.items.filter(n => n.industry === ind.id).slice(0, 10)
     .map((n, i) => ({id: 'NEWS' + i, kind: 'industry', text: n.title, detail: n.source + (n.published ? ', ' + fmtDay(n.published.slice(0, 10), {day: 'numeric', month: 'short'}) : ''), url: n.url}));
-  const yt = (DATA.youtube?.videos || []).filter(v => v.chart === 'overall' && v.rank <= 10 || ind.yt_categories.includes(v.chart))
-    .slice(0, 16).map((v, i) => ({id: 'YT' + i, kind: 'trend', text: v.title, detail: 'Trending on YouTube India' + (v.chart !== 'overall' ? ' in ' + (DATA.youtube.categories[v.chart] || 'its category') : '') + ', #' + v.rank + ', ' + v.views.toLocaleString('en-IN') + ' views' + (v.is_short ? ' (Short)' : ''), url: 'https://www.youtube.com/watch?v=' + v.video_id}));
-  return fresh ? {occ, seas, trends, news, yt, ind, fresh} : {occ, seas, trends: [], news: [], yt: [], ind, fresh};
+  const niche = (DATA.niche_videos?.items?.[ind.id] || []).map(v => ({text: v.title, detail: `Most-watched this week in ${ind.name.toLowerCase()} on YouTube India, ${v.views.toLocaleString('en-IN')} views${v.is_short ? ' (Short)' : ''}`, url: 'https://www.youtube.com/watch?v=' + v.video_id}));
+  const charts = (DATA.youtube?.videos || []).filter(v => v.chart === 'overall' && v.rank <= 5 || ind.yt_categories.includes(v.chart) && v.rank <= 3)
+    .map(v => ({text: v.title, detail: 'Trending on YouTube India' + (v.chart !== 'overall' ? ' in ' + (DATA.youtube.categories[v.chart] || 'its category') : '') + ', #' + v.rank + ', ' + v.views.toLocaleString('en-IN') + ' views' + (v.is_short ? ' (Short)' : ''), url: 'https://www.youtube.com/watch?v=' + v.video_id}));
+  const yt = [...niche, ...charts].slice(0, 16).map((v, i) => ({id: 'YT' + i, kind: 'trend', ...v}));
+  // what people in this industry are typing into Google and YouTube; NEW = first seen this week
+  const search = (DATA.searches?.items?.[ind.id] || []).slice(0, 30).map((x, i) => ({id: 'SRCH' + i, kind: 'trend', text: x.q, detail: `People in India are searching this on ${x.source === 'youtube' ? 'YouTube' : 'Google'}${x.new ? '. NEW this week' : ''}`, isNew: !!x.new, hits: matchWords(x.q, kw), local: []}));
+  return fresh ? {occ, seas, trends, news, yt, search, ind, fresh} : {occ, seas, trends: [], news: [], yt: [], search: [], ind, fresh};
 }
 const sigForMonth = (b, m) => { const r = monthRange(m); return signalsFor(b, r.days, r.start); };
 
@@ -639,15 +643,19 @@ function storySlots(r, spw, sig, postDays, taken) {
   return out.sort((a, c) => a.date.localeCompare(c.date));
 }
 function calendarPrompt(b, sig, r, approved, slots, sslots = []) {
-  const live = sig.fresh ? `Google searches trending in India now:
-${sigLines(sig.trends) || 'none'}
-Trending on YouTube India now:
+  const live = sig.fresh ? `What people in this industry are searching for in India right now (Google and YouTube searches; NEW means it started this week):
+${sigLines(sig.search || []) || 'none'}
+Most-watched videos this week in this niche, then the top of YouTube India (for topic and format ideas; never copy them):
 ${sigLines(sig.yt) || 'none'}
+Top Google searches across India today (mostly news and sport; rarely fits a brand):
+${sigLines(sig.trends) || 'none'}
 News in their industry this week:
 ${sigLines(sig.news) || 'none'}` : `This month is still ahead, so there are no live trends or news for it yet.`;
   const mix = sig.fresh
     ? `- Mix: at least a third from the brand's own world (kind "brand", signal_id "BRAND": its product, how it's made, its people, its place, its customers, its themes), plus occasions and seasons, plus industry news that changes something for this audience.
-- Trends (Google or YouTube): use 1 to 3 this month that pass this test: the brand's real customers are already talking about it AND the product plays a real part in it, not a comparison or metaphor. For example, a Bengaluru cafe and a Bengaluru FC match night: yes. Sunscreen and foggy weather: yes. Skincare and a chess championship: no. Billing software and a Windows update: no. If none pass, use none. Trend ideas go in the first 4 days (${r.start} to ${iso(addDays(parseDay(r.start), 3))}), while they're fresh.`
+- Searches (SRCH ids): use 3 to 5 this month, kind "trend". They are real questions this audience is typing right now ("stroller vs pram", "baby winter skin care"), so answer them in the brand's voice; prefer NEW ones. Skip any that are off-topic for the brand.
+- Niche videos (YT ids): borrow a topic or format that is working this week (kind "trend"), in the brand's own way.
+- Other trends (TR ids or YouTube chart videos): use 0 to 2 this month that pass this test: the brand's real customers are already talking about it AND the product plays a real part in it, not a comparison or metaphor. For example, a Bengaluru cafe and a Bengaluru FC match night: yes. Sunscreen and foggy weather: yes. Skincare and a chess championship: no. Billing software and a Windows update: no. If none pass, use none. Trend ideas go in the first 4 days (${r.start} to ${iso(addDays(parseDay(r.start), 3))}), while they're fresh.`
     : `- Mix: at least a third from the brand's own world (kind "brand", signal_id "BRAND": its product, how it's made, its people, its place, its customers), about a third occasions and seasons, and the rest other seasonal or industry moments you know happen in India in ${monthName(r.m, {month: 'long'})} (weather, exams, weddings, sale seasons, tax or financial deadlines; only ones that fit this brand; kind "industry", signal_id "SEASON"), and the brand's own themes.
 - Big festivals deserve a build-up post 5 to 7 days ahead as well as one on or just before the day.`;
   return `You are a senior social media strategist in India. Plan this brand's posts for ${monthName(r.m)}, from ${r.start} to ${r.end}. Today is ${iso(TODAY)}.
@@ -706,7 +714,7 @@ ${IDEA_SHAPE}`;
 const tagsOf = list => (Array.isArray(list) ? list : []).map(t => String(t).trim().replace(/^#*/, '#').replace(/\s+(\w)/g, (_, c) => c.toUpperCase()).replace(/[^#\p{L}\p{N}_]/gu, '')).filter(t => t.length > 2).slice(0, 5);
 function normIdea(o, sig, r) {
   if (!o || typeof o !== 'object' || !o.hook) return null;
-  const all = [...sig.occ, ...(sig.seas || []), ...sig.trends, ...sig.news, ...sig.yt];
+  const all = [...sig.occ, ...(sig.seas || []), ...(sig.search || []), ...sig.trends, ...sig.news, ...sig.yt];
   const src = all.find(s => s.id === o.signal_id);
   let date = /^\d{4}-\d{2}-\d{2}$/.test(o.date || '') ? o.date : iso(TODAY);
   if (date < iso(TODAY)) date = iso(TODAY);
@@ -740,7 +748,7 @@ async function generate(m = st.month) {
     return o;
   };
   if (!AI) { st.ideas = [...keep, ...templateIdeas(b, sig, keep, r)].sort((a, c) => a.date.localeCompare(c.date)); save(); toast(monthName(m, {month: 'long'}) + ' ready (template mode)'); render(); return; }
-  st.busy = {m, label: sig.fresh ? `Reading ${sig.trends.length + sig.yt.length} trends, ${sig.news.length} headlines and ${sig.occ.length} occasions for ${b.name}…` : `Planning ${monthName(m, {month: 'long'})} around ${sig.occ.length} occasions and the season for ${b.name}…`, n: 0};
+  st.busy = {m, label: sig.fresh ? `Reading ${(sig.search || []).length} searches, ${sig.trends.length + sig.yt.length} trends, ${sig.news.length} headlines and ${sig.occ.length} occasions for ${b.name}…` : `Planning ${monthName(m, {month: 'long'})} around ${sig.occ.length} occasions and the season for ${b.name}…`, n: 0};
   st.ideas = keep; render();
   let pending = '';
   const add = line => { try { const o = normIdea(JSON.parse(line.trim().replace(/,$/, '')), sig, r); if (o) { place(o); st.ideas.push(o); st.busy.n++; st.busy.label = `Writing ${monthName(m, {month: 'long'})}… ${st.busy.n} of ${count} ideas`; render(); } } catch {} };
@@ -807,7 +815,7 @@ async function swapIdea(id) {
 ${others}
 
 Signals you may use (id | date | what | detail):
-${sigLines([...sig.occ, ...sig.trends.slice(0, 12), ...sig.yt.slice(0, 8), ...sig.news])}
+${sigLines([...sig.occ, ...(sig.search || []).slice(0, 15), ...sig.yt.slice(0, 8), ...sig.trends.slice(0, 6), ...sig.news])}
 Use date ${idea.date}.`), {cache: false});
     const n = normIdea(o, sig);
     if (n) { if (isStory(idea)) { n.format = 'Story'; n.platform = idea.platform || 'Instagram'; } else if (isStory(n)) n.format = idea.format; Object.assign(idea, n, {id: idea.id, date: idea.date}); FRESH.add(idea.id); }
@@ -1716,7 +1724,7 @@ function templateFor(b, s, date, v) {
 }
 function templateIdeas(b, sig, keep, r = monthRange(MONTHS[0])) {
   const slots = planSlots(r, b.ppw, sig, new Set(keep.filter(i => ym(i.date) === r.m && i.status === 'approved' && !isStory(i)).map(i => i.date)));
-  const trends = sig.fresh ? [...sig.trends.filter(t => t.hits.length), ...sig.yt.filter(v => !v.detail.startsWith('Trending on YouTube India,'))].slice(0, 3) : [];
+  const trends = sig.fresh ? [...(sig.search || []).filter(t => t.hits.length).slice(0, 2), ...sig.trends.filter(t => t.hits.length)].slice(0, 3) : [];
   const news = sig.fresh ? sig.news.slice(0, 2) : [];
   const themes = (b.themes || 'Behind the scenes').split(',').map(x => x.trim()).filter(Boolean), out = [];
   const bigSeason = d => (sig.seas || []).find(x => x.big && (DATA.seasons || []).some(y => y.name === x.text && y.big && d >= y.start && d <= y.end));
@@ -1852,25 +1860,27 @@ function viewToday() {
   const sig = signalsFor(st.brand), t = iso(TODAY), tm = iso(addDays(TODAY, 1));
   const now = st.ideas.filter(i => (i.date === t || i.date === tm) && !gone(i));
   const upcoming = DATA.occasions.filter(o => o.date > t && o.date <= iso(addDays(TODAY, 30)) && fits(o, st.brand)).slice(0, 8);
-  const rising = [...sig.trends.filter(x => x.hits.length || x.local.length).slice(0, 5), ...sig.trends.filter(x => !x.hits.length && !x.local.length).slice(0, Math.max(0, 5 - sig.trends.filter(x => x.hits.length || x.local.length).length))];
+  const rising = (sig.search || []).length ? [...sig.search.filter(x => x.isNew), ...sig.search.filter(x => !x.isNew)].slice(0, 6) : [...sig.trends.filter(x => x.hits.length || x.local.length).slice(0, 5), ...sig.trends.filter(x => !x.hits.length && !x.local.length).slice(0, Math.max(0, 5 - sig.trends.filter(x => x.hits.length || x.local.length).length))];
   const sigRow = s => `<li><span class="t">${esc(s.text)}</span><span class="m">${esc(s.detail || '')}${s.hits?.length ? ' · matches “' + esc(s.hits.join('”, “')) + '”' : ''}</span><button class="btn small" data-sig="${esc(s.id)}">Make an idea</button></li>`;
   return stage('#101a3a', 'TODAY', esc(TODAY.toLocaleDateString('en-IN', {weekday: 'long', day: 'numeric', month: 'long'})), `Your morning brief for ${esc(st.brand.name)}`) + `<div class="wrap pad">
   <div class="cols">
     <section class="panel"><h2>Post today and tomorrow <small>${now.length}</small></h2>${now.length ? `<div class="pages">${now.map(ideaCard).join('')}</div>` : `<div class="empty"><p>Nothing planned for today or tomorrow.</p><button class="btn primary" data-a="goto-cal">Open the calendar</button></div>`}</section>
-    <section class="panel"><h2>Rising now <small>best fit first</small></h2><ul class="list">${rising.map(sigRow).join('')}</ul>
+    <section class="panel"><h2>${(sig.search || []).length ? 'What your customers are searching' : 'Rising now'} <small>${(sig.search || []).some(x => x.isNew) ? 'new this week first' : 'best fit first'}</small></h2><ul class="list">${rising.map(sigRow).join('')}</ul>
       <h2 style="margin-top:24px">In your industry this week</h2><ul class="list">${sig.news.slice(0, 4).map(sigRow).join('') || '<li><span class="m">No news found this week.</span></li>'}</ul></section>
     <section class="panel"><h2>Coming up <small>next 30 days</small></h2><ul class="list">${upcoming.map((o, n) => `<li><span class="t">${esc(fmtDay(o.date, {day: 'numeric', month: 'short'}))} · ${esc(o.name)}</span><span class="m">${esc(o.note || (o.regions.includes('IN') ? 'All India' : o.regions.map(r => STATES[r] || r).join(', ')))}</span><button class="btn small" data-occ="${esc(o.date + '|' + o.name)}">Make an idea</button></li>`).join('')}</ul></section>
   </div></div>`;
 }
 function viewSignals() {
   const sig = signalsFor(st.brand, 60);
-  const tabs = {trends: 'Google Trends', youtube: 'YouTube', news: 'Industry news', occasions: 'Occasions'};
+  const tabs = {searches: 'What people search', trends: 'Google Trends', youtube: 'YouTube', news: 'Industry news', occasions: 'Occasions'};
+  if (!tabs[st.sigTab]) st.sigTab = 'searches';
   let rows = '';
+  if (st.sigTab === 'searches') rows = (sig.search || []).map(s => [s, s.isNew ? 'New this week' : '']);
   if (st.sigTab === 'trends') rows = sig.trends.map(s => [s, s.hits.length ? 'Matches “' + s.hits.join('”, “') + '”' : (s.local.length ? 'Trending in your states' : '')]);
   if (st.sigTab === 'youtube') rows = sig.yt.map(s => [s, '']);
   if (st.sigTab === 'news') rows = sig.news.map(s => [s, '']);
   if (st.sigTab === 'occasions') rows = sig.occ.map(s => [s, fmtDay(s.date, {weekday: 'short', day: 'numeric', month: 'short'})]);
-  const when = {trends: DATA.trends.fetched_at, youtube: DATA.youtube?.fetched_at, news: DATA.news.fetched_at, occasions: null}[st.sigTab];
+  const when = {searches: DATA.searches?.fetched_at, trends: DATA.trends.fetched_at, youtube: DATA.youtube?.fetched_at, news: DATA.news.fetched_at, occasions: null}[st.sigTab];
   return stage('#2f6bff', 'SIGNALS', 'Signals', `What Hookday is watching for ${esc(st.brand.name)}, ranked by how well it fits.${when ? ' Updated ' + esc(new Date(when).toLocaleString('en-IN', {day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'})) + '.' : ''}`) + `<div class="wrap pad">
   <div class="chips">${Object.entries(tabs).map(([k, v]) => `<button class="chip${st.sigTab === k ? ' on' : ''}" data-s="${k}">${v}</button>`).join('')}</div>
   <ul class="list">${rows.map(([s, extra]) => `<li><span class="t">${s.url && /^https:\/\//.test(s.url) ? `<a href="${esc(s.url)}" target="_blank" rel="noopener" style="color:inherit">${esc(s.text)}</a>` : esc(s.text)}</span><span class="m">${esc([extra, s.detail].filter(Boolean).join(' · '))}</span><button class="btn small" data-sig="${esc(s.id)}" data-tab="${st.sigTab}">Make an idea</button></li>`).join('') || '<li><span class="m">Nothing here right now.</span></li>'}</ul></div>`;
@@ -2125,7 +2135,7 @@ document.addEventListener('click', e => {
   if (t.dataset.s) { st.sigTab = t.dataset.s; render(); return; }
   if (t.dataset.sig) {
     const sig = signalsFor(st.brand, t.dataset.tab === 'occasions' ? 60 : 14);
-    const s = [...sig.occ, ...sig.trends, ...sig.news, ...sig.yt].find(x => x.id === t.dataset.sig);
+    const s = [...sig.occ, ...(sig.search || []), ...sig.trends, ...sig.news, ...sig.yt].find(x => x.id === t.dataset.sig);
     if (s) ideaFromSignal(s); return;
   }
   if (t.dataset.occ) { const [date, name] = t.dataset.occ.split('|'); const o = DATA.occasions.find(x => x.date === date && x.name === name); if (o) ideaFromSignal({id: 'OCC', kind: 'occasion', date, text: name, detail: o.note}); return; }

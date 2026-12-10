@@ -15,13 +15,13 @@ import io
 import json
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from ingest import news, youtube_trending  # noqa: E402
+from ingest import industry_search, news, youtube_trending  # noqa: E402
 
 
 def git(*args: str) -> bytes:
@@ -67,9 +67,40 @@ def youtube() -> dict | None:
     return {"fetched_at": snap["fetched_at"], "categories": snap["categories"], "videos": keep}
 
 
+def industry() -> tuple[dict, dict]:
+    """Per-industry searches (with a rising flag when we have history) and this week's top niche videos."""
+    snap = industry_search.fetch_all(youtube_trending._load_key())
+    try:
+        seen = json.loads(git("show", "origin/data:industry_search/seen.json"))
+    except subprocess.CalledProcessError:
+        seen = {}
+    today = datetime.now(timezone.utc).date().isoformat()
+    week_ago = (datetime.now(timezone.utc) - timedelta(days=7)).date().isoformat()
+    history = {ind: bool(b) and min(b.values()) < week_ago for ind, b in seen.items()}
+    industry_search.mark_new(snap, seen, today)
+    searches = {}
+    for ind, items in snap["searches"].items():
+        for it in items:
+            it["new"] = history.get(ind, False) and it["first_seen"] >= week_ago
+        # rising first, then take turns across seeds so one seed can't fill the list
+        by_seed: dict[str, list] = {}
+        for it in sorted(items, key=lambda x: not x["new"]):
+            by_seed.setdefault(it["seed"], []).append(it)
+        mixed: list[dict] = []
+        while any(by_seed.values()) and len(mixed) < 40:
+            for v in by_seed.values():
+                if v and len(mixed) < 40:
+                    mixed.append(v.pop(0))
+        searches[ind] = [{"q": x["q"], "source": x["source"], "new": x["new"]} for x in mixed]
+    if snap["errors"]:
+        print("Industry search errors:", snap["errors"], file=sys.stderr)
+    return {"fetched_at": snap["fetched_at"], "items": searches}, {"fetched_at": snap["fetched_at"], "items": snap["videos"]}
+
+
 def main() -> None:
     fetched, trends = latest_trends()
     n = news.fetch_all()
+    searches, niche = industry()
     catalog = json.loads((ROOT / "catalog/occasions.json").read_text())
     out = {
         "built_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -79,6 +110,8 @@ def main() -> None:
         "trends": {"fetched_at": fetched, "items": trends[:160]},
         "news": {"fetched_at": n["fetched_at"], "items": n["items"]},
         "youtube": youtube(),
+        "searches": searches,
+        "niche_videos": niche,
     }
     path = ROOT / "app" / "data.json"
     path.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

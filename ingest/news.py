@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import time
 import urllib.parse
 import urllib.request
@@ -37,7 +38,7 @@ INDUSTRIES = {
     "electronics": '(smartphone launch OR gadgets OR MeitY) India when:7d',
     "auto": '(SIAM OR "car launch" OR "EV policy" OR "two-wheeler") India when:7d',
     "healthcare": '(hospital OR NMC OR "health insurance" OR clinic) India when:7d',
-    "kids": '(parenting OR "baby products" OR "kids wear" OR "toy industry" OR stroller OR "baby care") India -sex -adult when:7d',
+    "kids": '(parenting OR "baby products" OR "kids wear" OR "toy industry" OR stroller OR "baby care") India -sex -adult -pet when:7d',
     "luggage": '(luggage OR suitcase OR "travel gear" OR "travel bags" OR "travel season") India when:7d',
     "home": '("home decor" OR furniture OR "interior design") India when:7d',
     "appliances": '("air conditioner" OR refrigerator OR "home appliances" OR "consumer durables") India when:7d',
@@ -48,6 +49,31 @@ INDUSTRIES = {
     "software": '(SaaS OR startup OR "AI tools" OR MSME) India when:7d',
     "events": '(wedding OR "wedding season" OR "event management") India when:7d',
 }
+
+
+# Investor news (IPOs, share prices, funding rounds) means nothing to a consumer
+# brand's followers, so it is dropped except for finance and software.
+INVESTOR = re.compile(r"\b(ipo|gmp|shares?|stocks?|sensex|nifty|listing|allotment|anchor investors?|market cap|"
+                      r"q[1-4] results|quarterly|funding|raises \S+ (crore|million)|valuation|subscribed|bse|nse|"
+                      r"buzzing stocks|investors?|stake|acquisition|acquires?|merger|swap)\b", re.I)
+INVESTOR_OK = {"finance", "software"}
+
+
+def _words(title: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z0-9]+", title.lower()) if len(w) > 3}
+
+
+def clean(items: list[dict], industry: str) -> list[dict]:
+    """Drop investor news for consumer industries and near-duplicate headlines."""
+    out: list[dict] = []
+    for it in items:
+        if industry not in INVESTOR_OK and INVESTOR.search(it["title"]):
+            continue
+        w = _words(it["title"])
+        if any(len(w & _words(o["title"])) / max(1, min(len(w), len(_words(o["title"])))) > 0.6 for o in out):
+            continue
+        out.append(it)
+    return out
 
 
 def parse(xml_bytes: bytes, industry: str, limit: int = 10) -> list[dict]:
@@ -66,9 +92,7 @@ def parse(xml_bytes: bytes, industry: str, limit: int = 10) -> list[dict]:
                 pass
         items.append({"industry": industry, "title": title, "source": source,
                       "url": (item.findtext("link") or "").strip(), "published": published})
-        if len(items) >= limit:
-            break
-    return items
+    return clean(items, industry)[:limit]
 
 
 def fetch_industry(industry: str, opener=urllib.request.urlopen, limit: int = 10) -> list[dict]:

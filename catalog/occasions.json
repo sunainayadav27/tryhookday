@@ -230,6 +230,26 @@
    ]
   },
   {
+   "date": "2027-01-13",
+   "name": "Baby's first Lohri (Pehli Lohri)",
+   "type": "cultural",
+   "regions": [
+    "IN-PB",
+    "IN-HR",
+    "IN-DL",
+    "IN-HP",
+    "IN-CH"
+   ],
+   "note": "Families celebrate a newborn's first Lohri with a bonfire, new clothes and gifts",
+   "industries": [
+    "kids",
+    "fashion",
+    "gifts",
+    "jewellery",
+    "food"
+   ]
+  },
+  {
    "date": "2027-01-14",
    "type": "festival",
    "regions": [
@@ -514,6 +534,20 @@
     "gifts",
     "jewellery",
     "kids"
+   ]
+  },
+  {
+   "date": "2027-02-10",
+   "name": "National Deworming Day",
+   "type": "awareness",
+   "regions": [
+    "IN"
+   ],
+   "note": "Government drive giving deworming tablets to children aged 1 to 19 in schools and anganwadis; never give dosage advice",
+   "industries": [
+    "kids",
+    "healthcare",
+    "health"
    ]
   },
   {
@@ -949,6 +983,22 @@
    ]
   },
   {
+   "date": "2027-05-15",
+   "name": "International Day of Families",
+   "type": "awareness",
+   "regions": [
+    "IN"
+   ],
+   "note": "",
+   "industries": [
+    "kids",
+    "food",
+    "home",
+    "travel",
+    "gifts"
+   ]
+  },
+  {
    "date": "2027-05-17",
    "name": "Eid-ul-Zuha (Bakrid)",
    "type": "festival",
@@ -971,6 +1021,21 @@
    "note": "",
    "industries": [
     "all"
+   ]
+  },
+  {
+   "date": "2027-06-01",
+   "name": "Global Day of Parents",
+   "type": "awareness",
+   "regions": [
+    "IN"
+   ],
+   "note": "UN day thanking parents",
+   "industries": [
+    "kids",
+    "food",
+    "gifts",
+    "home"
    ]
   },
   {
@@ -1067,6 +1132,20 @@
    "big": true,
    "industries": [
     "all"
+   ]
+  },
+  {
+   "date": "2027-08-10",
+   "name": "National Deworming Day",
+   "type": "awareness",
+   "regions": [
+    "IN"
+   ],
+   "note": "Second round of the government drive for children aged 1 to 19; never give dosage advice",
+   "industries": [
+    "kids",
+    "healthcare",
+    "health"
    ]
   },
   {
@@ -1338,6 +1417,32 @@
    "note": "",
    "industries": [
     "all"
+   ]
+  },
+  {
+   "date": "2027-11-17",
+   "name": "World Prematurity Day",
+   "type": "awareness",
+   "regions": [
+    "IN"
+   ],
+   "note": "Support for families of babies born early; be gentle, no fear-based messages",
+   "industries": [
+    "kids",
+    "healthcare"
+   ]
+  },
+  {
+   "date": "2027-11-20",
+   "name": "World Children's Day",
+   "type": "awareness",
+   "regions": [
+    "IN"
+   ],
+   "note": "UNICEF day for children's rights",
+   "industries": [
+    "kids",
+    "education"
    ]
   },
   {
@@ -1640,6 +1745,66 @@
     "luggage",
     "kids",
     "finance"
+   ]
+  },
+  {
+   "start": "2027-03-25",
+   "end": "2027-04-15",
+   "name": "New school year",
+   "regions": [
+    "IN"
+   ],
+   "note": "CBSE and many private schools start the new session in April: uniforms, bags, stationery, routines",
+   "industries": [
+    "kids",
+    "education",
+    "gifts",
+    "fashion",
+    "luggage",
+    "electronics"
+   ]
+  },
+  {
+   "start": "2027-06-01",
+   "end": "2027-06-20",
+   "name": "Schools reopen after summer",
+   "regions": [
+    "IN"
+   ],
+   "note": "Most state-board schools reopen in June; dates vary by state",
+   "industries": [
+    "kids",
+    "education",
+    "gifts",
+    "fashion",
+    "luggage"
+   ]
+  },
+  {
+   "start": "2027-08-01",
+   "end": "2027-08-07",
+   "name": "World Breastfeeding Week",
+   "regions": [
+    "IN"
+   ],
+   "note": "Support every feeding choice; India's IMS Act bans promoting infant formula, feeding bottles and teats",
+   "industries": [
+    "kids",
+    "healthcare",
+    "health"
+   ]
+  },
+  {
+   "start": "2027-11-15",
+   "end": "2027-11-21",
+   "name": "National Newborn Week",
+   "regions": [
+    "IN"
+   ],
+   "note": "Government focus on newborn care: warmth, feeding, cord care, vaccines",
+   "industries": [
+    "kids",
+    "healthcare"
    ]
   }
  ]

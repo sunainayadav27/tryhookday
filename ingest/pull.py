@@ -9,6 +9,8 @@ Run by .github/workflows/pull-signals.yml every hour. Output goes to a folder
     google_trends/2026-12-04/0507.csv.gz    every trending search, India + states
     google_trends/2026-12-04/news-0507.jsonl.gz  news stories for terms new today
     news/2026-12-04/0507.jsonl.gz           industry headlines (Google News), 90 days
+    industry_search/2026-12-04/0507.json.gz what each industry searches and watches, once a day
+    industry_search/seen.json               when each search was first seen (rising = new this week)
     status.json                             last run, counts and errors
 
 YouTube data is kept for 30 days, as the YouTube API Services policies require
@@ -32,12 +34,14 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from ingest import google_trends as gt
+from ingest import industry_search as isrch
 from ingest import news as gn
 from ingest import youtube_trending as yt
 
 YOUTUBE_KEEP_DAYS = 30
 TRENDS_KEEP_DAYS = 365
 NEWS_KEEP_DAYS = 90
+SEARCH_KEEP_DAYS = 90
 
 YT_COLUMNS = ["fetched_at", "chart", "rank", "video_id", "views", "likes", "comments"]
 YT_DETAILS = ["video_id", "title", "channel", "category_id", "published_at",
@@ -123,6 +127,20 @@ def save_news(snapshot: dict, out: Path, now: datetime) -> dict:
     return {"headlines": len(snapshot["items"]), "feed_errors": snapshot["errors"]}
 
 
+def save_industry(snapshot: dict, out: Path, now: datetime) -> dict:
+    base = out / "industry_search"
+    seen_path = base / "seen.json"
+    seen = json.loads(seen_path.read_text()) if seen_path.exists() else {}
+    isrch.mark_new(snapshot, seen, now.date().isoformat(), SEARCH_KEEP_DAYS)
+    day_dir = base / now.strftime("%Y-%m-%d")
+    day_dir.mkdir(parents=True, exist_ok=True)
+    (day_dir / f"{now.strftime('%H%M')}.json.gz").write_bytes(
+        gzip.compress(json.dumps(snapshot, ensure_ascii=False).encode("utf-8"), mtime=0))
+    seen_path.write_text(json.dumps(seen, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return {"searches": sum(len(v) for v in snapshot["searches"].values()),
+            "videos": sum(len(v) for v in snapshot["videos"].values()), "feed_errors": snapshot["errors"]}
+
+
 def prune(out: Path, source: str, keep_days: int, today: date) -> list[str]:
     """Delete day folders older than keep_days. Returns the folders removed."""
     removed = []
@@ -141,7 +159,7 @@ def prune(out: Path, source: str, keep_days: int, today: date) -> list[str]:
 
 
 def run(out: Path, sources: list[str], now: datetime | None = None,
-        yt_fetch=None, gt_fetch=None, news_fetch=None) -> dict:
+        yt_fetch=None, gt_fetch=None, news_fetch=None, industry_fetch=None) -> dict:
     now = now or datetime.now(timezone.utc)
     status = {"run_at": now.isoformat(timespec="seconds"), "sources": {}, "errors": {}}
 
@@ -169,7 +187,16 @@ def run(out: Path, sources: list[str], now: datetime | None = None,
         except Exception as e:  # noqa: BLE001
             status["errors"]["news"] = f"{type(e).__name__}: {e}"
 
+    # once a day: the YouTube search part costs 100 quota units per industry
+    if "industry" in sources and not list((out / "industry_search" / now.strftime("%Y-%m-%d")).glob("*.json.gz")):
+        try:
+            key = os.environ.get("YOUTUBE_API_KEY", "") or (None if os.environ.get("GITHUB_ACTIONS") == "true" else yt._load_key())
+            status["sources"]["industry_search"] = save_industry((industry_fetch or (lambda: isrch.fetch_all(key)))(), out, now)
+        except Exception as e:  # noqa: BLE001
+            status["errors"]["industry_search"] = f"{type(e).__name__}: {e}"
+
     status["pruned"] = (prune(out, "youtube", YOUTUBE_KEEP_DAYS, now.date())
+                        + prune(out, "industry_search", SEARCH_KEEP_DAYS, now.date())
                         + prune(out, "google_trends", TRENDS_KEEP_DAYS, now.date())
                         + prune(out, "news", NEWS_KEEP_DAYS, now.date()))
     out.mkdir(parents=True, exist_ok=True)
@@ -180,7 +207,7 @@ def run(out: Path, sources: list[str], now: datetime | None = None,
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description="Pull YouTube + Google Trends into a history folder")
     p.add_argument("--out", type=Path, required=True)
-    p.add_argument("--sources", default="youtube,trends,news")
+    p.add_argument("--sources", default="youtube,trends,news,industry")
     args = p.parse_args(argv)
     status = run(args.out, args.sources.split(","))
     print(json.dumps(status, ensure_ascii=False, indent=1))
