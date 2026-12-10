@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from ingest import industry_search, news, youtube_trending  # noqa: E402
+from ingest import industry_search, news, site_reader, youtube_trending  # noqa: E402
 
 
 def git(*args: str) -> bytes:
@@ -97,6 +97,17 @@ def industry() -> tuple[dict, dict]:
     return {"fetched_at": snap["fetched_at"], "items": searches}, {"fetched_at": snap["fetched_at"], "items": snap["videos"]}
 
 
+def sites() -> dict:
+    """Brand websites read ahead of time (catalog/sites.json), as prompt-ready text keyed by domain."""
+    out = {}
+    for url in json.loads((ROOT / "catalog/sites.json").read_text()):
+        try:
+            out[url.lower().removeprefix("www.")] = site_reader.digest_text(site_reader.read_site(url))
+        except Exception as e:  # noqa: BLE001 - one site failing must not stop the build
+            print(f"Site {url} skipped: {e}", file=sys.stderr)
+    return out
+
+
 def main() -> None:
     fetched, trends = latest_trends()
     n = news.fetch_all()
@@ -112,6 +123,7 @@ def main() -> None:
         "youtube": youtube(),
         "searches": searches,
         "niche_videos": niche,
+        "sites": sites(),
     }
     path = ROOT / "app" / "data.json"
     path.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
