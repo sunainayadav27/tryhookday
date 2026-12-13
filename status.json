@@ -1,18 +1,13 @@
 {
- "run_at": "2026-12-13T00:07:26+00:00",
+ "run_at": "2026-12-13T13:28:00+00:00",
  "sources": {
   "google_trends": {
-   "trends": 305,
-   "new_terms_today": 76,
+   "trends": 315,
+   "new_terms_today": 84,
    "feed_errors": {}
   },
   "news": {
    "headlines": 220,
-   "feed_errors": {}
-  },
-  "industry_search": {
-   "searches": 2814,
-   "videos": 0,
    "feed_errors": {}
   }
  },
