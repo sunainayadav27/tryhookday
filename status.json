@@ -1,9 +1,9 @@
 {
- "run_at": "2026-12-20T18:21:47+00:00",
+ "run_at": "2026-12-20T22:23:32+00:00",
  "sources": {
   "google_trends": {
-   "trends": 277,
-   "new_terms_today": 56,
+   "trends": 278,
+   "new_terms_today": 30,
    "feed_errors": {}
   },
   "news": {
