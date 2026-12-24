@@ -1506,7 +1506,8 @@
    "big": true,
    "industries": [
     "all"
-   ]
+   ],
+   "sale": true
   },
   {
    "start": "2026-12-20",
@@ -1518,7 +1519,8 @@
    "note": "Year-end sales, holiday travel, year-in-review",
    "industries": [
     "all"
-   ]
+   ],
+   "sale": true
   },
   {
    "start": "2027-01-01",
@@ -1541,7 +1543,8 @@
     "pets",
     "sports",
     "travel"
-   ]
+   ],
+   "sale": true
   },
   {
    "start": "2027-01-16",
@@ -1592,7 +1595,8 @@
     "realestate",
     "sports",
     "travel"
-   ]
+   ],
+   "sale": true
   },
   {
    "start": "2027-01-01",
@@ -1627,7 +1631,8 @@
     "gifts",
     "jewellery",
     "travel"
-   ]
+   ],
+   "sale": true
   },
   {
    "start": "2027-02-09",
@@ -1685,7 +1690,8 @@
     "home",
     "kids",
     "travel"
-   ]
+   ],
+   "sale": true
   },
   {
    "start": "2027-03-15",
