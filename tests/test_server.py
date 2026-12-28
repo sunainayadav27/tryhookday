@@ -228,3 +228,28 @@ def test_store_never_keeps_plain_tokens(tmp_path):
     s.save_link(aid, "1", "u", "secret-token", 100)
     assert s.token(aid) == "secret-token"
     assert b"secret-token" not in (tmp_path / "x.db").read_bytes()
+
+
+def test_any_long_secret_works_as_token_key(tmp_path):
+    s = Store(str(tmp_path / "y.db"), "B0jrphAPOY7pg92AN0c9MN4yecczLMdwnx4OkA1KFUk+/w==")
+    aid = s.new_account()
+    s.save_link(aid, "1", "u", "tok", 100)
+    again = Store(str(tmp_path / "y.db"), "B0jrphAPOY7pg92AN0c9MN4yecczLMdwnx4OkA1KFUk+/w==")
+    assert again.token(aid) == "tok"
+
+
+def test_daily_jobs_run_once_a_day(tmp_path):
+    from server import scheduler
+    app = make(tmp_path)
+    b = Browser(app)
+    connect(b)
+    app.store.db.execute("update ig_links set last_sync = 0")
+    first = scheduler.run_due(app)
+    assert first["sync"]["synced"] == 1
+    assert scheduler.run_due(app) is None  # not again today
+    t = scheduler.start(app, str(tmp_path / "lock"))
+    assert t is not None and scheduler.start(app, str(tmp_path / "lock")) is None  # one runner per host
+
+
+def test_health_check(tmp_path):
+    assert Browser(make(tmp_path)).go("GET", "/healthz")[0] == 200

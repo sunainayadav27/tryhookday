@@ -1,0 +1,33 @@
+# Render blueprint for hookday.in: one web service in Singapore with a 1 GB disk for the database.
+# In Render: New, then Blueprint, then pick this repository. See docs/deploy.md.
+services:
+  - type: web
+    name: hookday
+    runtime: python
+    region: singapore
+    plan: 0.5c-512mb
+    buildCommand: pip install -r requirements-server.txt
+    # one process: the database is a single SQLite file, and it runs the daily jobs too
+    startCommand: gunicorn --workers 1 --threads 8 --timeout 60 --bind 0.0.0.0:$PORT 'server.app:make_app()'
+    healthCheckPath: /healthz
+    autoDeploy: true
+    disk:
+      name: hookday-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: HOOKDAY_BASE_URL
+        value: https://hookday.in
+      - key: HOOKDAY_DB
+        value: /var/data/hookday.db
+      - key: HOOKDAY_SECRET_KEY
+        generateValue: true
+      - key: HOOKDAY_TOKEN_KEY
+        generateValue: true
+      # from the Meta app; Render asks for these when you create the blueprint (can be left empty at first)
+      - key: INSTAGRAM_APP_ID
+        sync: false
+      - key: INSTAGRAM_APP_SECRET
+        sync: false

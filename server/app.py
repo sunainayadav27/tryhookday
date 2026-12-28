@@ -14,7 +14,7 @@ Routes
   GET  /privacy, /data-deletion the pages Meta's app settings link to
 
 Run locally:  python3 -m server.app   (see docs/server.md for the settings)
-In production: gunicorn 'server.app:make_app()'
+In production: gunicorn --workers 1 --threads 8 'server.app:make_app()'  (see render.yaml)
 """
 
 from __future__ import annotations
@@ -133,6 +133,8 @@ class App:
             return self.file(APP_DIR / "index.html", "text/html; charset=utf-8", environ)
         if method == "GET" and path == "/data.json":
             return self.file(APP_DIR / "data.json", "application/json")
+        if method == "GET" and path == "/healthz":
+            return "200 OK", [("Content-Type", "text/plain")], b"ok"
         if method == "GET" and path == "/privacy":
             return page("Privacy policy", PRIVACY)
         if method == "GET" and path == "/data-deletion":
@@ -253,7 +255,11 @@ DELETION = """<p>You can delete the Instagram data Hookday holds at any time, in
 
 
 def make_app():
-    return App(Config())
+    app = App(Config())
+    if os.environ.get("HOOKDAY_JOBS", "1") != "0":
+        from server import scheduler
+        scheduler.start(app, app.cfg.db + ".jobs.lock")
+    return app
 
 
 if __name__ == "__main__":

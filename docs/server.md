@@ -17,7 +17,7 @@ Set these as environment variables on the host, never in the repository:
 |---|---|
 | `HOOKDAY_BASE_URL` | `https://hookday.in` (no trailing slash). Must match the redirect URL in the Meta app. |
 | `HOOKDAY_SECRET_KEY` | A long random string that signs session cookies. Make one with `python3 -c "import secrets; print(secrets.token_urlsafe(48))"`. |
-| `HOOKDAY_TOKEN_KEY` | Encrypts Instagram tokens. Make one with `python3 -m server.jobs key`. If you lose it, every brand has to reconnect. |
+| `HOOKDAY_TOKEN_KEY` | Encrypts Instagram tokens. Make one with `python3 -m server.jobs key`, or use any long random secret (Render's generated value works). If you lose or change it, every brand has to reconnect. |
 | `HOOKDAY_DB` | Path to the SQLite file, on a persistent disk, for example `/var/data/hookday.db`. |
 | `INSTAGRAM_APP_ID` | From the Meta app: Instagram, then API setup with Instagram login, then Business login settings. |
 | `INSTAGRAM_APP_SECRET` | From the same place. |
@@ -39,9 +39,9 @@ Production:
 gunicorn --workers 2 --threads 4 --bind 0.0.0.0:$PORT 'server.app:make_app()'
 ```
 
-It runs on any host that can run Python with a persistent disk, for example Render, Railway, Fly.io or a small VPS. Put it behind HTTPS. Instagram only redirects to HTTPS addresses.
+hookday.in runs on Render: see `docs/deploy.md` and `render.yaml`. It works on any host that runs Python and has a persistent disk, behind HTTPS (Instagram only redirects to HTTPS addresses).
 
-Daily jobs (cron, or the host's scheduler):
+The server runs the daily jobs itself (`server/scheduler.py`): it syncs every connected brand and refreshes tokens once a day. Set `HOOKDAY_JOBS=0` to turn that off and run them from cron instead:
 
 ```
 python3 -m server.jobs sync      # fresh posts and results for every connected brand

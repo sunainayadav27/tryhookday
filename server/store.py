@@ -6,6 +6,8 @@ written; the database never holds a token in plain text.
 
 from __future__ import annotations
 
+import base64
+import hashlib
 import json
 import secrets
 import sqlite3
@@ -27,13 +29,22 @@ create table if not exists deletions (code text primary key, ig_user_id text not
 STATE_TTL = 600  # a login must come back within 10 minutes
 
 
+def fernet_for(key: str) -> Fernet:
+    """A Fernet key as made by `python3 -m server.jobs key`, or any long random secret
+    (such as one Render generates), turned into a Fernet key the same way every time."""
+    try:
+        return Fernet(key)
+    except (ValueError, TypeError):
+        return Fernet(base64.urlsafe_b64encode(hashlib.sha256(key.encode()).digest()))
+
+
 class Store:
     def __init__(self, path: str, token_key: str):
         self.db = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
         self.db.row_factory = sqlite3.Row
         self.db.execute("pragma journal_mode=wal")
         self.db.executescript(SCHEMA)
-        self.fernet = Fernet(token_key)
+        self.fernet = fernet_for(token_key)
         self.lock = threading.Lock()
 
     def _x(self, sql: str, args=()):
