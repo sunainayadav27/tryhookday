@@ -197,6 +197,7 @@ body:has(.floatbar) .toast{bottom:96px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media (max-width:520px){.two{grid-template-columns:1fr}}
 .langtag{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.04em;padding:3px 8px;border-radius:999px;background:#0b9aa0;color:#fff}
+.connect{border:2px solid #c13584;border-radius:16px;padding:16px 18px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 24px}.kpi{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:2px}.kpi b{font-size:24px}.kpi span{font-size:13px;color:var(--muted)}
 .result{font-size:13px;font-weight:700;color:#c13584;margin:0}
 .offertag{display:inline-block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#b42318;margin:0}
@@ -2317,11 +2318,11 @@ Reply with only one JSON object:
 {"works":[${s.metrics ? '"3 to 6 short lessons about topics, hooks, formats or caption styles that get shared and saved here, each ending with its evidence in brackets, e.g. (4 of the 5 best posts)"' : ''}],"avoid":[${s.metrics && s.low.length ? '"0 to 3 things that do badly here, with evidence in brackets"' : ''}],"voice":"how this account talks, in 1 or 2 sentences someone could write from","example":"their single most typical good caption, copied exactly","words":"phrases, sign-offs and coined words they repeat, comma separated, not hashtags","emoji":"No emojis|A few emojis|Lots of emojis","style":"${STYLES.slice(1).join('|')}","summary":"one plain sentence for the brand owner about what you found"}
 Only say what the posts show. Never invent numbers.`;
 }
-async function importInsta(posts, source) {
+async function importInsta(posts, source, opts = {}) {
   if (!posts.length) { toast('No posts found in that file. Try the CSV from Meta Business Suite, or paste captions.'); return; }
   const s = igStats(posts), prev = st.ig || {};
-  st.ig = {source, at: new Date().toISOString(), posts: posts.slice(0, 400), stats: s, learned: {works: igNumbers(s), avoid: [], voice: null}, use: prev.use !== false};
-  matchResults(); st.igBusy = AI ? 'Reading your posts…' : ''; save(); st.view = 'insta'; render();
+  st.ig = {source, at: new Date().toISOString(), posts: posts.slice(0, 400), stats: s, learned: {works: igNumbers(s), avoid: [], voice: null}, use: prev.use !== false, ...(opts.synced ? {synced: opts.synced} : {})};
+  matchResults(); st.igBusy = AI ? 'Reading your posts…' : ''; save(); if (!opts.quiet) st.view = 'insta'; render();
   if (!AI) return;
   try {
     const o = await AI.json(igPrompt(st.brand, posts, s), {cache: false});
@@ -2354,6 +2355,44 @@ function learnedBlock() {
   const l = st.ig?.use !== false && st.ig?.learned; if (!l || !(l.works || []).length) return '';
   return `\nWHAT WORKS FOR THIS BRAND (from their own Instagram results; lean on these when choosing formats, topics and hooks):\n${l.works.map(x => '- ' + x).join('\n')}${(l.avoid || []).length ? '\nWhat does badly for them:\n' + l.avoid.map(x => '- ' + x).join('\n') : ''}`;
 }
+// on hookday.in the brand connects Instagram once and the server syncs its posts every day (server/app.py);
+// inside Claude this page can't reach hookday.in, so there the export upload is the way in
+const ON_SITE = /(^|\.)hookday\.in$/.test(location.hostname) || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const api = (path, post) => fetch('/api/instagram/' + path, post ? {method: 'POST', headers: {'X-Hookday': '1'}, credentials: 'same-origin'} : {credentials: 'same-origin'}).then(r => r.json());
+async function igLoad(force) {
+  if (!ON_SITE) return;
+  try {
+    st.igLink = await api('status');
+    if (st.igLink.connected && st.igLink.last_sync && (force || st.igLink.last_sync !== st.ig?.synced)) {
+      const r = await api('results');
+      if (r.posts?.length) await importInsta(r.posts, '@' + r.username, {quiet: true, synced: r.synced_at});
+    }
+  } catch { st.igLink = {connected: false, available: false, offline: true}; }
+  render();
+}
+async function igSync() {
+  const was = st.igLink?.last_sync; st.igSyncing = true; render();
+  try { const r = await api('sync', true); if (r.skipped) { toast('Synced in the last 10 minutes already'); st.igSyncing = false; return igLoad(true); } } catch { toast('Could not reach Hookday. Try again.'); st.igSyncing = false; render(); return; }
+  for (let n = 0; n < 40; n++) { await new Promise(r => setTimeout(r, 3000)); const s = await api('status').catch(() => null); if (s && (s.last_sync !== was || s.status !== 'ok')) break; }
+  st.igSyncing = false; await igLoad(true); toast(st.igLink?.status === 'ok' ? 'Instagram synced' : 'Instagram needs reconnecting');
+}
+function igReturn() {
+  const r = new URLSearchParams(location.search).get('instagram'); if (!r) return;
+  history.replaceState(null, '', location.pathname + location.hash);
+  st.view = 'insta';
+  toast({connected: 'Instagram connected. Reading your posts…', cancelled: 'Instagram login cancelled', expired: 'That login timed out. Try connecting again.', failed: 'Instagram didn\'t accept the login. Try again.', 'not-professional': 'Switch to a Business or Creator account in Instagram, then connect again.'}[r] || 'Back from Instagram');
+  if (r === 'connected') { let n = 0; const poll = async () => { await igLoad(); if (!st.igLink?.last_sync && n++ < 40) setTimeout(poll, 3000); }; poll(); }
+}
+function connectBox() {
+  const l = st.igLink, ago = t => { const m = Math.round((Date.now() / 1000 - t) / 60); return m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' days ago'; };
+  if (!ON_SITE) return `<section class="panel connect"><h2>Connect Instagram</h2><p class="note">On hookday.in you connect once and Hookday reads your posts and results every day. This preview inside Claude can't reach Instagram, so upload an export file instead.</p><button class="btn" disabled>Connect Instagram</button></section>`;
+  if (!l) return `<section class="panel connect"><h2>Connect Instagram</h2><div class="working"><span class="spin"></span>Checking…</div></section>`;
+  if (l.connected && l.status === 'expired') return `<section class="panel connect"><h2>Reconnect Instagram</h2><p>Instagram signed Hookday out of <b>@${esc(l.username)}</b> (a password change or a removed permission does this). Connect again to keep syncing.</p><a class="btn primary" href="/instagram/connect">Reconnect Instagram</a></section>`;
+  if (l.connected) return `<section class="panel connect"><h2>Instagram connected</h2><p><b>@${esc(l.username)}</b> · ${l.last_sync ? 'synced ' + esc(ago(l.last_sync)) : 'reading your posts…'}${l.status === 'error' ? ' · the last sync failed, Hookday will try again' : ''}</p><p class="note">Hookday reads your newest posts and their results every day.</p><div class="look-up"><button class="btn primary" data-a="ig-sync" ${st.igSyncing ? 'disabled' : ''}>${st.igSyncing ? 'Syncing…' : 'Sync now'}</button><button class="btn" data-a="ig-disconnect">Disconnect Instagram</button></div></section>`;
+  if (l.offline) return `<section class="panel connect"><h2>Connect Instagram</h2><p class="note">Couldn't reach Hookday's server. Check your connection and reload.</p></section>`;
+  if (!l.available) return `<section class="panel connect"><h2>Connect Instagram</h2><p class="note">Connecting Instagram is being set up. Until then, upload an export file.</p><button class="btn" disabled>Connect Instagram</button></section>`;
+  return `<section class="panel connect"><h2>Connect Instagram</h2><p>Connect your Business or Creator account once. Hookday reads your posts and their results every day, learns what works and shows how its posts did. It never posts without your approval.</p><a class="btn primary" href="/instagram/connect">Connect Instagram</a><p class="note"><a href="/privacy">What Hookday reads and keeps</a></p></section>`;
+}
 async function readInstaFile(f) {
   if (!f) return;
   if (f.size > 8e6) { toast('That file is too big. Upload the CSV or posts_1.json on its own.'); return; }
@@ -2373,12 +2412,13 @@ function viewInsta() {
     <div class="look-up"><label class="btn primary" for="ig-file">Upload export file</label><input type="file" id="ig-file" accept=".csv,.json,text/csv,application/json" hidden></div>
     ${how}
     <label class="f">Or paste captions <small>leave a blank line between captions</small><textarea id="ig-paste" rows="4" placeholder="Paste 5 to 20 of your captions"></textarea></label><button class="btn" data-a="ig-paste">Read these captions</button>
-    <div class="notice" style="margin-top:16px;background:#f6f3ee">Coming with hookday.in: connect Instagram once. Hookday then reads your results every day and can schedule approved posts for you.</div></section>`;
-  if (!ig) return stage('#c13584', 'RESULTS', 'Your Instagram', `Teach Hookday what works for ${esc(st.brand.name)}`) + `<div class="wrap pad"><div class="cols">${up}</div></div>`;
+    </section>`;
+  if (!ig) return stage('#c13584', 'RESULTS', 'Your Instagram', `Teach Hookday what works for ${esc(st.brand.name)}`) + `<div class="wrap pad"><div class="cols">${connectBox()}${st.igLink?.connected ? '' : up}</div></div>`;
   const kpis = [[s.n, 'posts read'], s.metrics ? [s.reach.toLocaleString('en-IN'), 'median reach'] : null, s.metrics ? [s.rate, 'shares and saves per 100 reached'] : null, s.hours[0] ? [hourLabel(s.hours[0].h), 'best time to post'] : null].filter(Boolean);
   const vRows = [['voice', 'How your brand talks'], ['example', 'A caption that sounds like you'], ['words', 'Words you like to use'], ['emoji', 'Emojis'], ['style', 'Language style']].filter(([k]) => v[k] && String(v[k]).trim() !== String(st.brand[k] || '').trim());
   return stage('#c13584', 'RESULTS', 'Your Instagram', `${esc(ig.source)} · read ${esc(fmtDay(ig.at.slice(0, 10), {day: 'numeric', month: 'short'}))}${s.from ? ` · posts from ${esc(fmtDay(s.from.slice(0, 10), {month: 'short', year: 'numeric'}))} to ${esc(fmtDay(s.to.slice(0, 10), {month: 'short', year: 'numeric'}))}` : ''}`) + `<div class="wrap pad">
   ${st.igBusy ? `<div class="working"><span class="spin"></span>${esc(st.igBusy)}</div>` : ''}
+  ${st.igLink?.connected ? `<div class="cols" style="margin-bottom:24px">${connectBox()}</div>` : ''}
   <div class="kpis">${kpis.map(([a, b2]) => `<div class="kpi"><b>${esc(a)}</b><span>${esc(b2)}</span></div>`).join('')}</div>
   <div class="cols">
     <section class="panel"><h2>What works for you <small>${l.works?.length ? 'used when Hookday plans' : ''}</small></h2>
@@ -2393,9 +2433,9 @@ function viewInsta() {
       ${vRows.length ? `<h2 style="margin-top:18px">Your voice, from your captions</h2><div class="sitefound">${vRows.map(([k, label]) => `<label class="sf-row"><input type="checkbox" name="igv" value="${k}" ${String(st.brand[k] || '').trim() && !/^Let Hookday/.test(st.brand[k]) ? '' : 'checked'}><span><b>${esc(label)}</b><span class="sf-val">${esc(v[k])}</span>${String(st.brand[k] || '').trim() && !/^Let Hookday/.test(st.brand[k]) ? `<span class="sf-ev">Replaces: ${esc(String(st.brand[k]).slice(0, 160))}</span>` : ''}</span></label>`).join('')}<div class="look-up"><button class="btn primary" data-a="ig-voice">Use the ticked details</button></div></div>` : ''}
     </section>
     <section class="panel"><h2>How Hookday's posts did <small>${mine.length ? mine.length + ' found' : ''}</small></h2>
-      ${mine.length ? `<p>${s.metrics ? `Hookday posts got <b>${avgMine}</b> shares and saves per 100 people reached, against <b>${s.rate}</b> for your account overall.` : ''}</p><ul class="list">${mine.sort((a, c) => (c.result.rate || 0) - (a.result.rate || 0)).map(i => `<li><span class="t">${esc(i.hook)}</span><span class="m">${esc(fmtDay(i.date, {day: 'numeric', month: 'short'}))} · ${esc(i.format)} · ${esc(resultLine(i.result) || 'no results yet')}</span></li>`).join('')}</ul>` : `<p class="note">Once you publish approved Hookday posts, upload a newer file. Hookday finds them by their captions and shows how each did.</p>`}
+      ${mine.length ? `<p>${s.metrics ? `Hookday posts got <b>${avgMine}</b> shares and saves per 100 people reached, against <b>${s.rate}</b> for your account overall.` : ''}</p><ul class="list">${mine.sort((a, c) => (c.result.rate || 0) - (a.result.rate || 0)).map(i => `<li><span class="t">${esc(i.hook)}</span><span class="m">${esc(fmtDay(i.date, {day: 'numeric', month: 'short'}))} · ${esc(i.format)} · ${esc(resultLine(i.result) || 'no results yet')}</span></li>`).join('')}</ul>` : `<p class="note">${st.igLink?.connected ? 'Once you publish approved Hookday posts, Hookday finds them in your next daily sync by their captions and shows how each did.' : 'Once you publish approved Hookday posts, upload a newer file. Hookday finds them by their captions and shows how each did.'}</p>`}
     </section>
-    ${up}
+    ${st.igLink?.connected ? '' : connectBox() + up}
   </div></div>`;
 }
 
@@ -2627,6 +2667,8 @@ document.addEventListener('click', e => {
   else if (a === 'ig-paste') importInsta(postsFromPaste($('#ig-paste')?.value), 'Pasted captions');
   else if (a === 'ig-voice') { const v = st.ig?.learned?.voice || {}, ks = [...document.querySelectorAll('input[name=igv]:checked')].map(x => x.value); if (!ks.length) { toast('Tick what to use'); return; } const nb = {...st.brand}; ks.forEach(k => { nb[k] = v[k]; }); st.brand = nb; if (st.ideas.length) st.stale = true; save(); render(); toast('Brand voice updated'); }
   else if (a === 'ics') exportIcs(st.month);
+  else if (a === 'ig-sync') igSync();
+  else if (a === 'ig-disconnect') confirmDlg('Disconnect Instagram?', 'Hookday deletes its access to your account and every post it synced. What it learned stays until you upload or connect again.', 'Disconnect', async () => { try { await api('disconnect', true); st.igLink = {connected: false, available: true}; if (st.ig) st.ig.source = 'Disconnected @' + String(st.ig.source).replace(/^@/, ''); save(); render(); toast('Instagram disconnected'); } catch { toast('Could not reach Hookday. Try again.'); } });
   else if (a === 'offer-hint') { $('#o-name').value = t.dataset.name; $('#o-start').value = t.dataset.start; $('#o-end').value = t.dataset.end; $('#o-details').focus(); }
   else if (a === 'offer-del') { st.offers = (st.offers || []).filter(o => o.id !== t.dataset.id); st.ideas.forEach(i => { if (i.offer === t.dataset.id) delete i.offer; }); if (st.ideas.length) st.stale = 'offer'; save(); $('#dlg').close(); render(); toast('Offer deleted'); }
   else if (a === 'edit-content') { const cur = st.ideas.find(i => i.id === st.studioId); if (cur) { startEdit(cur); render(); $('#editcontent')?.scrollIntoView({block: 'nearest'}); } }
@@ -2691,6 +2733,7 @@ document.addEventListener('click', e => {
 loadLocal();
 fetch('data.json').then(r => r.json()).then(d => {
   DATA = d;
+  igReturn(); igLoad();
   $('#data-status').textContent = `${d.trends.items.length} trends · ${d.news.items.length} headlines · ${d.youtube?.videos.length || 0} videos · updated ${new Date(d.built_at).toLocaleString('en-IN', {day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'})}`;
   render();
 }).catch(() => { $('#main').innerHTML = '<div class="err">Could not load Hookday\'s signals. Reload the page to try again.</div>'; });

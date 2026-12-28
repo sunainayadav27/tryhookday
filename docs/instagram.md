@@ -14,7 +14,7 @@ The lessons go into every planning and writing prompt (`learnedBlock` in `app/in
 
 ## On hookday.in: connect once
 
-`connect/instagram.py` holds the server code. It uses the **Instagram API with Instagram Login**, which works for Business and Creator accounts without a Facebook Page.
+`server/` runs the **Connect Instagram** button: login, encrypted token storage, daily sync, disconnect and Meta's callbacks (see `docs/server.md`). `connect/instagram.py` is the Instagram client it uses, built on the **Instagram API with Instagram Login**, which works for Business and Creator accounts without a Facebook Page.
 
 | Step | Call | Notes |
 |---|---|---|
