@@ -1,0 +1,23 @@
+{
+ "run_at": "2027-01-01T00:34:22+00:00",
+ "sources": {
+  "google_trends": {
+   "trends": 254,
+   "new_terms_today": 85,
+   "feed_errors": {}
+  },
+  "news": {
+   "headlines": 220,
+   "feed_errors": {}
+  },
+  "industry_search": {
+   "searches": 2849,
+   "videos": 0,
+   "feed_errors": {}
+  }
+ },
+ "errors": {
+  "youtube": "YOUTUBE_API_KEY repository secret is not set"
+ },
+ "pruned": []
+}
